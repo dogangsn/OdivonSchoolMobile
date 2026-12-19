@@ -5,8 +5,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Section } from '@/lib/sections';
 import { colors, font, radius, space } from '@/theme';
 
+/** Web sitesindeki bir sayfayı uygulama içi WebView'da açar. */
+export function openWeb(path: string, title: string) {
+  router.push({ pathname: '/web', params: { path, title } });
+}
+
 export function openSection(s: Section) {
-  router.push({ pathname: '/web', params: { path: s.webPath, title: s.title } });
+  openWeb(s.webPath, s.title);
 }
 
 export function SectionList({ title, sections }: { title: string; sections: Section[] }) {

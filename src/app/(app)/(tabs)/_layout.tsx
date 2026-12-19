@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
+import { HOME_TAB_TITLE, STUDY_TAB_TITLE, panelFor } from '@/lib/roles';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -13,7 +14,8 @@ const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: nu
 
 export default function TabsLayout() {
   const { profile } = useAuth();
-  const teacher = profile?.role === 'teacher' || profile?.role === 'admin';
+  const panel = panelFor(profile);
+  const homeIcon: IconName = panel === 'teacher' ? 'school' : panel === 'parent' ? 'people' : 'home';
   return (
     <Tabs
       screenOptions={{
@@ -21,9 +23,13 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         headerTitleStyle: { color: colors.text, fontWeight: '700' },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Ana sayfa', tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="calis" options={{ title: teacher ? 'Sınıfım' : 'Çalış', tabBarIcon: icon('book') }} />
-      <Tabs.Screen name="oyna" options={{ title: 'Oyna', tabBarIcon: icon('game-controller') }} />
+      <Tabs.Screen name="index" options={{ title: HOME_TAB_TITLE[panel], tabBarIcon: icon(homeIcon) }} />
+      <Tabs.Screen name="calis" options={{ title: STUDY_TAB_TITLE[panel], tabBarIcon: icon(panel === 'teacher' ? 'construct' : 'book') }} />
+      {/* Veliler oyun sekmesini görmez; öğretmenler sınıfa göstermek için görür. */}
+      <Tabs.Screen
+        name="oyna"
+        options={{ title: 'Oyna', tabBarIcon: icon('game-controller'), href: panel === 'parent' ? null : undefined }}
+      />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icon('person-circle') }} />
     </Tabs>
   );

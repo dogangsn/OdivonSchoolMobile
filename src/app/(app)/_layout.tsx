@@ -12,6 +12,8 @@ export default function AppLayout() {
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="web" options={{ title: '' }} />
+      <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />
+      <Stack.Screen name="cocuk/[uid]" options={{ title: 'Çocuğum' }} />
     </Stack>
   );
 }

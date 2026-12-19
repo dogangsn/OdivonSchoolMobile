@@ -6,6 +6,8 @@ import { useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/config';
 import { planOf } from '@/shared/core/entitlements';
 import { PLANS } from '@/shared/models/subscription';
+import { isStudent } from '@/shared/models/user';
+import { openWeb } from '@/ui/section-list';
 import { colors, font, space } from '@/theme';
 import { Button, Card, Muted } from '@/ui';
 
@@ -57,6 +59,9 @@ export default function ProfileScreen() {
       </Card>
 
       <Card>
+        {profile && isStudent(profile) ? (
+          <Button variant="ghost" label="Veli bağlantısı kodu" onPress={() => openWeb('/panel/profil', 'Profil')} />
+        ) : null}
         <Button variant="ghost" label="Gizlilik politikası" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/gizlilik`)} />
         <Button variant="ghost" label="Hesabımı sil" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/hesap-silme`)} />
         <Button label="Çıkış yap" onPress={confirmLogout} busy={busy} />
