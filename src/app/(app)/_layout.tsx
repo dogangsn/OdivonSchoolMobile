@@ -19,6 +19,9 @@ export default function AppLayout() {
       <Stack.Screen name="web" options={{ title: '' }} />
       <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />
       <Stack.Screen name="cocuk/[uid]" options={{ title: 'Çocuğum' }} />
+      <Stack.Screen name="test/index" options={{ title: 'Konu testleri' }} />
+      <Stack.Screen name="test/[id]" options={{ title: 'Test' }} />
+      <Stack.Screen name="tekrar" options={{ title: 'Akıllı tekrar' }} />
     </Stack>
   );
 }

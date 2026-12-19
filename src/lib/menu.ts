@@ -32,6 +32,9 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/veli': '/',
   '/panel/anasayfa': '/',
   '/panel/profil': '/profil',
+  '/panel/kategoriler': '/test',
+  '/kategoriler': '/test',
+  '/tekrar': '/tekrar',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });

@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
@@ -88,7 +88,7 @@ export function StudentHome() {
               <Text style={[s.pct, { color: t.c.success }]}>%{Math.round(goal.pct)}</Text>
             </View>
             <ProgressBar pct={goal.pct} color={t.c.success} />
-            <Button label="Soru çöz" icon="play" onPress={() => openWeb('/panel/kategoriler', 'Test çöz')} />
+            <Button label="Soru çöz" icon="play" onPress={() => router.push('/test')} />
           </Card>
         ) : null}
 
@@ -106,7 +106,7 @@ export function StudentHome() {
               </Text>
             </View>
           </View>
-          <Button variant="ghost" label="Tekrara başla" icon="arrow-forward" onPress={() => openWeb('/tekrar', 'Akıllı tekrar')} />
+          <Button variant="ghost" label="Tekrara başla" icon="arrow-forward" onPress={() => router.push('/tekrar')} />
         </Card>
 
         <SectionTitle>Hızlı başla</SectionTitle>

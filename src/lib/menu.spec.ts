@@ -63,3 +63,11 @@ describe('menu', () => {
     expect(targetOf('/deneme')).toEqual({ kind: 'web', path: '/deneme' });
   });
 });
+
+describe('native ekranlar', () => {
+  it('test çözme ve akıllı tekrar uygulamanın kendi ekranında açılır', () => {
+    expect(targetOf('/panel/kategoriler')).toEqual({ kind: 'native', route: '/test' });
+    expect(targetOf('/kategoriler')).toEqual({ kind: 'native', route: '/test' });
+    expect(targetOf('/tekrar')).toEqual({ kind: 'native', route: '/tekrar' });
+  });
+});
