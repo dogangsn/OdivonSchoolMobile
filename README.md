@@ -1,56 +1,64 @@
-# Welcome to your Expo app 👋
+# Odivon School Mobil
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Odivon School'un iOS ve Android uygulaması: **Expo SDK 58 + React Native 0.88 + Expo Router**, TypeScript.
+Web uygulamasıyla ([OdivonSchool](https://github.com/dogangsn/OdivonSchool)) aynı Firebase projesini (`odivonschool`)
+ve aynı Cloudflare Worker API'sini (`school.odivon.com/api`) kullanır; ayrı bir backend yoktur.
 
-## Get started
+Plan belgesi: "Odivon mobil uygulama planı (React Native)" (Claude Docs).
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Çalıştırma
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # Expo Go ile telefonda aç (QR kod)
+npm run typecheck       # tsc --noEmit
+npm test                # jest: ortak mantık + mobil testleri
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Yerel modül eklendiğinde (push, satın alma) Expo Go yetmez; geliştirme derlemesi gerekir:
+`npx eas-cli@latest build --profile development`.
 
-### Other setup steps
+## Klasörler
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Yol | Ne var |
+| --- | --- |
+| `src/app/` | Ekranlar (Expo Router). `(auth)` giriş, `(app)/(tabs)` ana sekmeler, `(app)/web` WebView köprüsü |
+| `src/lib/` | Firebase, oturum (`auth.tsx`), bölüm listesi (`sections.ts`), Angular sinyal karşılığı (`signals.ts`) |
+| `src/ui/` | Ortak bileşenler (Button, Card, Field, ProgressBar, SectionList) |
+| `src/theme/` | Web'deki `styles.scss` renkleri |
+| `src/shared/` | **Otomatik kopya**: web reposundaki `src/app/core`, `models`, `games` saf TypeScript mantığı ve testleri |
 
-## Learn more
+## Ortak kod (`src/shared/`)
 
-To learn more about developing your project with Expo, look at the following resources:
+Web reposundaki çerçeveden bağımsız mantık (puanlama, deneme, radar, soru rotasyonu, LGS/KPSS hesapları, oyun
+setleri...) buraya kopyalanır; **elle düzenlenmez**. Değişiklik web reposunda yapılır, sonra:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+# OdivonSchool reposu bu reponun yanında (../OdivonSchool) olmalı, ya da:
+ODIVON_WEB_DIR=/yol/OdivonSchool npm run sync-shared
+npm run sync-shared -- --check   # fark var mı
+```
 
-## Join the community
+Angular'a, DOM'a veya web servislerine bağlı dosyalar `scripts/shared-skip.json` ile dışarıda kalır.
+`@angular/core` sinyalleri `src/lib/signals.ts` ile karşılanır; `localStorage` uygulamada
+`expo-sqlite/localStorage/install` ile gelir. Web'in Jasmine testleri `jest.setup.ts` sayesinde Jest'te değişmeden çalışır.
 
-Join our community of developers creating universal apps.
+## Hibrit başlangıç
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Native ekranı henüz yazılmamış bölümler (`src/lib/sections.ts`, `native: false`) web sitesindeki sayfayı uygulama içi
+WebView'da açar. Kullanıcı aracısına `OdivonApp` eklenir; site bunu görünce web ödemesini gizler
+(mağaza kuralı, `core/native-shell.ts`). Her bölüm native ekranı yazıldıkça `native: true` olur.
+
+## Sıradaki işler (Faz 1)
+
+- [ ] WebView'a oturum aktarımı: Worker'da kısa ömürlü custom token ucu + web'de `/mobil-giris` sayfası (şu an sitede bir kez daha giriş gerekiyor)
+- [ ] Native test çözme, akıllı tekrar ve radar ekranları
+- [ ] Push bildirimleri (expo-notifications + FCM/APNs; Worker `fcmTokens` belgesine `platform`)
+- [ ] Uygulama içi abonelik (RevenueCat) + Worker `/api/storeWebhook`
+- [ ] Uygulama içi hesap silme ekranı (Apple 5.1.1(v))
+- [ ] Mağaza hesapları, EAS projesi (`eas init`), APNs anahtarı
+
+## Mağaza
+
+- Paket kimliği `com.odivon.school` (web reposundaki Capacitor kabuğuyla aynı; bu uygulama onun yerini alır).
+- Derleme ve gönderim EAS ile: `eas build --profile production`, `eas submit`.

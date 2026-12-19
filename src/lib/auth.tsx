@@ -1,0 +1,97 @@
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import { loginIdToEmail } from '@/shared/core/student-accounts';
+import type { AppUser } from '@/shared/models/user';
+
+import { auth, db } from './firebase';
+
+interface AuthState {
+  /** true until Firebase has restored (or ruled out) the saved session. */
+  loading: boolean;
+  firebaseUser: User | null;
+  /** users/{uid} belgesi; canlı dinlenir. */
+  profile: AppUser | null;
+  /** E-posta ya da öğretmenin verdiği kullanıcı adı ile giriş. */
+  login(id: string, password: string): Promise<void>;
+  logout(): Promise<void>;
+}
+
+const AuthContext = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<AppUser | null>(null);
+
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (u) => {
+        setFirebaseUser(u);
+        if (!u) {
+          setProfile(null);
+          setLoading(false);
+        }
+      }),
+    []
+  );
+
+  useEffect(() => {
+    if (!firebaseUser) return;
+    return onSnapshot(
+      doc(db, `users/${firebaseUser.uid}`),
+      (snap) => {
+        setProfile(snap.exists() ? ({ ...(snap.data() as AppUser), uid: snap.id }) : null);
+        setLoading(false);
+      },
+      (err) => {
+        console.warn('[auth] users doc', err);
+        setLoading(false);
+      }
+    );
+  }, [firebaseUser]);
+
+  const value = useMemo<AuthState>(
+    () => ({
+      loading,
+      firebaseUser,
+      profile,
+      async login(id, password) {
+        await signInWithEmailAndPassword(auth, loginIdToEmail(id), password);
+      },
+      async logout() {
+        await signOut(auth);
+      },
+    }),
+    [loading, firebaseUser, profile]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthState {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  return ctx;
+}
+
+/** Firebase hata kodlarını öğrencinin anlayacağı Türkçe cümleye çevirir. */
+export function loginErrorMessage(err: unknown): string {
+  const code = (err as { code?: string })?.code ?? '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-email':
+      return 'Kullanıcı adı / e-posta ya da şifre hatalı.';
+    case 'auth/too-many-requests':
+      return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.';
+    case 'auth/network-request-failed':
+      return 'İnternet bağlantısı yok gibi görünüyor.';
+    case 'auth/user-disabled':
+      return 'Bu hesap kapatılmış. Öğretmeninize ya da destek ekibine yazın.';
+    default:
+      return 'Giriş yapılamadı. Lütfen tekrar deneyin.';
+  }
+}

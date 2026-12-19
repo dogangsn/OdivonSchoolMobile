@@ -1,0 +1,16 @@
+[
+  "core/mini-lesson.ts",
+  "core/mini-lesson.spec.ts",
+  "core/native-shell.ts",
+  "core/native-shell.spec.ts",
+  "core/image-resize.ts",
+  "core/youtube-player.ts",
+  "core/youtube-player.spec.ts",
+  "games/sound.ts",
+  "core/answer-cards.ts",
+  "core/answer-cards.spec.ts",
+  "core/xlsx-reader.spec.ts",
+  "core/a11y.spec.ts",
+  "core/duel-live.spec.ts",
+  "games/teacher-games.spec.ts"
+]
