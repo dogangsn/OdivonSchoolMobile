@@ -63,7 +63,7 @@ export default function WebSectionScreen() {
         <WebView
           key={key}
           source={{ uri }}
-          applicationNameForUserAgent="OdivonApp"
+          applicationNameForUserAgent="OdivonApp OdivonMobile"
           startInLoadingState
           renderLoading={() => (
             <View style={styles.center}>
