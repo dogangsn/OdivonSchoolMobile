@@ -1,0 +1,51 @@
+name: Android APK
+
+# Her main gönderiminde yüklenebilir bir APK üretir ve "apk-son" sürümüne ekler:
+# https://github.com/<repo>/releases/tag/apk-son
+# Test içindir: debug anahtarıyla imzalıdır (mağaza için EAS production derlemesi kullanılır).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Android projesini üret (prebuild)
+        run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_OFFLINE: '1'
+      - name: APK derle
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Dosya adı
+        id: name
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk odivon-school.apk
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Sürüme yükle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-son >/dev/null 2>&1 || gh release create apk-son --title "Son APK" --notes "Test APK'sı, her main gönderiminde güncellenir." --prerelease
+          gh release upload apk-son odivon-school.apk --clobber
+          gh release edit apk-son --notes "Test APK'sı (commit ${{ steps.name.outputs.sha }}). Her main gönderiminde güncellenir. Android'de 'bilinmeyen kaynaklardan yükleme' izni gerekir."

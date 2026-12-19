@@ -1,10 +1,12 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 
+import { auth } from '@/lib/firebase';
 import { WEB_URL } from '@/lib/config';
+import { markTransferred, sessionUrl } from '@/lib/web-session';
 import { colors, font, space } from '@/theme';
 import { Button } from '@/ui';
 
@@ -13,15 +15,21 @@ import { Button } from '@/ui';
  * içinde açılır. Kullanıcı aracısına "OdivonApp" eklenir; site bunu görünce
  * web ödemesini ve "ana ekrana ekle" bandını gizler (core/native-shell.ts).
  *
- * Bilinen eksik: web oturumu uygulamanın oturumundan ayrı; ilk açılışta sitede
- * bir kez giriş istenir. Çözüm (plan Faz 1): Worker'dan kısa ömürlü custom
- * token alıp /mobil-giris sayfasında signInWithCustomToken.
+ * Oturum lib/web-session.ts ile aktarılır: sitede tekrar giriş istenmez.
  */
 export default function WebSectionScreen() {
   const { path = '/', title = '' } = useLocalSearchParams<{ path?: string; title?: string }>();
   const [failed, setFailed] = useState(false);
   const [key, setKey] = useState(0);
-  const uri = useMemo(() => `${WEB_URL}${path.startsWith('/') ? path : `/${path}`}`, [path]);
+  const [uri, setUri] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    sessionUrl(path).then((u) => live && setUri(u));
+    return () => {
+      live = false;
+    };
+  }, [path, key]);
 
   // Odivon dışındaki bağlantılar (YouTube, MEB, resmi sınav sayfaları) tarayıcıda açılır.
   function allow(req: WebViewNavigation): boolean {
@@ -33,7 +41,11 @@ export default function WebSectionScreen() {
   return (
     <View style={styles.flex}>
       <Stack.Screen options={{ title }} />
-      {failed ? (
+      {!uri ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : failed ? (
         <View style={styles.center}>
           <Text style={styles.msg}>Sayfa açılamadı. İnternet bağlantınızı kontrol edin.</Text>
           <Button
@@ -57,6 +69,10 @@ export default function WebSectionScreen() {
           )}
           onShouldStartLoadWithRequest={allow}
           onError={() => setFailed(true)}
+          onLoadEnd={(e) => {
+            // /mobil-giris'ten sonra WebView oturumu kendi saklar; tekrar token istemeye gerek yok.
+            if (!e.nativeEvent.url.includes('/mobil-giris')) markTransferred(auth.currentUser?.uid ?? null);
+          }}
           allowsBackForwardNavigationGestures
           mediaPlaybackRequiresUserAction={false}
           allowsInlineMediaPlayback
