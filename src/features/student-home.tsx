@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { dueReviewCount } from '@/lib/review';
@@ -8,12 +8,15 @@ import { currentStreak, goalProgress } from '@/shared/core/daily-goal';
 import { isUnlimited } from '@/shared/core/entitlements';
 import { levelForXp, levelProgress } from '@/shared/games/scoring';
 import { isStudent } from '@/shared/models/user';
-import { colors, font, space } from '@/theme';
-import { Button, Card, Muted, ProgressBar } from '@/ui';
+import { font, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
+import { Button, Card, Hero, IconBadge, Overlap, Pill, PressableScale, ProgressBar, SectionTitle, StatTile } from '@/ui';
 import { openWeb } from '@/ui/section-list';
 
 export function StudentHome() {
   const { profile, firebaseUser } = useAuth();
+  const t = useTheme();
+  const s = useStyles();
   const [due, setDue] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const uid = firebaseUser?.uid;
@@ -34,19 +37,21 @@ export function StudentHome() {
     }, [loadDue])
   );
 
-  const name = profile?.displayName?.split(' ')[0] || 'Merhaba';
+  const name = profile?.displayName?.split(' ')[0] || '';
   const xp = profile?.xp ?? 0;
   const level = levelForXp(xp);
   const goal = profile ? goalProgress(profile) : null;
   const streak = profile ? currentStreak(profile) : 0;
   const student = isStudent(profile);
+  const pro = isUnlimited(profile);
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      style={{ backgroundColor: t.c.background }}
+      contentContainerStyle={{ paddingBottom: space.xxl }}
       refreshControl={
         <RefreshControl
+          tintColor={t.c.primary}
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
@@ -55,59 +60,86 @@ export function StudentHome() {
           }}
         />
       }>
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.hello}>Merhaba {name}</Text>
-        <Muted>
-          {profile?.grade ? `${profile.grade}. sınıf · ` : ''}
-          {isUnlimited(profile) ? 'Pro' : 'Ücretsiz plan'}
-        </Muted>
-      </View>
+      <Hero
+        title={`Merhaba ${name}`.trim()}
+        subtitle={profile?.grade ? `${profile.grade}. sınıf` : 'Bugün ne öğreniyoruz?'}
+        right={<Pill label={pro ? 'PRO' : 'ÜCRETSİZ'} fg="#fff" bg="rgba(255,255,255,0.22)" />}
+      />
+      <Overlap>
+        {student ? (
+          <View style={s.row}>
+            <StatTile index={0} value={streak} label="günlük seri" icon="flame" fg={t.c.warning} bg={t.c.warningSoft} />
+            <StatTile index={1} value={level} label={`seviye · ${xp} XP`} icon="trophy" fg={t.c.accent} bg={t.c.accentSoft}>
+              <ProgressBar pct={levelProgress(xp)} color={t.c.accent} height={6} />
+            </StatTile>
+          </View>
+        ) : null}
 
-      {student ? (
-        <View style={styles.row}>
-          <Card style={styles.stat}>
-            <Text style={styles.statValue}>{streak}</Text>
-            <Muted>günlük seri</Muted>
+        {student && goal ? (
+          <Card index={2}>
+            <View style={s.head}>
+              <IconBadge name="flag" fg={t.c.success} bg={t.c.successSoft} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>Bugünkü hedef</Text>
+                <Text style={s.sub}>
+                  {goal.done} / {goal.goal} soru
+                </Text>
+              </View>
+              <Text style={[s.pct, { color: t.c.success }]}>%{Math.round(goal.pct)}</Text>
+            </View>
+            <ProgressBar pct={goal.pct} color={t.c.success} />
+            <Button label="Soru çöz" icon="play" onPress={() => openWeb('/panel/kategoriler', 'Test çöz')} />
           </Card>
-          <Card style={styles.stat}>
-            <Text style={styles.statValue}>{level}</Text>
-            <Muted>seviye · {xp} XP</Muted>
-            <ProgressBar pct={levelProgress(xp)} color={colors.accent} />
-          </Card>
-        </View>
-      ) : null}
+        ) : null}
 
-      {student && goal ? (
-        <Card>
-          <Text style={styles.cardTitle}>Bugünkü hedef</Text>
-          <Muted>
-            {goal.done} / {goal.goal} soru
-          </Muted>
-          <ProgressBar pct={goal.pct} color={colors.success} />
-          <Button label="Soru çöz" onPress={() => openWeb('/panel/kategoriler', 'Test çöz')} />
+        <Card index={3}>
+          <View style={s.head}>
+            <IconBadge name="repeat" fg={t.c.info} bg={t.c.infoSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>Günün tekrarı</Text>
+              <Text style={s.sub}>
+                {due === null
+                  ? 'Tekrar kartların yükleniyor.'
+                  : due === 0
+                    ? 'Bugün tekrar edecek kartın yok. Harika!'
+                    : `${due} kartın tekrar zamanı geldi.`}
+              </Text>
+            </View>
+          </View>
+          <Button variant="ghost" label="Tekrara başla" icon="arrow-forward" onPress={() => openWeb('/tekrar', 'Akıllı tekrar')} />
         </Card>
-      ) : null}
 
-      <Card>
-        <Text style={styles.cardTitle}>Günün tekrarı</Text>
-        <Muted>
-          {due === null
-            ? 'Tekrar kartların yükleniyor.'
-            : due === 0
-              ? 'Bugün tekrar edecek kartın yok. Harika!'
-              : `${due} kartın tekrar zamanı geldi.`}
-        </Muted>
-        <Button variant="ghost" label="Tekrara başla" onPress={() => openWeb('/tekrar', 'Akıllı tekrar')} />
-      </Card>
+        <SectionTitle>Hızlı başla</SectionTitle>
+        <View style={s.row}>
+          <Quick index={4} icon="game-controller" label="Oyunlar" fg={t.c.accent} bg={t.c.accentSoft} onPress={() => openWeb('/oyunlar', 'Oyunlar')} />
+          <Quick index={5} icon="document-text" label="Deneme" fg={t.c.primary} bg={t.c.primarySoft} onPress={() => openWeb('/deneme', 'Deneme')} />
+          <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => openWeb('/radar', 'Yanlış radarı')} />
+        </View>
+      </Overlap>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.lg },
-  hello: { fontSize: font.big, fontWeight: '800', color: colors.text },
+function Quick(p: { index: number; icon: 'game-controller' | 'document-text' | 'locate'; label: string; fg: string; bg: string; onPress: () => void }) {
+  const s = useStyles();
+  return (
+    <View style={{ flex: 1 }}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={p.label} onPress={p.onPress}>
+        <Card index={p.index} style={s.quick}>
+          <IconBadge name={p.icon} fg={p.fg} bg={p.bg} />
+          <Text style={s.quickLabel}>{p.label}</Text>
+        </Card>
+      </PressableScale>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: space.md },
-  stat: { flex: 1 },
-  statValue: { fontSize: font.big, fontWeight: '800', color: colors.primary },
-  cardTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-});
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
+  sub: { fontSize: font.small, color: t.c.textMuted, marginTop: 2 },
+  pct: { fontSize: font.h2, fontWeight: '900' },
+  quick: { alignItems: 'center', paddingVertical: space.lg },
+  quickLabel: { fontSize: font.small, fontWeight: '800', color: t.c.text },
+}));

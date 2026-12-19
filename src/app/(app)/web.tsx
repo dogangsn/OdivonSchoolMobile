@@ -1,13 +1,14 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 
 import { auth } from '@/lib/firebase';
 import { WEB_URL } from '@/lib/config';
 import { markTransferred, sessionUrl } from '@/lib/web-session';
-import { colors, font, space } from '@/theme';
+import { font, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
 import { Button } from '@/ui';
 
 /**
@@ -19,6 +20,8 @@ import { Button } from '@/ui';
  */
 export default function WebSectionScreen() {
   const { path = '/', title = '' } = useLocalSearchParams<{ path?: string; title?: string }>();
+  const t = useTheme();
+  const styles = useStyles();
   const [failed, setFailed] = useState(false);
   const [key, setKey] = useState(0);
   const [uri, setUri] = useState<string | null>(null);
@@ -43,7 +46,7 @@ export default function WebSectionScreen() {
       <Stack.Screen options={{ title }} />
       {!uri ? (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={t.c.primary} />
         </View>
       ) : failed ? (
         <View style={styles.center}>
@@ -64,7 +67,7 @@ export default function WebSectionScreen() {
           startInLoadingState
           renderLoading={() => (
             <View style={styles.center}>
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={t.c.primary} />
             </View>
           )}
           onShouldStartLoadWithRequest={allow}
@@ -85,8 +88,8 @@ export default function WebSectionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+const useStyles = makeStyles((t) => ({
+  flex: { flex: 1, backgroundColor: t.c.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl },
-  msg: { fontSize: font.body, color: colors.text, textAlign: 'center' },
-});
+  msg: { fontSize: font.body, color: t.c.text, textAlign: 'center' },
+}));

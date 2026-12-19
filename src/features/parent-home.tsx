@@ -1,16 +1,19 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useAuth } from '@/lib/auth';
 import { redeemParentCode, watchChildren } from '@/lib/parent';
 import type { ChildLink } from '@/shared/models/parent';
-import { colors, font, radius, space } from '@/theme';
-import { Button, Card, Field, Muted } from '@/ui';
+import { font, space, tint } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
+import { Avatar, Button, Card, Field, Hero, IconBadge, ListRow, Muted, Overlap } from '@/ui';
 
 export function ParentHome() {
   const { profile, firebaseUser } = useAuth();
+  const t = useTheme();
+  const s = useStyles();
   const [children, setChildren] = useState<ChildLink[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -42,85 +45,70 @@ export function ParentHome() {
   }
 
   const name = profile?.displayName?.split(' ')[0] ?? '';
+  const list = children ?? [];
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.hello}>Merhaba {name}</Text>
-        <Muted>Çocuğunuzun çalışmasını haftalık olarak buradan izleyin.</Muted>
-      </View>
-
-      {children === null && !error ? <ActivityIndicator color={colors.primary} /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      {(children ?? []).map((c) => (
-        <Pressable
-          key={c.childUid}
-          accessibilityRole="button"
-          accessibilityLabel={`${c.name} gelişim özeti`}
-          onPress={() => router.push({ pathname: '/cocuk/[uid]', params: { uid: c.childUid, name: c.name } })}
-          style={({ pressed }) => [styles.child, pressed && { opacity: 0.85 }]}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{c.name.slice(0, 1).toLocaleUpperCase('tr')}</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.childName}>{c.name}</Text>
-            <Muted>{c.grade ? `${c.grade}. sınıf` : 'Öğrenci'} · gelişim özeti</Muted>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Pressable>
-      ))}
-
-      <Card style={{ gap: space.md }}>
-        <Text style={styles.cardTitle}>{children?.length ? 'Başka bir çocuk ekle' : 'Çocuğunuzu bağlayın'}</Text>
-        <Muted>
-          Çocuğunuz kendi hesabında Profil &gt; Veli bağlantısı bölümünden 6 haneli bir kod oluşturur. O kodu buraya yazın;
-          kod 24 saat geçerlidir.
-        </Muted>
-        <Field
-          label="Veli kodu"
-          value={code}
-          onChangeText={(t) => setCode(t.toUpperCase())}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          maxLength={8}
-          placeholder="ABC123"
-          onSubmitEditing={link}
-        />
-        {linkMsg ? (
-          <Text style={{ color: linkMsg.ok ? colors.success : colors.danger, fontWeight: '600' }} accessibilityLiveRegion="polite">
-            {linkMsg.text}
-          </Text>
+    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+      <Hero title={`Merhaba ${name}`.trim()} subtitle="Çocuğunuzun çalışmasını haftalık olarak buradan izleyin." />
+      <Overlap>
+        {children === null && !error ? (
+          <Card>
+            <ActivityIndicator color={t.c.primary} />
+          </Card>
         ) : null}
-        <Button label="Bağla" onPress={link} busy={busy} disabled={code.trim().length < 6} />
-      </Card>
+        {error ? <Text style={s.error}>{error}</Text> : null}
+
+        {list.map((c, i) => {
+          const tn = tint(t, i + 1);
+          return (
+            <ListRow
+              key={c.childUid}
+              index={i}
+              title={c.name}
+              subtitle={`${c.grade ? `${c.grade}. sınıf` : 'Öğrenci'} · gelişim özeti`}
+              accessibilityLabel={`${c.name} gelişim özeti`}
+              leading={<Avatar round text={c.name.slice(0, 1).toLocaleUpperCase('tr')} fg={tn.fg} bg={tn.bg} />}
+              onPress={() => router.push({ pathname: '/cocuk/[uid]', params: { uid: c.childUid, name: c.name } })}
+            />
+          );
+        })}
+
+        <Card index={list.length + 1} style={{ gap: space.md }}>
+          <View style={s.head}>
+            <IconBadge name="link" fg={t.c.accent} bg={t.c.accentSoft} />
+            <Text style={[s.cardTitle, { flex: 1 }]}>{list.length ? 'Başka bir çocuk ekle' : 'Çocuğunuzu bağlayın'}</Text>
+          </View>
+          <Muted>
+            Çocuğunuz kendi hesabında Profil &gt; Veli bağlantısı bölümünden 6 haneli bir kod oluşturur. O kodu buraya yazın; kod
+            24 saat geçerlidir.
+          </Muted>
+          <Field
+            label="Veli kodu"
+            value={code}
+            onChangeText={(v) => setCode(v.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={8}
+            placeholder="ABC123"
+            onSubmitEditing={link}
+          />
+          {linkMsg ? (
+            <Animated.Text
+              entering={FadeIn}
+              style={{ color: linkMsg.ok ? t.c.success : t.c.danger, fontWeight: '700' }}
+              accessibilityLiveRegion="polite">
+              {linkMsg.text}
+            </Animated.Text>
+          ) : null}
+          <Button label="Bağla" icon="link" onPress={link} busy={busy} disabled={code.trim().length < 6} />
+        </Card>
+      </Overlap>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.md },
-  hello: { fontSize: font.title, fontWeight: '800', color: colors.text },
-  cardTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-  error: { color: colors.danger, fontWeight: '600' },
-  child: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.lg,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: colors.primary, fontWeight: '800', fontSize: font.h2 },
-  childName: { fontSize: font.body, fontWeight: '700', color: colors.text },
-});
+const useStyles = makeStyles((t) => ({
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
+  error: { color: t.c.danger, fontWeight: '700' },
+}));

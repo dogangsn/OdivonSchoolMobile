@@ -1,13 +1,13 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { watchMyClasses } from '@/lib/teacher';
 import type { Classroom } from '@/shared/models/classroom';
-import { colors, font, radius, space } from '@/theme';
-import { Button, Card, Muted } from '@/ui';
+import { font, space, tint } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
+import { Avatar, Button, Card, Hero, ListRow, Muted, Overlap, SectionTitle, StatTile } from '@/ui';
 import { openWeb } from '@/ui/section-list';
 
 function gradeLabel(c: Classroom): string {
@@ -16,6 +16,8 @@ function gradeLabel(c: Classroom): string {
 
 export function TeacherHome() {
   const { profile, firebaseUser } = useAuth();
+  const t = useTheme();
+  const s = useStyles();
   const [classes, setClasses] = useState<Classroom[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const uid = firebaseUser?.uid;
@@ -31,80 +33,59 @@ export function TeacherHome() {
   const active = (classes ?? []).filter((c) => !c.archived);
   const archived = (classes ?? []).length - active.length;
   const name = profile?.displayName?.split(' ')[0] ?? '';
+  const levels = new Set(active.map((c) => (c.preschool ? 'oo' : c.grade))).size;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.hello}>Merhaba {name} Öğretmenim</Text>
-        <Muted>
-          {profile?.school ? `${profile.school} · ` : ''}
-          {profile?.branch ?? 'Öğretmen paneli'}
-        </Muted>
-      </View>
+    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }}>
+      <Hero
+        title={`Merhaba ${name} Öğretmenim`.replace('  ', ' ')}
+        subtitle={[profile?.school, profile?.branch].filter(Boolean).join(' · ') || 'Öğretmen paneli'}
+      />
+      <Overlap>
+        <View style={s.row}>
+          <StatTile index={0} value={classes === null ? '–' : active.length} label="aktif sınıf" icon="school" fg={t.c.primary} bg={t.c.primarySoft} />
+          <StatTile index={1} value={classes === null ? '–' : levels} label="farklı sınıf düzeyi" icon="layers" fg={t.c.success} bg={t.c.successSoft} />
+        </View>
 
-      {classes === null && !error ? <ActivityIndicator color={colors.primary} /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+        {classes === null && !error ? <ActivityIndicator color={t.c.primary} style={{ marginTop: space.lg }} /> : null}
+        {error ? <Text style={s.error}>{error}</Text> : null}
 
-      {classes !== null && active.length === 0 ? (
-        <Card>
-          <Text style={styles.cardTitle}>Henüz sınıfınız yok</Text>
-          <Muted>Sınıf açtığınızda öğrencileriniz sınıf koduyla katılır, ilerlemelerini buradan izlersiniz.</Muted>
-          <Button label="Sınıf aç" onPress={() => openWeb('/ogretmen', 'Sınıf aç')} />
-        </Card>
-      ) : null}
+        {classes !== null && active.length === 0 ? (
+          <Card index={2}>
+            <Text style={s.cardTitle}>Henüz sınıfınız yok</Text>
+            <Muted>Sınıf açtığınızda öğrencileriniz sınıf koduyla katılır, ilerlemelerini buradan izlersiniz.</Muted>
+            <Button label="Sınıf aç" icon="add" onPress={() => openWeb('/ogretmen', 'Sınıf aç')} />
+          </Card>
+        ) : null}
 
-      {active.map((c) => (
-        <Pressable
-          key={c.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${c.name}, ${gradeLabel(c)}`}
-          onPress={() => router.push({ pathname: '/sinif/[id]', params: { id: c.id, name: c.name } })}
-          style={({ pressed }) => [styles.classCard, pressed && { opacity: 0.85 }]}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{c.preschool ? 'OÖ' : c.grade}</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.className}>{c.name}</Text>
-            <Muted>
-              {gradeLabel(c)} · Kod: {c.joinCode}
-            </Muted>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Pressable>
-      ))}
+        {active.length > 0 ? <SectionTitle>Sınıflarım</SectionTitle> : null}
+        {active.map((c, i) => {
+          const tn = tint(t, i);
+          return (
+            <ListRow
+              key={c.id}
+              index={i + 2}
+              title={c.name}
+              subtitle={`${gradeLabel(c)} · Kod: ${c.joinCode}`}
+              accessibilityLabel={`${c.name}, ${gradeLabel(c)}`}
+              leading={<Avatar text={c.preschool ? 'OÖ' : String(c.grade)} fg={tn.fg} bg={tn.bg} />}
+              onPress={() => router.push({ pathname: '/sinif/[id]', params: { id: c.id, name: c.name } })}
+            />
+          );
+        })}
 
-      {archived > 0 ? <Muted>{archived} arşivlenmiş sınıf web panelinde.</Muted> : null}
+        {archived > 0 ? <Muted>{archived} arşivlenmiş sınıf web panelinde.</Muted> : null}
 
-      {active.length > 0 ? (
-        <Button variant="ghost" label="Yeni sınıf aç (web)" onPress={() => openWeb('/ogretmen', 'Sınıflarım')} />
-      ) : null}
+        {active.length > 0 ? (
+          <Button variant="ghost" icon="add-circle-outline" label="Yeni sınıf aç" onPress={() => openWeb('/ogretmen', 'Sınıflarım')} />
+        ) : null}
+      </Overlap>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.md },
-  hello: { fontSize: font.title, fontWeight: '800', color: colors.text },
-  cardTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-  error: { color: colors.danger, fontWeight: '600' },
-  classCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.lg,
-  },
-  badge: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { color: colors.primary, fontWeight: '800', fontSize: font.h2 },
-  className: { fontSize: font.body, fontWeight: '700', color: colors.text },
-});
+const useStyles = makeStyles((t) => ({
+  row: { flexDirection: 'row', gap: space.md },
+  cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
+  error: { color: t.c.danger, fontWeight: '700' },
+}));

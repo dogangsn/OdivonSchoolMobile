@@ -1,10 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, type Href } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { targetOf, type MenuItem, type MenuSection } from '@/lib/menu';
-import { colors, font, radius, space } from '@/theme';
+import { font, radius, space, tint } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
 
+import { Appear, PressableScale } from './index';
 import { NavIcon } from './nav-icon';
 
 /** Web sitesindeki bir sayfayı uygulama içi WebView'da açar. */
@@ -19,37 +20,46 @@ export function openItem(item: Pick<MenuItem, 'path' | 'label'>) {
   else openWeb(t.path, item.label);
 }
 
+/** Bölümlere ayrılmış menü: her öğe iki sütunlu ızgarada renkli bir kutucuk. */
 export function MenuList({ sections }: { sections: MenuSection[] }) {
+  const t = useTheme();
+  const s = useStyles();
+  let n = 0;
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      {sections.map((s) => (
-        <View key={s.id} style={{ gap: space.sm }}>
-          <Text style={styles.groupTitle}>{s.title}</Text>
-          <View style={styles.list}>
-            {s.items.map((item, i) => (
-              <Pressable
-                key={item.path}
-                accessibilityRole="button"
-                accessibilityLabel={item.desc ? `${item.label}. ${item.desc}` : item.label}
-                onPress={() => openItem(item)}
-                style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.primaryLight }]}>
-                <View style={styles.icon}>
-                  <NavIcon name={item.icon} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                    <Text style={styles.label}>{item.label}</Text>
-                    {item.badge ? <Text style={styles.badge}>{item.badge}</Text> : null}
-                  </View>
-                  {item.desc ? (
-                    <Text style={styles.desc} numberOfLines={2}>
-                      {item.desc}
+    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content}>
+      {sections.map((sec, si) => (
+        <View key={sec.id} style={{ gap: space.sm }}>
+          <Appear index={n++}>
+            <Text style={s.groupTitle}>{sec.title}</Text>
+          </Appear>
+          <View style={s.grid}>
+            {sec.items.map((item, i) => {
+              const tn = tint(t, si + i);
+              return (
+                <Appear key={item.path} index={n++} style={s.cell}>
+                  <PressableScale
+                    accessibilityRole="button"
+                    accessibilityLabel={item.desc ? `${item.label}. ${item.desc}` : item.label}
+                    onPress={() => openItem(item)}
+                    style={s.tile}>
+                    <View style={s.tileTop}>
+                      <View style={[s.icon, { backgroundColor: tn.bg }]}>
+                        <NavIcon name={item.icon} color={tn.fg} />
+                      </View>
+                      {item.badge ? <Text style={s.badge}>{item.badge}</Text> : null}
+                    </View>
+                    <Text style={s.label} numberOfLines={2}>
+                      {item.label}
                     </Text>
-                  ) : null}
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-              </Pressable>
-            ))}
+                    {item.desc ? (
+                      <Text style={s.desc} numberOfLines={2}>
+                        {item.desc}
+                      </Text>
+                    ) : null}
+                  </PressableScale>
+                </Appear>
+              );
+            })}
           </View>
         </View>
       ))}
@@ -57,36 +67,37 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.xl },
-  groupTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-  list: {
-    backgroundColor: colors.surface,
+const useStyles = makeStyles((t) => ({
+  content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  groupTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text, letterSpacing: -0.2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
+  cell: { width: '50%', padding: space.xs },
+  tile: {
+    backgroundColor: t.c.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
+    borderWidth: t.mode === 'dark' ? 1 : 0,
+    borderColor: t.c.border,
+    padding: space.md,
+    gap: 6,
+    minHeight: 118,
+    shadowColor: t.c.shadow,
+    shadowOpacity: t.mode === 'dark' ? 0 : 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: t.mode === 'dark' ? 0 : 1,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  icon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: { fontSize: font.body, fontWeight: '700', color: colors.text, flexShrink: 1 },
-  desc: { fontSize: font.small, color: colors.textMuted },
+  tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  icon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  label: { fontSize: font.body, fontWeight: '800', color: t.c.text },
+  desc: { fontSize: 12, color: t.c.textMuted, lineHeight: 16 },
   badge: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.accent,
-    backgroundColor: '#f5f3ff',
+    fontSize: 10,
+    fontWeight: '900',
+    color: t.c.accent,
+    backgroundColor: t.c.accentSoft,
     borderRadius: radius.pill,
     paddingHorizontal: space.sm,
-    paddingVertical: 1,
+    paddingVertical: 2,
     overflow: 'hidden',
   },
-});
+}));

@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { ThemeProvider, useTheme } from '@/theme/provider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,10 +19,13 @@ function RootNavigator() {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
 
+  const t = useTheme();
   if (loading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <>
+    <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+    <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}>
       <Stack.Protected guard={!!firebaseUser}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
@@ -29,14 +33,16 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <RootNavigator />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

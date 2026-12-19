@@ -1,16 +1,20 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { useState, type ComponentProps } from 'react';
+import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/config';
 import { accountLinks } from '@/lib/menu';
-import { planOf } from '@/shared/core/entitlements';
+import { planOf, isUnlimited } from '@/shared/core/entitlements';
 import { PLANS } from '@/shared/models/subscription';
 import { isStudent } from '@/shared/models/user';
+import { font, radius, space, type ThemePref } from '@/theme';
+import { makeStyles, useTheme, useThemePref } from '@/theme/provider';
+import { Avatar, Button, Card, Hero, IconBadge, Muted, Overlap, PressableScale, SectionTitle, Segmented } from '@/ui';
 import { openItem, openWeb } from '@/ui/section-list';
-import { colors, font, space } from '@/theme';
-import { Button, Card, Muted } from '@/ui';
+
+type IonName = ComponentProps<typeof Ionicons>['name'];
 
 const ROLE_LABELS: Record<string, string> = {
   student: 'Öğrenci',
@@ -20,10 +24,20 @@ const ROLE_LABELS: Record<string, string> = {
   admin: 'Yönetici',
 };
 
+const THEME_OPTIONS: { value: ThemePref; label: string; icon: IonName }[] = [
+  { value: 'system', label: 'Sistem', icon: 'phone-portrait-outline' },
+  { value: 'light', label: 'Aydınlık', icon: 'sunny-outline' },
+  { value: 'dark', label: 'Karanlık', icon: 'moon-outline' },
+];
+
 export default function ProfileScreen() {
   const { profile, firebaseUser, logout } = useAuth();
+  const t = useTheme();
+  const s = useStyles();
+  const [pref, setPref] = useThemePref();
   const [busy, setBusy] = useState(false);
   const plan = PLANS[planOf(profile)];
+  const name = profile?.displayName ?? 'Odivon kullanıcısı';
 
   function confirmLogout() {
     Alert.alert('Çıkış yap', 'Hesabından çıkmak istediğine emin misin?', [
@@ -43,42 +57,64 @@ export default function ProfileScreen() {
     ]);
   }
 
+  const links: { key: string; label: string; icon: IonName; onPress: () => void }[] = [
+    { key: 'profil', label: 'Profil ayarları ve avatar', icon: 'person-outline', onPress: () => openWeb('/panel/profil', 'Profil') },
+    ...(profile && isStudent(profile)
+      ? [{ key: 'veli', label: 'Veli bağlantısı kodu', icon: 'link-outline' as IonName, onPress: () => openWeb('/panel/profil', 'Profil') }]
+      : []),
+    ...(profile ? accountLinks(profile) : []).map((l) => ({ key: l.path, label: l.label, icon: 'chevron-forward-circle-outline' as IonName, onPress: () => openItem(l) })),
+    { key: 'gizlilik', label: 'Gizlilik politikası', icon: 'shield-checkmark-outline', onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/gizlilik`) },
+    { key: 'sil', label: 'Hesabımı sil', icon: 'trash-outline', onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/hesap-silme`) },
+  ];
+
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Card>
-        <Text style={styles.name}>{profile?.displayName ?? 'Odivon kullanıcısı'}</Text>
-        <Muted>{profile?.username ?? firebaseUser?.email ?? ''}</Muted>
-        <Muted>
-          {ROLE_LABELS[profile?.role ?? 'student']}
-          {profile?.grade ? ` · ${profile.grade}. sınıf` : ''}
-        </Muted>
-      </Card>
+    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }}>
+      <Hero
+        title={name}
+        subtitle={`${ROLE_LABELS[profile?.role ?? 'student']}${profile?.grade ? ` · ${profile.grade}. sınıf` : ''} · ${profile?.username ?? firebaseUser?.email ?? ''}`}
+        right={<Avatar round size={56} text={name.slice(0, 1).toLocaleUpperCase('tr')} fg="#fff" bg="rgba(255,255,255,0.22)" />}
+      />
+      <Overlap>
+        <Card index={0}>
+          <View style={s.head}>
+            <IconBadge name={isUnlimited(profile) ? 'diamond' : 'gift-outline'} fg={t.c.accent} bg={t.c.accentSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>Paket: {plan.label}</Text>
+              <Muted>Uygulama içi satın alma bir sonraki sürümde gelecek. Mevcut Pro ve okul lisansları burada da geçerli.</Muted>
+            </View>
+          </View>
+        </Card>
 
-      <Card>
-        <Text style={styles.cardTitle}>Paket: {plan.label}</Text>
-        <Muted>Uygulama içi satın alma bir sonraki sürümde gelecek. Mevcut Pro ve okul lisansları burada da geçerli.</Muted>
-      </Card>
+        <Card index={1}>
+          <View style={s.head}>
+            <IconBadge name={t.mode === 'dark' ? 'moon' : 'sunny'} fg={t.c.warning} bg={t.c.warningSoft} />
+            <Text style={[s.cardTitle, { flex: 1 }]}>Görünüm</Text>
+          </View>
+          <Segmented value={pref} options={THEME_OPTIONS} onChange={setPref} />
+          <Muted>Sistem seçiliyse telefonun aydınlık/karanlık ayarını izler.</Muted>
+        </Card>
 
-      <Card>
-        <Button variant="ghost" label="Profil ayarları ve avatar" onPress={() => openWeb('/panel/profil', 'Profil')} />
-        {profile && isStudent(profile) ? (
-          <Button variant="ghost" label="Veli bağlantısı kodu" onPress={() => openWeb('/panel/profil', 'Profil')} />
-        ) : null}
-        {profile
-          ? accountLinks(profile).map((l) => (
-              <Button key={l.path} variant="ghost" label={l.label} onPress={() => openItem(l)} />
-            ))
-          : null}
-        <Button variant="ghost" label="Gizlilik politikası" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/gizlilik`)} />
-        <Button variant="ghost" label="Hesabımı sil" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/hesap-silme`)} />
-        <Button label="Çıkış yap" onPress={confirmLogout} busy={busy} />
-      </Card>
+        <SectionTitle>Hesap</SectionTitle>
+        <Card index={2} style={{ padding: 0, gap: 0 }}>
+          {links.map((l, i) => (
+            <PressableScale key={l.key} accessibilityRole="button" onPress={l.onPress} style={[s.link, i > 0 && s.divider]}>
+              <Ionicons name={l.icon} size={20} color={l.key === 'sil' ? t.c.danger : t.c.primary} />
+              <Text style={[s.linkLabel, l.key === 'sil' && { color: t.c.danger }]}>{l.label}</Text>
+              <Ionicons name="chevron-forward" size={16} color={t.c.textFaint} />
+            </PressableScale>
+          ))}
+        </Card>
+
+        <Button variant="danger" icon="log-out-outline" label="Çıkış yap" onPress={confirmLogout} busy={busy} />
+      </Overlap>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.lg },
-  name: { fontSize: font.title, fontWeight: '800', color: colors.text },
-  cardTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-});
+const useStyles = makeStyles((t) => ({
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
+  link: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 15, borderRadius: radius.lg },
+  divider: { borderTopWidth: 1, borderTopColor: t.c.border, borderRadius: 0 },
+  linkLabel: { flex: 1, fontSize: font.body, fontWeight: '700', color: t.c.text },
+}));

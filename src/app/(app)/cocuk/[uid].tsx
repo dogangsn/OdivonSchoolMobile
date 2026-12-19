@@ -1,11 +1,12 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { loadChildOverview, type ChildOverview } from '@/lib/parent';
 import { levelForXp } from '@/shared/games/scoring';
-import { colors, font, radius, space } from '@/theme';
-import { Button, Card, Muted, ProgressBar } from '@/ui';
+import { font, pctColor, radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
+import { Button, Card, Muted, ProgressBar, StatTile } from '@/ui';
 import { openWeb } from '@/ui/section-list';
 
 const DAY_NAMES = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
@@ -24,6 +25,8 @@ export default function ChildScreen() {
   const [data, setData] = useState<ChildOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const t = useTheme();
+  const styles = useStyles();
 
   const load = useCallback(async () => {
     try {
@@ -45,10 +48,11 @@ export default function ChildScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.background }}
+      style={{ backgroundColor: t.c.background }}
       contentContainerStyle={styles.content}
       refreshControl={
         <RefreshControl
+          tintColor={t.c.primary}
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
@@ -59,7 +63,7 @@ export default function ChildScreen() {
       }>
       <Stack.Screen options={{ title: data?.user?.displayName ?? name ?? 'Çocuğum' }} />
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!data && !error ? <ActivityIndicator color={t.c.primary} /> : null}
 
       {data && w ? (
         <>
@@ -76,29 +80,31 @@ export default function ChildScreen() {
           </Card>
 
           <View style={styles.stats}>
-            <Card style={styles.stat}>
-              <Text style={styles.statValue}>{w.tests}</Text>
-              <Muted>test · {w.questions} soru</Muted>
-            </Card>
-            <Card style={styles.stat}>
-              <Text style={styles.statValue}>{w.pct === null ? '–' : `%${w.pct}`}</Text>
-              <Muted>
-                başarı
-                {w.trend !== null ? ` (${w.trend >= 0 ? '+' : ''}${w.trend})` : ''}
-              </Muted>
-            </Card>
-            <Card style={styles.stat}>
-              <Text style={styles.statValue}>{data.user?.streakDays ?? 0}</Text>
-              <Muted>gün seri · {levelForXp(data.user?.xp ?? 0)}. seviye</Muted>
-            </Card>
+            <StatTile index={1} value={w.tests} label={`test · ${w.questions} soru`} icon="document-text" fg={t.c.primary} bg={t.c.primarySoft} />
+            <StatTile
+              index={2}
+              value={w.pct === null ? '–' : `%${w.pct}`}
+              label={`başarı${w.trend !== null ? ` (${w.trend >= 0 ? '+' : ''}${w.trend})` : ''}`}
+              icon="stats-chart"
+              fg={pctColor(t, w.pct)}
+              bg={t.c.track}
+            />
+            <StatTile
+              index={3}
+              value={data.user?.streakDays ?? 0}
+              label={`gün seri · ${levelForXp(data.user?.xp ?? 0)}. seviye`}
+              icon="flame"
+              fg={t.c.warning}
+              bg={t.c.warningSoft}
+            />
           </View>
 
           {data.tips.length ? (
             <Card>
               <Text style={styles.cardTitle}>Öneriler</Text>
-              {data.tips.map((t, i) => (
+              {data.tips.map((tip, i) => (
                 <Text key={i} style={styles.tip}>
-                  • {t}
+                  • {tip}
                 </Text>
               ))}
             </Card>
@@ -115,7 +121,7 @@ export default function ChildScreen() {
                       {s.tests} test · %{s.pct}
                     </Muted>
                   </View>
-                  <ProgressBar pct={s.pct} color={s.pct < 50 ? colors.danger : s.pct < 70 ? colors.warning : colors.success} />
+                  <ProgressBar pct={s.pct} color={pctColor(t, s.pct)} />
                 </View>
               ))}
             </Card>
@@ -126,26 +132,26 @@ export default function ChildScreen() {
             <Muted>{data.due ? `${data.due} soru tekrar bekliyor.` : 'Bekleyen tekrar yok.'}</Muted>
           </Card>
 
-          <Button variant="ghost" label="Ayrıntılı rapor (web)" onPress={() => openWeb('/veli', 'Veli paneli')} />
+          <Button variant="ghost" icon="open-outline" label="Ayrıntılı rapor" onPress={() => openWeb('/veli', 'Veli paneli')} />
         </>
       ) : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   content: { padding: space.lg, gap: space.md },
-  cardTitle: { fontSize: font.h2, fontWeight: '700', color: colors.text },
-  error: { color: colors.danger, fontWeight: '600' },
+  cardTitle: { fontSize: font.h2, fontWeight: '700', color: t.c.text },
+  error: { color: t.c.danger, fontWeight: '600' },
   days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
   day: { alignItems: 'center', gap: space.xs },
-  dot: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: colors.border },
-  dotOn: { backgroundColor: colors.success },
-  dayName: { fontSize: 12, color: colors.textMuted, fontWeight: '600' },
+  dot: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: t.c.border },
+  dotOn: { backgroundColor: t.c.success },
+  dayName: { fontSize: 12, color: t.c.textMuted, fontWeight: '600' },
   stats: { flexDirection: 'row', gap: space.sm },
   stat: { flex: 1, padding: space.md, gap: 2 },
-  statValue: { fontSize: font.title, fontWeight: '800', color: colors.primary },
-  tip: { fontSize: font.body, color: colors.text, lineHeight: 22 },
+  statValue: { fontSize: font.title, fontWeight: '800', color: t.c.primary },
+  tip: { fontSize: font.body, color: t.c.text, lineHeight: 22 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
-  subject: { fontSize: font.body, fontWeight: '600', color: colors.text },
-});
+  subject: { fontSize: font.body, fontWeight: '600', color: t.c.text },
+}));

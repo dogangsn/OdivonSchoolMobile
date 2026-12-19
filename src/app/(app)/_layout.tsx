@@ -1,16 +1,21 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/theme';
+import { useTheme } from '@/theme/provider';
 
 export default function AppLayout() {
+  const t = useTheme();
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.primary,
-        headerTitleStyle: { color: colors.text },
+        animation: 'slide_from_right',
+        headerTintColor: t.c.primary,
+        headerStyle: { backgroundColor: t.c.surface },
+        headerTitleStyle: { color: t.c.text, fontWeight: '800' },
+        headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: t.c.background },
       }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="web" options={{ title: '' }} />
       <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />
       <Stack.Screen name="cocuk/[uid]" options={{ title: 'Çocuğum' }} />
