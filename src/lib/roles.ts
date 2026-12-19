@@ -21,8 +21,8 @@ export const HOME_TAB_TITLE: Record<Panel, string> = {
   parent: 'Çocuklarım',
 };
 
-export const STUDY_TAB_TITLE: Record<Panel, string> = {
-  student: 'Çalış',
-  teacher: 'Araçlar',
-  parent: 'Keşfet',
+export const LESSONS_TAB_TITLE: Record<Panel, string> = {
+  student: 'Dersler',
+  teacher: 'Sınıfım',
+  parent: 'Dersler',
 };

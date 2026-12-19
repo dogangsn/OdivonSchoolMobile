@@ -1,0 +1,103 @@
+import { buildAccountLinks, buildNav, type NavGroup, type NavItem } from '@/shared/core/nav/nav-config';
+import { TOOLS, TOOL_CATEGORIES } from '@/shared/features/tools/tool-catalog';
+import { isTeacher, type AppUser } from '@/shared/models/user';
+
+/**
+ * Uygulamanın menüsü web sitesinin menüsünden üretilir (core/nav/nav-config.ts
+ * buildNav + araç kataloğu). Web'e eklenen her özellik `npm run sync-shared`
+ * sonrası uygulamada da görünür; rol kuralları (öğrenci/öğretmen/veli/minik) aynıdır.
+ *
+ * Native ekranı olanlar NATIVE_ROUTES ile kendi ekranına gider; diğerleri web
+ * sayfası olarak uygulama içi WebView'da açılır (plan: hibrit başlangıç).
+ */
+export interface MenuItem {
+  label: string;
+  desc?: string;
+  path: string;
+  icon: string;
+  badge?: string;
+}
+
+export interface MenuSection {
+  id: string;
+  title: string;
+  items: MenuItem[];
+}
+
+export type MenuTab = 'dersler' | 'kesfet' | 'araclar';
+
+/** Web yolu -> uygulamadaki native ekran. */
+export const NATIVE_ROUTES: Record<string, string> = {
+  '/ogretmen': '/',
+  '/veli': '/',
+  '/panel/anasayfa': '/',
+  '/panel/profil': '/profil',
+};
+
+const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });
+
+function group(nav: NavGroup[], id: string): NavGroup | undefined {
+  return nav.find((g) => g.id === id);
+}
+
+function fromGroup(g: NavGroup | undefined, title?: string): MenuSection[] {
+  if (!g) return [];
+  const items = g.items?.length ? g.items.map(toItem) : g.path ? [{ label: g.label, path: g.path, icon: g.icon }] : [];
+  return items.length ? [{ id: g.id, title: title ?? g.label, items }] : [];
+}
+
+/** Bir sekmede gösterilecek bölümler; boş liste = sekme bu rolde gizli. */
+export function menuFor(user: AppUser | null, tab: MenuTab): MenuSection[] {
+  const nav = buildNav(user);
+  switch (tab) {
+    case 'dersler':
+      return [...fromGroup(group(nav, 'ogretmen'), 'Öğretmen'), ...fromGroup(group(nav, 'ogren'))];
+    case 'kesfet':
+      return [...fromGroup(group(nav, 'oyunlar'), 'Oyunlar'), ...fromGroup(group(nav, 'kesfet'))];
+    case 'araclar': {
+      // Veli ve okul öncesi çocuğa web de araç menüsü göstermez.
+      if (!group(nav, 'araclar')) return [];
+      const sections: MenuSection[] = TOOL_CATEGORIES.map((c) => ({
+        id: `arac-${c.id}`,
+        title: c.title,
+        items: TOOLS.filter((t) => t.category === c.id).map((t) => ({
+          label: t.title,
+          desc: t.description,
+          path: t.link,
+          icon: t.emoji,
+        })),
+      })).filter((s) => s.items.length);
+      if (isTeacher(user) || user?.role === 'admin') {
+        sections.push({
+          id: 'evrak',
+          title: 'Evraklar',
+          items: [{ label: 'Yıllık plan ve evraklar', desc: 'Ders yılı planları', path: '/evraklar', icon: 'folder' }],
+        });
+      }
+      return sections;
+    }
+  }
+}
+
+/**
+ * Profil sekmesindeki bağlantılar (web: buildAccountLinks). Paket satın alma
+ * bağlantısı uygulamada gösterilmez: mağaza kuralı gereği satın alma uygulama
+ * içi ödemeyle yapılacak.
+ */
+export function accountLinks(user: AppUser): MenuItem[] {
+  return buildAccountLinks(user)
+    .filter((l) => l.path !== '/fiyatlandirma' && l.path !== '/panel/profil')
+    .map(toItem);
+}
+
+/** Bir web yolunun uygulamada nereye gittiği. */
+export function targetOf(path: string): { kind: 'native'; route: string } | { kind: 'web'; path: string } {
+  const native = NATIVE_ROUTES[path];
+  return native ? { kind: 'native', route: native } : { kind: 'web', path };
+}
+
+/** Testler ve kapsam kontrolü için: kullanıcının uygulamada ulaşabildiği tüm web yolları. */
+export function allPaths(user: AppUser | null): string[] {
+  const tabs: MenuTab[] = ['dersler', 'kesfet', 'araclar'];
+  return [...new Set(tabs.flatMap((t) => menuFor(user, t).flatMap((s) => s.items.map((i) => i.path))))];
+}

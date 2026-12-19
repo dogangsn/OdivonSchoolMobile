@@ -1,0 +1,65 @@
+import { buildNav } from '@/shared/core/nav/nav-config';
+import { TOOLS } from '@/shared/features/tools/tool-catalog';
+import type { AppUser } from '@/shared/models/user';
+
+import { accountLinks, allPaths, menuFor, targetOf } from './menu';
+
+const base = { uid: 'u', email: 'a@b.c', displayName: 'A', createdAt: 0, subscriptionStatus: 'none' } as const;
+const user = (p: Partial<AppUser>): AppUser => ({ ...base, role: 'student', ...p }) as AppUser;
+
+const student = user({ role: 'student', gradeLevel: 'ilkokul', grade: 4 });
+const teacher = user({ role: 'teacher' });
+const parent = user({ role: 'parent' });
+
+/** Web menüsündeki (panel hariç) her bağlantı uygulamada da olmalı. */
+function webPaths(u: AppUser): string[] {
+  return buildNav(u)
+    .filter((g) => g.id !== 'panel')
+    .flatMap((g) => (g.items?.length ? g.items.map((i) => i.path) : g.path ? [g.path] : []));
+}
+
+describe('menu', () => {
+  it.each([
+    ['öğrenci', student],
+    ['öğretmen', teacher],
+    ['veli', parent],
+    ['ortaokul', user({ role: 'student', gradeLevel: 'ortaokul', grade: 8 })],
+    ['minik', user({ role: 'student', gradeLevel: 'okuloncesi' })],
+  ])('%s: web menüsündeki her özellik uygulamada var', (_name, u) => {
+    const app = new Set(allPaths(u));
+    for (const p of webPaths(u)) {
+      if (p === '/araclar') continue; // hub; araçların her biri ayrı listede
+      expect(app.has(p) || targetOf(p).kind === 'native').toBeTrue();
+    }
+  });
+
+  it('öğretmen ve öğrenci tüm sınıf araçlarını görür, veli görmez', () => {
+    for (const u of [student, teacher]) {
+      const app = new Set(allPaths(u));
+      TOOLS.forEach((t) => expect(app.has(t.link)).toBeTrue());
+    }
+    expect(menuFor(parent, 'araclar')).toEqual([]);
+  });
+
+  it('öğretmen araçlarını yalnız öğretmen görür', () => {
+    expect(allPaths(teacher)).toContain('/ogretmen/sorular');
+    expect(allPaths(student)).not.toContain('/ogretmen/sorular');
+    expect(allPaths(parent)).not.toContain('/ogretmen/sorular');
+  });
+
+  it('veliye ders/sınav sekmesi boş, keşfet dolu', () => {
+    expect(menuFor(parent, 'dersler')).toEqual([]);
+    expect(menuFor(parent, 'kesfet').length).toBeGreaterThan(0);
+  });
+
+  it('paket satın alma bağlantısı uygulamada yok', () => {
+    for (const u of [student, teacher, parent]) {
+      expect(accountLinks(u).map((l) => l.path)).not.toContain('/fiyatlandirma');
+    }
+  });
+
+  it('native ekranı olan yollar native açılır', () => {
+    expect(targetOf('/ogretmen')).toEqual({ kind: 'native', route: '/' });
+    expect(targetOf('/deneme')).toEqual({ kind: 'web', path: '/deneme' });
+  });
+});

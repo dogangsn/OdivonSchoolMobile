@@ -12,5 +12,6 @@
   "core/xlsx-reader.spec.ts",
   "core/a11y.spec.ts",
   "core/duel-live.spec.ts",
-  "games/teacher-games.spec.ts"
+  "games/teacher-games.spec.ts",
+  "core/nav/nav-icons.ts"
 ]

@@ -4,7 +4,8 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
-import { HOME_TAB_TITLE, STUDY_TAB_TITLE, panelFor } from '@/lib/roles';
+import { menuFor } from '@/lib/menu';
+import { HOME_TAB_TITLE, LESSONS_TAB_TITLE, panelFor } from '@/lib/roles';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -12,10 +13,15 @@ const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: nu
   <Ionicons name={name} color={color as string} size={size} />
 );
 
+/**
+ * Sekmeler role göre: menüsü boş olan sekme gizlenir (ör. veliye Dersler ve
+ * Araçlar yok). Menü içerikleri web'in menüsünden gelir (lib/menu.ts).
+ */
 export default function TabsLayout() {
   const { profile } = useAuth();
   const panel = panelFor(profile);
   const homeIcon: IconName = panel === 'teacher' ? 'school' : panel === 'parent' ? 'people' : 'home';
+  const hidden = (tab: 'dersler' | 'kesfet' | 'araclar') => (menuFor(profile, tab).length ? undefined : null);
   return (
     <Tabs
       screenOptions={{
@@ -24,12 +30,12 @@ export default function TabsLayout() {
         headerTitleStyle: { color: colors.text, fontWeight: '700' },
       }}>
       <Tabs.Screen name="index" options={{ title: HOME_TAB_TITLE[panel], tabBarIcon: icon(homeIcon) }} />
-      <Tabs.Screen name="calis" options={{ title: STUDY_TAB_TITLE[panel], tabBarIcon: icon(panel === 'teacher' ? 'construct' : 'book') }} />
-      {/* Veliler oyun sekmesini görmez; öğretmenler sınıfa göstermek için görür. */}
       <Tabs.Screen
-        name="oyna"
-        options={{ title: 'Oyna', tabBarIcon: icon('game-controller'), href: panel === 'parent' ? null : undefined }}
+        name="dersler"
+        options={{ title: LESSONS_TAB_TITLE[panel], tabBarIcon: icon('book'), href: hidden('dersler') }}
       />
+      <Tabs.Screen name="kesfet" options={{ title: 'Keşfet', tabBarIcon: icon('compass'), href: hidden('kesfet') }} />
+      <Tabs.Screen name="araclar" options={{ title: 'Araçlar', tabBarIcon: icon('construct'), href: hidden('araclar') }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icon('person-circle') }} />
     </Tabs>
   );

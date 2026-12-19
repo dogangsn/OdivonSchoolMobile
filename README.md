@@ -43,9 +43,16 @@ Angular'a, DOM'a veya web servislerine bağlı dosyalar `scripts/shared-skip.jso
 `@angular/core` sinyalleri `src/lib/signals.ts` ile karşılanır; `localStorage` uygulamada
 `expo-sqlite/localStorage/install` ile gelir. Web'in Jasmine testleri `jest.setup.ts` sayesinde Jest'te değişmeden çalışır.
 
+## Menü: web ile aynı kaynak
+
+Dersler, Keşfet ve Araçlar sekmeleri web sitesinin menüsünden üretilir (`src/lib/menu.ts` →
+`core/nav/nav-config.ts` buildNav ve `features/tools/tool-catalog.ts`). Web'e eklenen her özellik
+`npm run sync-shared` sonrası uygulamada da çıkar; rol kuralları aynıdır. `src/lib/menu.spec.ts`
+web menüsündeki her bağlantının her rolde uygulamada olduğunu test eder.
+
 ## Hibrit başlangıç
 
-Native ekranı henüz yazılmamış bölümler (`src/lib/sections.ts`, `native: false`) web sitesindeki sayfayı uygulama içi
+Native ekranı olan yollar (`NATIVE_ROUTES`) kendi ekranına gider; diğerleri web sitesindeki sayfayı uygulama içi
 WebView'da açar. Kullanıcı aracısına `OdivonApp` eklenir; site bunu görünce web ödemesini gizler
 (mağaza kuralı, `core/native-shell.ts`). Her bölüm native ekranı yazıldıkça `native: true` olur.
 

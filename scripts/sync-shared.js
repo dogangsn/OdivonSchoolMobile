@@ -14,7 +14,14 @@ const path = require('path');
 
 const WEB = path.resolve(process.env.ODIVON_WEB_DIR || path.join(__dirname, '..', '..', 'OdivonSchool'));
 const OUT = path.join(__dirname, '..', 'src', 'shared');
-const DIRS = ['core', 'core/exams', 'models', 'games'];
+const DIRS = ['core', 'core/exams', 'core/nav', 'models', 'games'];
+// Tek tek alınan, saf veri dosyaları (ör. araç kataloğu).
+const FILES = ['features/tools/tool-catalog.ts'];
+// Angular bileşeni olan ama tipi kullanılan dosyaların yerine yazılan küçük karşılıklar.
+const STUBS = {
+  'core/nav/nav-icons.ts':
+    "// Web'de Angular ikon bileşeni; mobilde yalnızca ad tipi gerekir (ikonlar src/ui/nav-icon.tsx).\nexport type NavIconName = string;\n",
+};
 // Angular / DOM / servis bağımlı dosyalar (mobilde karşılığı ayrıca yazılır).
 const SKIP = new Set(require('./shared-skip.json'));
 const check = process.argv.includes('--check');
@@ -50,5 +57,22 @@ for (const dir of DIRS) {
     fs.writeFileSync(dest, body);
   }
 }
+function copyOne(rel, text) {
+  const body = header(rel) + text;
+  const dest = path.join(OUT, rel);
+  count++;
+  if (check) {
+    if (!fs.existsSync(dest) || fs.readFileSync(dest, 'utf8') !== body) {
+      console.error(`Farklı: ${rel}`);
+      diffs++;
+    }
+    return;
+  }
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, body);
+}
+for (const rel of FILES) copyOne(rel, fs.readFileSync(path.join(WEB, 'src', 'app', rel), 'utf8'));
+for (const [rel, text] of Object.entries(STUBS)) copyOne(rel, text);
+
 if (check && diffs) process.exit(1);
 console.log(`${check ? 'Kontrol edildi' : 'Kopyalandı'}: ${count} dosya (${WEB})`);

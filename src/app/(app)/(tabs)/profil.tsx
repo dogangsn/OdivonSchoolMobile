@@ -4,10 +4,11 @@ import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/config';
+import { accountLinks } from '@/lib/menu';
 import { planOf } from '@/shared/core/entitlements';
 import { PLANS } from '@/shared/models/subscription';
 import { isStudent } from '@/shared/models/user';
-import { openWeb } from '@/ui/section-list';
+import { openItem, openWeb } from '@/ui/section-list';
 import { colors, font, space } from '@/theme';
 import { Button, Card, Muted } from '@/ui';
 
@@ -59,9 +60,15 @@ export default function ProfileScreen() {
       </Card>
 
       <Card>
+        <Button variant="ghost" label="Profil ayarları ve avatar" onPress={() => openWeb('/panel/profil', 'Profil')} />
         {profile && isStudent(profile) ? (
           <Button variant="ghost" label="Veli bağlantısı kodu" onPress={() => openWeb('/panel/profil', 'Profil')} />
         ) : null}
+        {profile
+          ? accountLinks(profile).map((l) => (
+              <Button key={l.path} variant="ghost" label={l.label} onPress={() => openItem(l)} />
+            ))
+          : null}
         <Button variant="ghost" label="Gizlilik politikası" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/gizlilik`)} />
         <Button variant="ghost" label="Hesabımı sil" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/hesap-silme`)} />
         <Button label="Çıkış yap" onPress={confirmLogout} busy={busy} />

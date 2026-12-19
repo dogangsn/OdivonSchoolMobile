@@ -4,14 +4,13 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 
 import { useAuth } from '@/lib/auth';
 import { dueReviewCount } from '@/lib/review';
-import { SECTIONS } from '@/lib/sections';
 import { currentStreak, goalProgress } from '@/shared/core/daily-goal';
 import { isUnlimited } from '@/shared/core/entitlements';
 import { levelForXp, levelProgress } from '@/shared/games/scoring';
 import { isStudent } from '@/shared/models/user';
 import { colors, font, space } from '@/theme';
 import { Button, Card, Muted, ProgressBar } from '@/ui';
-import { openSection } from '@/ui/section-list';
+import { openWeb } from '@/ui/section-list';
 
 export function StudentHome() {
   const { profile, firebaseUser } = useAuth();
@@ -41,7 +40,6 @@ export function StudentHome() {
   const goal = profile ? goalProgress(profile) : null;
   const streak = profile ? currentStreak(profile) : 0;
   const student = isStudent(profile);
-  const section = (id: string) => SECTIONS.find((s) => s.id === id)!;
 
   return (
     <ScrollView
@@ -86,7 +84,7 @@ export function StudentHome() {
             {goal.done} / {goal.goal} soru
           </Muted>
           <ProgressBar pct={goal.pct} color={colors.success} />
-          <Button label="Soru çöz" onPress={() => openSection(section('soru-coz'))} />
+          <Button label="Soru çöz" onPress={() => openWeb('/panel/kategoriler', 'Test çöz')} />
         </Card>
       ) : null}
 
@@ -99,7 +97,7 @@ export function StudentHome() {
               ? 'Bugün tekrar edecek kartın yok. Harika!'
               : `${due} kartın tekrar zamanı geldi.`}
         </Muted>
-        <Button variant="ghost" label="Tekrara başla" onPress={() => openSection(section('tekrar'))} />
+        <Button variant="ghost" label="Tekrara başla" onPress={() => openWeb('/tekrar', 'Akıllı tekrar')} />
       </Card>
     </ScrollView>
   );
