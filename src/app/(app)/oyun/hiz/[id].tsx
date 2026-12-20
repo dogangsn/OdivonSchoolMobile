@@ -1,6 +1,6 @@
-import { Stack, useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 
 import {
   Choice,
@@ -13,33 +13,29 @@ import {
   useGameFinish,
   useStyles,
   useTimers,
-} from "@/features/games/kit";
-import type { GameMistake, GameProblem } from "@/shared/games/game-models";
-import {
-  generateProblem,
-  presetById,
-  type Difficulty,
-} from "@/shared/games/math-generator";
-import { comboMultiplier, speedStars } from "@/shared/games/scoring";
-import { space } from "@/theme";
-import { useTheme } from "@/theme/provider";
-import { Button, Card } from "@/ui";
+} from '@/features/games/kit';
+import type { GameMistake, GameProblem } from '@/shared/games/game-models';
+import { generateProblem, presetById, type Difficulty } from '@/shared/games/math-generator';
+import { comboMultiplier, speedStars } from '@/shared/games/scoring';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/provider';
+import { Button, Card } from '@/ui';
 
 const GAME_MS = 60_000;
 const LIVES = 3;
 const POINTS = 10;
-type Phase = "intro" | "countdown" | "playing" | "learn" | "done";
+type Phase = 'intro' | 'countdown' | 'playing' | 'learn' | 'done';
 
 /** Hız Turu (web /oyun/hiz/:presetId): 60 sn, 3 can, kombo çarpanı; yanlışta süre durur ve çözüm anlatılır. */
 export default function SpeedRound() {
-  const { id = "" } = useLocalSearchParams<{ id: string }>();
+  const { id = '' } = useLocalSearchParams<{ id: string }>();
   const preset = presetById(id);
   const t = useTheme();
   const s = useStyles();
   const timers = useTimers();
   const game = useGameFinish();
 
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [problem, setProblem] = useState<GameProblem | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -68,7 +64,7 @@ export default function SpeedRound() {
     startedAt: 0,
     before: 0,
     stop: null as null | (() => void),
-    phase: "intro" as Phase,
+    phase: 'intro' as Phase,
   });
   const go = (p: Phase) => {
     r.current.phase = p;
@@ -88,10 +84,9 @@ export default function SpeedRound() {
     r.current.startedAt = Date.now();
     r.current.stop?.();
     r.current.stop = timers.every(() => {
-      const ms =
-        GAME_MS - r.current.before - (Date.now() - r.current.startedAt);
+      const ms = GAME_MS - r.current.before - (Date.now() - r.current.startedAt);
       upd({ left: Math.max(0, ms) });
-      if (ms <= 0 && r.current.phase === "playing") finish();
+      if (ms <= 0 && r.current.phase === 'playing') finish();
     }, 100);
   }
 
@@ -121,21 +116,21 @@ export default function SpeedRound() {
     });
     setProblem(null);
     game.reset();
-    go("countdown");
+    go('countdown');
     setCount(3);
     let n = 3;
     const stop = timers.every(() => {
       n -= 1;
       if (n > 0) return setCount(n);
       stop();
-      go("playing");
+      go('playing');
       next();
       resume();
     }, 800);
   }
 
   function choose(opt: string) {
-    if (!problem || r.current.phase !== "playing" || picked !== null) return;
+    if (!problem || r.current.phase !== 'playing' || picked !== null) return;
     setPicked(opt);
     const c = st.current;
     if (opt === problem.answer) {
@@ -170,26 +165,26 @@ export default function SpeedRound() {
       given: opt,
     });
     pause();
-    go("learn");
+    go('learn');
   }
 
   function cont() {
     if (st.current.lives <= 0 || st.current.left <= 0) return finish();
-    go("playing");
+    go('playing');
     next();
     resume();
   }
 
   function finish() {
-    if (r.current.phase === "done") return;
+    if (r.current.phase === 'done') return;
     r.current.stop?.();
-    go("done");
+    go('done');
     const c = st.current;
     game.finish({
-      gameType: "speed",
+      gameType: 'speed',
       gameKey: preset!.id,
       title: `Hız Turu · ${preset!.title}`,
-      subject: "Matematik",
+      subject: 'Matematik',
       grade: preset!.grade,
       score: c.score,
       stars: speedStars(c.correct, c.answered),
@@ -201,11 +196,9 @@ export default function SpeedRound() {
     });
   }
 
-  const header = (
-    <Stack.Screen options={{ title: `Hız Turu · ${preset.title}` }} />
-  );
+  const header = <Stack.Screen options={{ title: `Hız Turu · ${preset.title}` }} />;
 
-  if (phase === "intro")
+  if (phase === 'intro')
     return (
       <>
         {header}
@@ -214,41 +207,34 @@ export default function SpeedRound() {
           title={preset.title}
           desc={preset.description}
           rules={[
-            "60 saniyede olabildiğince çok soru çöz.",
-            "3 canın var; yanlışta süre durur ve çözümü görürsün.",
-            "Üst üste doğrular kombo çarpanını artırır.",
+            '60 saniyede olabildiğince çok soru çöz.',
+            '3 canın var; yanlışta süre durur ve çözümü görürsün.',
+            'Üst üste doğrular kombo çarpanını artırır.',
           ]}
           onStart={start}
         />
       </>
     );
 
-  if (phase === "done" && game.outcome)
+  if (phase === 'done' && game.outcome)
     return (
       <>
         {header}
-        <GameResultView
-          outcome={game.outcome}
-          reward={game.reward}
-          onReplay={start}
-        />
+        <GameResultView outcome={game.outcome} reward={game.reward} onReplay={start} />
       </>
     );
 
-  if (phase === "countdown")
+  if (phase === 'countdown')
     return (
       <View
         style={{
           flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
+          alignItems: 'center',
+          justifyContent: 'center',
           backgroundColor: t.c.background,
-        }}
-      >
+        }}>
         {header}
-        <Text style={{ fontSize: 96, fontWeight: "900", color: t.c.primary }}>
-          {count}
-        </Text>
+        <Text style={{ fontSize: 96, fontWeight: '900', color: t.c.primary }}>{count}</Text>
       </View>
     );
 
@@ -258,15 +244,13 @@ export default function SpeedRound() {
       {header}
       <HudBar
         items={[
-          { label: "Puan", value: score },
+          { label: 'Puan', value: score },
           {
-            label: "Can",
-            value:
-              "❤️".repeat(Math.max(0, lives)) +
-              "🤍".repeat(Math.max(0, LIVES - lives)),
+            label: 'Can',
+            value: '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(Math.max(0, LIVES - lives)),
           },
-          { label: "Kombo", value: mult > 1 ? `x${mult}` : "—" },
-          { label: "Süre", value: Math.ceil(left / 1000) },
+          { label: 'Kombo', value: mult > 1 ? `x${mult}` : '—' },
+          { label: 'Süre', value: Math.ceil(left / 1000) },
         ]}
         pct={(left / GAME_MS) * 100}
         danger={left < 10_000}
@@ -277,50 +261,37 @@ export default function SpeedRound() {
             <Text
               style={{
                 fontSize: 40,
-                fontWeight: "900",
+                fontWeight: '900',
                 color: t.c.text,
-                textAlign: "center",
+                textAlign: 'center',
                 paddingVertical: space.lg,
-              }}
-            >
+              }}>
               {problem.text}
             </Text>
           </Card>
-          <View
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
-          >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {problem.options.map((o) => (
-              <View key={o} style={{ width: "48%", flexGrow: 1 }}>
+              <View key={o} style={{ width: '48%', flexGrow: 1 }}>
                 <Choice
                   big
                   label={o}
                   onPress={() => choose(o)}
-                  disabled={phase !== "playing"}
-                  state={
-                    picked === null
-                      ? null
-                      : o === problem.answer
-                        ? "right"
-                        : o === picked
-                          ? "wrong"
-                          : "dim"
-                  }
+                  disabled={phase !== 'playing'}
+                  state={picked === null ? null : o === problem.answer ? 'right' : o === picked ? 'wrong' : 'dim'}
                 />
               </View>
             ))}
           </View>
         </>
       ) : null}
-      {phase === "learn" && problem ? (
+      {phase === 'learn' && problem ? (
         <Card>
           <Text style={s.cardTitle}>💡 Doğru cevap: {problem.answer}</Text>
           <Text style={s.rule}>{problem.explanation}</Text>
           {problem.visual ? (
-            <View
-              style={{ alignSelf: "center", gap: 4, marginVertical: space.sm }}
-            >
+            <View style={{ alignSelf: 'center', gap: 4, marginVertical: space.sm }}>
               {Array.from({ length: problem.visual.rows }, (_, i) => (
-                <View key={i} style={{ flexDirection: "row", gap: 4 }}>
+                <View key={i} style={{ flexDirection: 'row', gap: 4 }}>
                   {Array.from({ length: problem.visual!.cols }, (_, j) => (
                     <View
                       key={j}
@@ -335,16 +306,11 @@ export default function SpeedRound() {
                 </View>
               ))}
               <Text style={s.small}>
-                {problem.visual.rows} sıra, her sırada {problem.visual.cols}{" "}
-                nokta
+                {problem.visual.rows} sıra, her sırada {problem.visual.cols} nokta
               </Text>
             </View>
           ) : null}
-          <Button
-            label={lives > 0 ? "Anladım, devam" : "Sonuçları gör"}
-            icon="arrow-forward"
-            onPress={cont}
-          />
+          <Button label={lives > 0 ? 'Anladım, devam' : 'Sonuçları gör'} icon="arrow-forward" onPress={cont} />
         </Card>
       ) : null}
     </GameScreen>

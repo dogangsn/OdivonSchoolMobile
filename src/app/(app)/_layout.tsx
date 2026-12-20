@@ -34,6 +34,10 @@ export default function AppLayout() {
       <Stack.Screen name="oyun/dogru-yanlis/[id]" options={{ title: 'Doğru mu Yanlış mı' }} />
       <Stack.Screen name="oyun/siniflandir/[id]" options={{ title: 'Sınıflandır' }} />
       <Stack.Screen name="oyun/yarisma/[id]" options={{ title: 'Bilgi Yarışması' }} />
+      <Stack.Screen name="oyun/saat/[id]" options={{ title: 'Saat Ustası' }} />
+      <Stack.Screen name="oyun/sayi-dogrusu/[id]" options={{ title: 'Sayı Doğrusu' }} />
+      <Stack.Screen name="oyun/kesir/[id]" options={{ title: 'Kesir Pizzası' }} />
+      <Stack.Screen name="oyun/dikkat-radari/[id]" options={{ title: 'Dikkat Radarı' }} />
     </Stack>
   );
 }

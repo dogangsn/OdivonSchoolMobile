@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.7.0
+- Saat Ustası (analog saat, oku/kur), Sayı Doğrusu (dokun-kaydır), Kesir
+  Pizzası (dilim boyama, karşılaştırma) ve Dikkat Radarı uygulamanın içinde
+- react-native-svg eklendi (saat ve kesir çizimleri)
+
 ## 0.6.0
 - Oyunlar uygulamanın kendi ekranında: oyun merkezi (sınıf seçimi, seviye/XP),
   Hız Turu, Eşleştir, Doğru mu Yanlış mı, Sınıflandır, Bilgi Yarışması;

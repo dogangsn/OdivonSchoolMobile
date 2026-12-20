@@ -83,7 +83,8 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/deneme')).toBe('/deneme');
     expect(nativeRouteFor('/lgs')).toBeNull();
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
-    expect(nativeRouteFor('/oyun/saat/tam')).toBeNull();
+    expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');
+    expect(nativeRouteFor('/oyun/dinle-uygula/kolay')).toBeNull();
     expect(nativeRouteFor('/oyunlar')).toBe('/oyunlar');
     expect(nativeRouteFor('/ogretmen')).toBeNull();
     expect(nativeRouteFor('/panel/profil')).toBeNull();
