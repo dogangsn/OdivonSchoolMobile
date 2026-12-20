@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.27.0
+- Yeni giriş ekranı: hareketli renkli arka plan, süzülen ders simgeleri, maskot baykuş Odi (yazdığın kullanıcı
+  adını gözüyle izler, şifre yazarken kanatlarıyla gözlerini kapatır, şifreyi gösterince bir gözüyle bakar, hatada
+  başını sallar, dokununca zıplayıp ipucu söyler), dönen slogan, parıltılı giriş düğmesi.
+
 ## 0.26.0
 - Hesap açma, şifremi unuttum ve e-posta doğrulama artık uygulamanın içinde (tarayıcı açılmaz).
 - Profil ayarları, avatar seçimi, veli bağlantı kodu, sınıfa kodla katılma ve hesap silme ekranları native.
