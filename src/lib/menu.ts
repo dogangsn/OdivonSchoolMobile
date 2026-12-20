@@ -51,6 +51,8 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/panel/gecmis': '/gecmis',
   '/panel/favorilerim': '/favorilerim',
   '/okuma-kurdu': '/okuma-kurdu',
+  '/soru-coz': '/soru-coz',
+  '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
   '/puan-hesaplama': '/puan-hesaplama',
