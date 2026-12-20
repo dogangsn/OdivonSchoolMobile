@@ -36,6 +36,14 @@ export default function ReadingList() {
         </Muted>
         <Text style={s.small}>🔒 Sesin kaydedilmez; yalnızca okuma hızın ve takıldığın kelimeler saklanır.</Text>
       </View>
+      <PressableScale accessibilityRole="button" onPress={() => router.push('/okuma/gunun-okumasi')} style={s.daily}>
+        <Text style={{ fontSize: 32 }}>☀️</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={s.tileTitle}>Günün Okuması</Text>
+          <Text style={s.small}>Göz ısınması, günün metni, okuma hızı ve 3 anlama sorusu. Her gün 10 dakika!</Text>
+        </View>
+        <Text style={{ color: t.c.primary, fontWeight: '900' }}>Başla →</Text>
+      </PressableScale>
       {groups.map((gr) => (
         <View key={gr.grade} style={{ gap: space.sm }}>
           <View>
@@ -81,4 +89,14 @@ const useStyles = makeStyles((t) => ({
     minHeight: 120,
   },
   tileTitle: { fontWeight: '900', color: t.c.text, fontSize: font.body },
+  daily: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: t.c.warningSoft,
+    borderWidth: 1,
+    borderColor: t.c.warning,
+  },
 }));

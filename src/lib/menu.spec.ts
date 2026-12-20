@@ -94,7 +94,8 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/simulasyonlar')).toBeNull();
     expect(nativeRouteFor('/okuma')).toBe('/okuma');
     expect(nativeRouteFor('/okuma/okul-yolu')).toBe('/okuma/okul-yolu');
-    expect(nativeRouteFor('/okuma/gunun-okumasi')).toBeNull();
+    expect(nativeRouteFor('/okuma/gunun-okumasi')).toBe('/okuma/gunun-okumasi');
+    expect(nativeRouteFor('/okuma/yok-boyle-metin')).toBeNull();
     expect(nativeRouteFor('/kutuphane/1234')).toBe('/kutuphane/1234');
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
     expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');

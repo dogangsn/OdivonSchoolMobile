@@ -161,7 +161,7 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const yazili = /^\/yazili\/([\w-]+)$/.exec(clean);
   if (yazili) return `/yazili/${yazili[1]}`;
   const reading = /^\/okuma\/([\w-]+)$/.exec(clean);
-  if (reading && readingTextById(reading[1])) return `/okuma/${reading[1]}`;
+  if (reading && (reading[1] === 'gunun-okumasi' || readingTextById(reading[1]))) return `/okuma/${reading[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
   // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
   const native = NATIVE_ROUTES[clean];

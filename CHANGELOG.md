@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.17.0
+- Günün Okuması uygulamanın içinde: göz ısınması (yatay, dikey, Z), günün metnini
+  sessiz okuma ve hız ölçümü, 3 anlama sorusu, sonuç ve XP. Okuma koçu listesinin
+  en üstünden açılır.
+
 ## 0.16.0
 - Sesli Okuma Koçu uygulamanın içinde: metin listesi (öğrencinin sınıfı önce) ve
   okuyucu. Telefonun Türkçe ses tanıması okumayı takip edip kelimeleri renklendirir;

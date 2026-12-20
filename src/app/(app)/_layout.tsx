@@ -55,6 +55,7 @@ export default function AppLayout() {
       <Stack.Screen name="okuma-kurdu" options={{ title: 'Okuma Kurdu' }} />
       <Stack.Screen name="okuma/index" options={{ title: 'Sesli Okuma Koçu' }} />
       <Stack.Screen name="okuma/[textId]" options={{ title: 'Sesli Okuma' }} />
+      <Stack.Screen name="okuma/gunun-okumasi" options={{ title: 'Günün Okuması' }} />
       <Stack.Screen name="arac/zar" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/pomodoro" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/birim-cevirici" options={{ title: 'Araç' }} />
