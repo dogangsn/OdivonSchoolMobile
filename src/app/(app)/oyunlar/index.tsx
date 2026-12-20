@@ -216,7 +216,7 @@ export default function GamesHub() {
         key: x.id,
         emoji: x.emoji,
         title: x.title,
-        web: `/okuma/${x.id}`,
+        route: `/okuma/${x.id}`,
       })),
     },
   ];

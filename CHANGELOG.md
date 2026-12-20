@@ -8,6 +8,14 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.16.0
+- Sesli Okuma Koçu uygulamanın içinde: metin listesi (öğrencinin sınıfı önce) ve
+  okuyucu. Telefonun Türkçe ses tanıması okumayı takip edip kelimeleri renklendirir;
+  sonuçta doğru kelime/dakika, doğruluk, sınıf hedefi ve takılınan kelimeler (dokununca
+  telefon okur). Ses tanıma yoksa ya da izin verilmezse dinleyici modu. Sonuç XP ve
+  öğretmenin sınıf özetine web ile aynı şekilde yazılır. Ses kaydedilmez.
+- Yeni izinler: mikrofon + ses tanıma (yalnızca okuma koçu ve ses ölçer kullanır).
+
 ## 0.15.0
 - Okuma Kurdu uygulamanın içinde: kitap ekle (sayfa, tarih, yıldız), her kitap
   Türkiye haritasında bir il açar, bölge rozetleri, okuduklarım listesi ve sınıfın

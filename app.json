@@ -2,7 +2,7 @@
   "expo": {
     "name": "Odivon School",
     "slug": "odivon-school",
-    "version": "0.15.0",
+    "version": "0.16.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "odivonschool",
@@ -62,6 +62,17 @@
         "expo-audio",
         {
           "microphonePermission": "Ses ölçer, sınıfın ses düzeyini ölçmek için mikrofonu kullanır. Ses kaydedilmez."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Sesli Okuma Koçu, okuduğun metni takip etmek için mikrofonu kullanır. Ses kaydedilmez.",
+          "speechRecognitionPermission": "Sesli Okuma Koçu, okuduğun kelimeleri yazıya çevirip renklendirmek için ses tanımayı kullanır.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts"
+          ]
         }
       ]
     ],
