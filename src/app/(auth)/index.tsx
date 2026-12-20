@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loginErrorMessage, useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/config';
+import { appVersion } from '@/lib/version';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Field, Muted } from '@/ui';
@@ -103,6 +104,7 @@ export default function LoginScreen() {
               </View>
             </View>
           </Animated.View>
+          <Text style={s.version}>{appVersion().label}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -122,4 +124,5 @@ const useStyles = makeStyles((t) => ({
   tagline: { fontSize: font.body, color: 'rgba(255,255,255,0.85)', fontWeight: '600' },
   cardTitle: { fontSize: font.h2, fontWeight: '800', color: t.c.text },
   error: { color: t.c.danger, fontSize: font.small, fontWeight: '700' },
+  version: { textAlign: 'center', fontSize: 12, color: t.c.textFaint, fontWeight: '600' },
 }));

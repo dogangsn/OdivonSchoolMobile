@@ -1,7 +1,10 @@
 name: Android APK
 
-# Her main gönderiminde yüklenebilir bir APK üretir ve "apk-son" sürümüne ekler:
-# https://github.com/<repo>/releases/tag/apk-son
+# Her main gönderiminde yüklenebilir bir APK üretir.
+# Sürüm: app.json expo.version (elle) + derleme numarası = çalışma numarası (otomatik,
+# Android versionCode). Her derleme "v<sürüm>-<derleme>" etiketli bir GitHub sürümü olur;
+# en son APK: https://github.com/<repo>/releases/latest/download/odivon-school.apk
+# "apk-son" etiketi de en son APK'yı tutar (eski bağlantılar için).
 # Test içindir: debug anahtarıyla imzalıdır (mağaza için EAS production derlemesi kullanılır).
 on:
   push:
@@ -20,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,6 +35,24 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
+      - name: Sürüm ve derleme numarası
+        id: ver
+        run: |
+          BUILD=$((GITHUB_RUN_NUMBER + 1))
+          SHA=$(git rev-parse --short HEAD)
+          node -e '
+            const fs = require("fs");
+            const j = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            j.expo.android = { ...(j.expo.android || {}), versionCode: Number(process.argv[1]) };
+            j.expo.ios = { ...(j.expo.ios || {}), buildNumber: process.argv[1] };
+            j.expo.extra = { ...(j.expo.extra || {}), buildNumber: Number(process.argv[1]), commit: process.argv[2] };
+            fs.writeFileSync("app.json", JSON.stringify(j, null, 2));
+          ' "$BUILD" "$SHA"
+          VERSION=$(node -p 'require("./app.json").expo.version')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION-$BUILD" >> "$GITHUB_OUTPUT"
       - name: Android projesini üret (prebuild)
         run: npx expo prebuild --platform android --no-install
         env:
@@ -38,14 +61,27 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - name: Dosya adı
-        id: name
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk odivon-school.apk
-          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          cp odivon-school.apk "odivon-school-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.build }}.apk"
+      - name: Sürüm notları
+        run: |
+          PREV=$(git tag --list 'v*' --sort=-creatordate | head -n1)
+          {
+            echo "**Odivon School ${{ steps.ver.outputs.version }} (derleme ${{ steps.ver.outputs.build }})** · commit ${{ steps.ver.outputs.sha }}"
+            echo
+            echo "Kurulum: APK'yı telefonda açın; Android 'bilinmeyen kaynak' izni isterse verin. Eski sürümün üstüne kurulur."
+            echo
+            echo "### Değişiklikler"
+            if [ -n "$PREV" ]; then git log --no-merges --pretty='- %s' "$PREV"..HEAD; else git log --no-merges --pretty='- %s' -n 15; fi
+          } > notes.md
       - name: Sürüme yükle
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view apk-son >/dev/null 2>&1 || gh release create apk-son --title "Son APK" --notes "Test APK'sı, her main gönderiminde güncellenir." --prerelease
+          gh release create "${{ steps.ver.outputs.tag }}" odivon-school.apk "odivon-school-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.build }}.apk" \
+            --title "Odivon School ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.build }})" \
+            --notes-file notes.md --target "$GITHUB_SHA" --latest
+          gh release view apk-son >/dev/null 2>&1 || gh release create apk-son --title "Son APK" --notes "-" --prerelease
           gh release upload apk-son odivon-school.apk --clobber
-          gh release edit apk-son --notes "Test APK'sı (commit ${{ steps.name.outputs.sha }}). Her main gönderiminde güncellenir. Android'de 'bilinmeyen kaynaklardan yükleme' izni gerekir."
+          gh release edit apk-son --notes "En son APK: ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.build }}). Sürüm geçmişi: https://github.com/${{ github.repository }}/releases"

@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import { useState, type ComponentProps } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/config';
 import { accountLinks } from '@/lib/menu';
+import { appVersion, LATEST_APK_URL, RELEASES_URL } from '@/lib/version';
 import { planOf, isUnlimited } from '@/shared/core/entitlements';
 import { PLANS } from '@/shared/models/subscription';
 import { isStudent } from '@/shared/models/user';
@@ -106,6 +107,20 @@ export default function ProfileScreen() {
         </Card>
 
         <Button variant="danger" icon="log-out-outline" label="Çıkış yap" onPress={confirmLogout} busy={busy} />
+
+        <Card index={3}>
+          <View style={s.head}>
+            <IconBadge name="information-circle-outline" fg={t.c.info} bg={t.c.infoSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>{appVersion().label}</Text>
+              <Muted>{appVersion().commit ? `Derleme ${appVersion().commit}` : 'Geliştirme sürümü'}</Muted>
+            </View>
+          </View>
+          {Platform.OS === 'android' ? (
+            <Button variant="ghost" icon="download-outline" label="En son sürümü indir" onPress={() => Linking.openURL(LATEST_APK_URL)} />
+          ) : null}
+          <Button variant="ghost" icon="list-outline" label="Sürüm geçmişi" onPress={() => WebBrowser.openBrowserAsync(RELEASES_URL)} />
+        </Card>
       </Overlap>
     </ScrollView>
   );

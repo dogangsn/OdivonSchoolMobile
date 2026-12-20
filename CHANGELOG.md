@@ -1,0 +1,26 @@
+# Sürüm notları
+
+Sürüm numarası `ANA.ARA.YAMA` biçiminde, `app.json` > `expo.version` alanında.
+Yeni özellik gelince ARA, yalnız düzeltme gelince YAMA artırılır. Derleme
+numarası (Android `versionCode`) her APK derlemesinde GitHub Actions çalışma
+numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
+
+Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
+her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
+
+## 0.4.0
+- Soru çözme (konu seçimi, test, sonuç), akıllı tekrar, yanlış tespit radarı
+  ve Deneme Merkezi uygulamanın kendi ekranlarında
+- Web sayfalarında sitenin kendi başlığı gizli
+- Uygulama içinde sürüm bilgisi (Profil)
+
+## 0.3.0
+- Yeni tasarım: aydınlık / karanlık / sistem teması, animasyonlu geçişler
+
+## 0.2.0
+- Girişte role göre panel (öğrenci, öğretmen, veli)
+- Menü web'in menüsünden üretilir: tüm özellikler ve araçlar
+- Web sayfalarına oturum aktarımı, APK iş akışı
+
+## 0.1.0
+- Expo + React Native iskeleti, giriş ve ana ekranlar

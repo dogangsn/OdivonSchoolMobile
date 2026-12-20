@@ -2,7 +2,7 @@
   "expo": {
     "name": "Odivon School",
     "slug": "odivon-school",
-    "version": "1.0.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "odivonschool",
@@ -39,7 +39,8 @@
             "DEFAULT"
           ]
         }
-      ]
+      ],
+      "versionCode": 1
     },
     "web": {
       "output": "single",
