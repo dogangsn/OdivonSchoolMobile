@@ -8,6 +8,14 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.5.0
+- Düello uygulamanın kendi ekranında: kodla katıl, gelen davetler, oda kurma
+  (sınıf, ders, ünite, Hız Turu), canlı oda (lobi, soru, açıklama, sonuç,
+  rövanş, tepkiler), arkadaş ligi ve düello geçmişi
+- Arkadaşlarım ekranı: arkadaş kodu, istekler, sınıf arkadaşlarını ekleme
+- Web sayfası içinde düello/deneme bağlantısına dokununca uygulamanın kendi
+  ekranı açılır; sayfa içi çerçeveler artık tarayıcıya atmaz
+
 ## 0.4.0
 - Soru çözme (konu seçimi, test, sonuç), akıllı tekrar, yanlış tespit radarı
   ve Deneme Merkezi uygulamanın kendi ekranlarında

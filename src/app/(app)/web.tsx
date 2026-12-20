@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -6,6 +6,7 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 
 import { auth } from '@/lib/firebase';
 import { WEB_URL } from '@/lib/config';
+import { nativeRouteFor } from '@/lib/menu';
 import { markTransferred, sessionUrl } from '@/lib/web-session';
 import { font, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
@@ -34,9 +35,20 @@ export default function WebSectionScreen() {
     };
   }, [path, key]);
 
-  // Odivon dışındaki bağlantılar (YouTube, MEB, resmi sınav sayfaları) tarayıcıda açılır.
-  function allow(req: WebViewNavigation): boolean {
-    if (req.url.startsWith(WEB_URL) || req.url.startsWith('about:') || req.url.startsWith('blob:')) return true;
+  // Sayfa içindeki çerçeveler (giriş iframe'i, YouTube gömmesi) olduğu gibi yüklenir.
+  // Uygulamada kendi ekranı olan Odivon sayfaları (düello, deneme...) o ekrana gider;
+  // yalnız Odivon dışına giden bağlantılar (MEB, resmi sınav sayfaları) tarayıcıda açılır.
+  function allow(req: WebViewNavigation & { isTopFrame?: boolean }): boolean {
+    if (req.isTopFrame === false) return true;
+    if (req.url.startsWith('about:') || req.url.startsWith('blob:') || req.url.startsWith('data:')) return true;
+    if (req.url.startsWith(WEB_URL)) {
+      const native = nativeRouteFor(req.url.slice(WEB_URL.length));
+      if (native && !req.url.includes('/mobil-giris')) {
+        router.push(native as Href);
+        return false;
+      }
+      return true;
+    }
     WebBrowser.openBrowserAsync(req.url);
     return false;
   }

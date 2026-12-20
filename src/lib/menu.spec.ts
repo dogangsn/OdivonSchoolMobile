@@ -2,7 +2,7 @@ import { buildNav } from '@/shared/core/nav/nav-config';
 import { TOOLS } from '@/shared/features/tools/tool-catalog';
 import type { AppUser } from '@/shared/models/user';
 
-import { accountLinks, allPaths, menuFor, targetOf } from './menu';
+import { accountLinks, allPaths, menuFor, nativeRouteFor, targetOf } from './menu';
 
 const base = { uid: 'u', email: 'a@b.c', displayName: 'A', createdAt: 0, subscriptionStatus: 'none' } as const;
 const user = (p: Partial<AppUser>): AppUser => ({ ...base, role: 'student', ...p }) as AppUser;
@@ -61,6 +61,8 @@ describe('menu', () => {
   it('native ekranı olan yollar native açılır', () => {
     expect(targetOf('/ogretmen')).toEqual({ kind: 'native', route: '/' });
     expect(targetOf('/deneme')).toEqual({ kind: 'native', route: '/deneme' });
+    expect(targetOf('/duello')).toEqual({ kind: 'native', route: '/duello' });
+    expect(targetOf('/arkadaslar')).toEqual({ kind: 'native', route: '/arkadaslar' });
     expect(targetOf('/lgs')).toEqual({ kind: 'web', path: '/lgs' });
   });
 });
@@ -70,5 +72,18 @@ describe('native ekranlar', () => {
     expect(targetOf('/panel/kategoriler')).toEqual({ kind: 'native', route: '/test' });
     expect(targetOf('/kategoriler')).toEqual({ kind: 'native', route: '/test' });
     expect(targetOf('/tekrar')).toEqual({ kind: 'native', route: '/tekrar' });
+  });
+});
+
+describe('nativeRouteFor', () => {
+  it('WebView içindeki Odivon bağlantılarını native ekrana çevirir', () => {
+    expect(nativeRouteFor('/duello/k7m4px')).toBe('/duello/K7M4PX');
+    expect(nativeRouteFor('/duello?kod=K7M4PX')).toBe('/duello');
+    expect(nativeRouteFor('/arkadaslar/')).toBe('/arkadaslar');
+    expect(nativeRouteFor('/deneme')).toBe('/deneme');
+    expect(nativeRouteFor('/lgs')).toBeNull();
+    expect(nativeRouteFor('/ogretmen')).toBeNull();
+    expect(nativeRouteFor('/panel/profil')).toBeNull();
+    expect(nativeRouteFor('/duello/1/2')).toBeNull();
   });
 });

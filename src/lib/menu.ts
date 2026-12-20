@@ -37,6 +37,8 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/tekrar': '/tekrar',
   '/radar': '/radar',
   '/deneme': '/deneme',
+  '/duello': '/duello',
+  '/arkadaslar': '/arkadaslar',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });
@@ -99,6 +101,20 @@ export function accountLinks(user: AppUser): MenuItem[] {
 export function targetOf(path: string): { kind: 'native'; route: string } | { kind: 'web'; path: string } {
   const native = NATIVE_ROUTES[path];
   return native ? { kind: 'native', route: native } : { kind: 'web', path };
+}
+
+/**
+ * WebView içinde tıklanan bir Odivon bağlantısının uygulamadaki karşılığı
+ * (ör. davet linki /duello/K7M4PX → düello odası). Yoksa null: sayfa WebView'da kalır.
+ */
+export function nativeRouteFor(pathWithQuery: string): string | null {
+  const [path] = pathWithQuery.split(/[?#]/);
+  const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
+  if (room) return `/duello/${room[1].toUpperCase()}`;
+  // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
+  const native = NATIVE_ROUTES[clean];
+  return native && native !== '/' && native !== '/profil' ? native : null;
 }
 
 /** Testler ve kapsam kontrolü için: kullanıcının uygulamada ulaşabildiği tüm web yolları. */

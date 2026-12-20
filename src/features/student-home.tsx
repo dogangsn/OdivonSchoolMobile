@@ -115,12 +115,17 @@ export function StudentHome() {
           <Quick index={5} icon="document-text" label="Deneme" fg={t.c.primary} bg={t.c.primarySoft} onPress={() => router.push('/deneme')} />
           <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => router.push('/radar')} />
         </View>
+        <View style={s.row}>
+          <Quick index={7} icon="flash" label="Düello" fg={t.c.warning} bg={t.c.warningSoft} onPress={() => router.push('/duello')} />
+          <Quick index={8} icon="people" label="Arkadaşlar" fg={t.c.info} bg={t.c.infoSoft} onPress={() => router.push('/arkadaslar')} />
+          <Quick index={9} icon="repeat" label="Tekrar" fg={t.c.success} bg={t.c.successSoft} onPress={() => router.push('/tekrar')} />
+        </View>
       </Overlap>
     </ScrollView>
   );
 }
 
-function Quick(p: { index: number; icon: 'game-controller' | 'document-text' | 'locate'; label: string; fg: string; bg: string; onPress: () => void }) {
+function Quick(p: { index: number; icon: 'game-controller' | 'document-text' | 'locate' | 'flash' | 'people' | 'repeat'; label: string; fg: string; bg: string; onPress: () => void }) {
   const s = useStyles();
   return (
     <View style={{ flex: 1 }}>
