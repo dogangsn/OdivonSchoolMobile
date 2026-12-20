@@ -66,6 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithEmailAndPassword(auth, loginIdToEmail(id), password);
       },
       async logout() {
+        // Bu telefona çıkış yapan kullanıcının bildirimleri gelmesin.
+        if (firebaseUser) {
+          const { disablePush } = await import('./notifications');
+          await disablePush(firebaseUser.uid).catch(() => undefined);
+        }
         await signOut(auth);
       },
       refresh: () => setVersion((v) => v + 1),

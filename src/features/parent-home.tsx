@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { NotifBell } from '@/ui/notif-bell';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -48,8 +49,15 @@ export function ParentHome() {
   const list = children ?? [];
 
   return (
-    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
-      <Hero title={`Merhaba ${name}`.trim()} subtitle="Çocuğunuzun çalışmasını haftalık olarak buradan izleyin." />
+    <ScrollView
+      style={{ backgroundColor: t.c.background }}
+      contentContainerStyle={{ paddingBottom: space.xxl }}
+      keyboardShouldPersistTaps="handled">
+      <Hero
+        title={`Merhaba ${name}`.trim()}
+        subtitle="Çocuğunuzun çalışmasını haftalık olarak buradan izleyin."
+        right={<NotifBell />}
+      />
       <Overlap>
         {children === null && !error ? (
           <Card>
@@ -76,11 +84,13 @@ export function ParentHome() {
         <Card index={list.length + 1} style={{ gap: space.md }}>
           <View style={s.head}>
             <IconBadge name="link" fg={t.c.accent} bg={t.c.accentSoft} />
-            <Text style={[s.cardTitle, { flex: 1 }]}>{list.length ? 'Başka bir çocuk ekle' : 'Çocuğunuzu bağlayın'}</Text>
+            <Text style={[s.cardTitle, { flex: 1 }]}>
+              {list.length ? 'Başka bir çocuk ekle' : 'Çocuğunuzu bağlayın'}
+            </Text>
           </View>
           <Muted>
-            Çocuğunuz kendi hesabında Profil &gt; Veli bağlantısı bölümünden 6 haneli bir kod oluşturur. O kodu buraya yazın; kod
-            24 saat geçerlidir.
+            Çocuğunuz kendi hesabında Profil &gt; Veli bağlantısı bölümünden 6 haneli bir kod oluşturur. O kodu buraya
+            yazın; kod 24 saat geçerlidir.
           </Muted>
           <Field
             label="Veli kodu"

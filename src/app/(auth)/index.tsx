@@ -20,6 +20,7 @@ import Animated, {
   FadeInDown,
   FadeInUp,
   FadeOutUp,
+  interpolateColor,
   SlideInDown,
   useAnimatedStyle,
   useSharedValue,
@@ -36,6 +37,7 @@ import { Owl, type OwlMood } from '@/features/login/owl';
 import { loginErrorMessage, useAuth } from '@/lib/auth';
 import { appVersion } from '@/lib/version';
 import { font, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/provider';
 
 type IonName = ComponentProps<typeof Ionicons>['name'];
 
@@ -60,6 +62,8 @@ const BUBBLE: Record<OwlMood, string> = {
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const t = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
@@ -135,26 +139,19 @@ export default function LoginScreen() {
   const cardShake = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1e1b4b' }}>
+    <View style={{ flex: 1, backgroundColor: t.c.background }}>
       <LoginBackdrop />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'center',
-            padding: space.xl,
-            paddingTop: insets.top + space.lg,
-            paddingBottom: insets.bottom + space.lg,
-            gap: space.lg,
-            width: '100%',
-            maxWidth: 480,
-            alignSelf: 'center',
-          }}
+          contentContainerStyle={[
+            s.scroll,
+            { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg },
+          ]}
           keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center' }}>
-            <Animated.View key={bubble} entering={ZoomIn.springify().damping(15)} style={st.bubble}>
-              <Text style={st.bubbleText}>{bubble}</Text>
-              <View style={st.bubbleTail} />
+            <Animated.View key={bubble} entering={ZoomIn.springify().damping(15)} style={s.bubble}>
+              <Text style={s.bubbleText}>{bubble}</Text>
+              <View style={s.bubbleTail} />
             </Animated.View>
             <Animated.View entering={ZoomIn.delay(100).springify().damping(9)}>
               <Owl mood={mood} look={look} onPress={() => setTap(TAPS[Math.floor(Math.random() * TAPS.length)])} />
@@ -162,23 +159,23 @@ export default function LoginScreen() {
           </View>
 
           <Animated.View entering={FadeInDown.delay(200)} style={{ alignItems: 'center', gap: 2 }}>
-            <Text style={st.brand}>Odivon School</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', height: 30, overflow: 'hidden' }}>
+            <Text style={s.brand}>Odivon School</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', height: 28, overflow: 'hidden' }}>
               <Animated.Text
                 key={WORDS[word]}
                 entering={FadeInDown.springify().damping(14)}
                 exiting={FadeOutUp.duration(200)}
-                style={st.word}>
+                style={s.word}>
                 {WORDS[word]}.
               </Animated.Text>
-              <Text style={st.wordRest}> Hepsi tek yerde.</Text>
+              <Text style={s.wordRest}> Hepsi tek yerde.</Text>
             </View>
           </Animated.View>
 
-          <Animated.View entering={SlideInDown.delay(260).springify().damping(16)} style={[st.card, cardShake]}>
-            <Input
-              icon="person-outline"
-              placeholder="Kullanıcı adı ya da e-posta"
+          <Animated.View entering={SlideInDown.delay(260).springify().damping(16)} style={[s.card, cardShake]}>
+            <FloatInput
+              icon="person"
+              label="Kullanıcı adı / e-posta"
               value={id}
               onChangeText={(v) => {
                 setId(v);
@@ -196,11 +193,22 @@ export default function LoginScreen() {
               textContentType="username"
               returnKeyType="next"
               onSubmitEditing={() => pwRef.current?.focus()}
+              right={
+                id ? (
+                  <Pressable
+                    onPress={() => setId('')}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel="Temizle">
+                    <Ionicons name="close-circle" size={20} color={t.c.textFaint} />
+                  </Pressable>
+                ) : null
+              }
             />
-            <Input
+            <FloatInput
               ref={pwRef}
-              icon="lock-closed-outline"
-              placeholder="Şifre"
+              icon="lock-closed"
+              label="Şifre"
               value={password}
               onChangeText={(v) => {
                 setPassword(v);
@@ -222,33 +230,37 @@ export default function LoginScreen() {
                   onPress={() => setShow((v) => !v)}
                   hitSlop={10}
                   accessibilityRole="button"
-                  accessibilityLabel={show ? 'Şifreyi gizle' : 'Şifreyi göster'}>
-                  <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color="rgba(255,255,255,0.75)" />
+                  accessibilityLabel={show ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                  style={s.eyeBtn}>
+                  <Ionicons name={show ? 'eye-off' : 'eye'} size={18} color={t.c.primary} />
                 </Pressable>
               }
             />
             {error ? (
-              <Animated.Text entering={FadeIn} style={st.error} accessibilityLiveRegion="polite">
-                {error}
-              </Animated.Text>
+              <Animated.View entering={FadeIn} style={s.errorBox}>
+                <Ionicons name="alert-circle" size={18} color={t.c.danger} />
+                <Text style={s.error} accessibilityLiveRegion="polite">
+                  {error}
+                </Text>
+              </Animated.View>
             ) : null}
-            <ShimmerButton label="Giriş yap" busy={busy} onPress={submit} />
             <Pressable
               onPress={() => router.push('/sifre')}
               accessibilityRole="button"
-              style={{ alignSelf: 'center', padding: 4 }}>
-              <Text style={st.link}>Şifremi unuttum</Text>
+              style={{ alignSelf: 'flex-end' }}>
+              <Text style={s.link}>Şifremi unuttum</Text>
             </Pressable>
+            <ShimmerButton label="Giriş yap" busy={busy} onPress={submit} />
           </Animated.View>
 
           <Animated.View entering={FadeInUp.delay(450)} style={{ gap: space.md, alignItems: 'center' }}>
-            <Pressable onPress={() => router.push('/kayit')} accessibilityRole="button" style={st.signup}>
-              <Text style={st.signupText}>Yeni misin? </Text>
-              <Text style={[st.signupText, { fontWeight: '900', color: '#fde68a' }]}>Ücretsiz hesap aç</Text>
-              <Ionicons name="arrow-forward" size={16} color="#fde68a" />
+            <Pressable onPress={() => router.push('/kayit')} accessibilityRole="button" style={s.signup}>
+              <Text style={s.signupText}>Yeni misin? </Text>
+              <Text style={[s.signupText, { fontWeight: '900', color: t.c.primary }]}>Ücretsiz hesap aç</Text>
+              <Ionicons name="arrow-forward" size={16} color={t.c.primary} />
             </Pressable>
-            <Text style={st.hint}>Öğretmeninin verdiği kullanıcı adıyla da giriş yapabilirsin.</Text>
-            <Text style={st.version}>{appVersion().label}</Text>
+            <Text style={s.hint}>Öğretmeninin verdiği kullanıcı adıyla da giriş yapabilirsin.</Text>
+            <Text style={s.version}>{appVersion().label}</Text>
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -256,25 +268,64 @@ export default function LoginScreen() {
   );
 }
 
-function Input({
+/** Yüzen etiketli giriş alanı: etiket odakta/doluyken yukarı kayar, simge kutusu renklenir, kenar parlar. */
+function FloatInput({
   icon,
+  label,
   focused,
   right,
   ref,
+  value,
   ...props
-}: TextInputProps & { icon: IonName; focused: boolean; right?: React.ReactNode; ref?: React.Ref<TextInputInstance> }) {
+}: TextInputProps & {
+  icon: IonName;
+  label: string;
+  focused: boolean;
+  right?: React.ReactNode;
+  ref?: React.Ref<TextInputInstance>;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  const up = useSharedValue(value ? 1 : 0);
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    up.value = withTiming(focused || !!value ? 1 : 0, { duration: 180, easing: Easing.out(Easing.quad) });
+    glow.value = withTiming(focused ? 1 : 0, { duration: 200 });
+  }, [focused, value, up, glow]);
+  const labelSt = useAnimatedStyle(() => ({
+    transform: [{ translateY: -up.value * 11 }, { scale: 1 - up.value * 0.22 }],
+  }));
+  const boxSt = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(glow.value, [0, 1], [t.c.border, t.c.primary]),
+    shadowOpacity: glow.value * 0.25,
+  }));
   return (
-    <View style={[st.input, focused && st.inputFocus]}>
-      <Ionicons name={icon} size={20} color={focused ? '#fde68a' : 'rgba(255,255,255,0.7)'} />
-      <TextInput
-        ref={ref}
-        placeholderTextColor="rgba(255,255,255,0.55)"
-        style={st.inputText}
-        selectionColor="#fde68a"
-        {...props}
-      />
+    <Animated.View style={[s.input, focused && { backgroundColor: t.c.surface }, boxSt]}>
+      <View style={[s.iconBox, focused && { backgroundColor: t.c.primary }]}>
+        <Ionicons name={icon} size={17} color={focused ? '#fff' : t.c.primary} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}>
+        <Animated.Text
+          pointerEvents="none"
+          numberOfLines={1}
+          style={[
+            s.floatLabel,
+            { color: focused ? t.c.primary : t.c.textMuted, transformOrigin: 'left center' },
+            labelSt,
+          ]}>
+          {label}
+        </Animated.Text>
+        <TextInput
+          ref={ref}
+          value={value}
+          style={s.inputText}
+          selectionColor={t.c.primary}
+          accessibilityLabel={label}
+          {...props}
+        />
+      </View>
       {right}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -285,7 +336,7 @@ function ShimmerButton({ label, busy, onPress }: { label: string; busy: boolean;
     x.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
-        withTiming(1, { duration: 1200 })
+        withTiming(1, { duration: 1600 })
       ),
       -1
     );
@@ -300,9 +351,21 @@ function ShimmerButton({ label, busy, onPress }: { label: string; busy: boolean;
       accessibilityRole="button"
       accessibilityState={{ busy }}
       accessibilityLabel={label}>
-      <Animated.View style={[{ borderRadius: 18, overflow: 'hidden' }, scale]}>
+      <Animated.View
+        style={[
+          {
+            borderRadius: 18,
+            overflow: 'hidden',
+            shadowColor: '#6366f1',
+            shadowOpacity: 0.35,
+            shadowRadius: 14,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: 6,
+          },
+          scale,
+        ]}>
         <LinearGradient
-          colors={['#f59e0b', '#ec4899', '#8b5cf6']}
+          colors={['#6366f1', '#8b5cf6', '#d946ef']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ height: 56, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
@@ -311,7 +374,7 @@ function ShimmerButton({ label, busy, onPress }: { label: string; busy: boolean;
           ) : (
             <>
               <Text style={{ color: '#fff', fontSize: font.h3, fontWeight: '900', letterSpacing: 0.3 }}>{label}</Text>
-              <Ionicons name="rocket-outline" size={20} color="#fff" />
+              <Ionicons name="arrow-forward" size={20} color="#fff" />
             </>
           )}
           <Animated.View
@@ -321,8 +384,8 @@ function ShimmerButton({ label, busy, onPress }: { label: string; busy: boolean;
                 position: 'absolute',
                 top: -20,
                 bottom: -20,
-                width: 50,
-                backgroundColor: 'rgba(255,255,255,0.28)',
+                width: 46,
+                backgroundColor: 'rgba(255,255,255,0.22)',
                 left: 0,
               },
               shine,
@@ -334,81 +397,119 @@ function ShimmerButton({ label, busy, onPress }: { label: string; busy: boolean;
   );
 }
 
-const st = {
+const useStyles = makeStyles((t) => ({
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: space.xl,
+    gap: space.lg,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+  },
   bubble: {
-    backgroundColor: '#fff',
+    backgroundColor: t.c.surface,
     borderRadius: 18,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginBottom: 10,
     maxWidth: 300,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
+    shadowColor: '#4f46e5',
+    shadowOpacity: 0.15,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    elevation: 4,
   },
-  bubbleText: { color: '#312e81', fontWeight: '800' as const, fontSize: font.small, textAlign: 'center' as const },
+  bubbleText: { color: t.c.text, fontWeight: '800', fontSize: font.small, textAlign: 'center' },
   bubbleTail: {
-    position: 'absolute' as const,
+    position: 'absolute',
     bottom: -7,
-    left: '50%' as const,
+    left: '50%',
     marginLeft: -8,
     width: 16,
     height: 16,
-    backgroundColor: '#fff',
+    backgroundColor: t.c.surface,
     transform: [{ rotate: '45deg' }],
   },
-  brand: { fontSize: font.big, fontWeight: '900' as const, color: '#fff', letterSpacing: -0.8 },
-  word: { fontSize: font.h2, fontWeight: '900' as const, color: '#fde68a' },
-  wordRest: { fontSize: font.h2, fontWeight: '700' as const, color: 'rgba(255,255,255,0.85)' },
+  brand: { fontSize: font.big, fontWeight: '900', color: t.c.text, letterSpacing: -0.8 },
+  word: { fontSize: font.h2, fontWeight: '900', color: t.c.primary },
+  wordRest: { fontSize: font.h2, fontWeight: '700', color: t.c.textMuted },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: t.mode === 'dark' ? 'rgba(20,24,44,0.85)' : 'rgba(255,255,255,0.88)',
+    borderColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
     borderWidth: 1,
     borderRadius: 28,
     padding: space.xl,
     gap: space.md,
+    shadowColor: '#4f46e5',
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 5,
   },
   input: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 10,
-    height: 54,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    backgroundColor: 'rgba(15,10,50,0.35)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    height: 62,
+    paddingLeft: 10,
+    paddingRight: 14,
+    borderRadius: 18,
+    backgroundColor: t.mode === 'dark' ? '#161b30' : '#f5f6fb',
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.18)',
+    shadowColor: '#6366f1',
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
-  inputFocus: { borderColor: '#fde68a', backgroundColor: 'rgba(15,10,50,0.5)' },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: t.c.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  floatLabel: { position: 'absolute', left: 0, right: 0, fontSize: font.body, fontWeight: '600' },
   inputText: {
-    flex: 1,
-    minWidth: 0,
-    color: '#fff',
+    color: t.c.text,
     fontSize: font.body,
-    fontWeight: '600' as const,
-    height: '100%' as const,
+    fontWeight: '700',
+    paddingTop: 16,
+    paddingBottom: 0,
+    height: '100%',
+    // Web önizlemesinde tarayıcının odak çerçevesi; kutunun kendi parlayan kenarı var.
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
   },
-  error: { color: '#fecaca', fontSize: font.small, fontWeight: '800' as const, textAlign: 'center' as const },
-  link: {
-    color: 'rgba(255,255,255,0.85)',
-    fontWeight: '700' as const,
-    fontSize: font.small,
-    textDecorationLine: 'underline' as const,
+  eyeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: t.c.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: t.c.dangerSoft,
+  },
+  error: { flex: 1, color: t.c.danger, fontSize: font.small, fontWeight: '700' },
+  link: { color: t.c.primary, fontWeight: '800', fontSize: font.small },
   signup: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: t.c.surface,
     borderWidth: 1,
-    borderColor: 'rgba(253,230,138,0.45)',
+    borderColor: t.c.border,
   },
-  signupText: { color: '#fff', fontSize: font.body, fontWeight: '700' as const },
-  hint: { color: 'rgba(255,255,255,0.7)', fontSize: font.small, textAlign: 'center' as const },
-  version: { color: 'rgba(255,255,255,0.45)', fontSize: 12, fontWeight: '600' as const },
-};
+  signupText: { color: t.c.text, fontSize: font.body, fontWeight: '700' },
+  hint: { color: t.c.textMuted, fontSize: font.small, textAlign: 'center' },
+  version: { color: t.c.textFaint, fontSize: 12, fontWeight: '600' },
+}));

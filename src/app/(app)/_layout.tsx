@@ -1,9 +1,20 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 
+import { useAuth } from '@/lib/auth';
+import { syncPush, useNotificationTaps } from '@/lib/notifications';
 import { useTheme } from '@/theme/provider';
+import { openItem } from '@/ui/section-list';
 
 export default function AppLayout() {
   const t = useTheme();
+  const { profile } = useAuth();
+  const pushKey = profile ? `${profile.uid}|${profile.role}|${profile.gradeLevel}|${profile.grade}` : '';
+  useEffect(() => {
+    if (profile) void syncPush(profile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pushKey]);
+  useNotificationTaps((link) => openItem({ path: link, label: 'Bildirim' }));
   return (
     <Stack
       screenOptions={{
@@ -17,6 +28,7 @@ export default function AppLayout() {
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="web" options={{ title: '' }} />
+      <Stack.Screen name="bildirimler" options={{ title: 'Bildirimler' }} />
       <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />
       <Stack.Screen name="cocuk/[uid]" options={{ title: 'Çocuğum' }} />
       <Stack.Screen name="test/index" options={{ title: 'Konu testleri' }} />

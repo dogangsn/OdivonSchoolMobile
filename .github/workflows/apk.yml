@@ -35,6 +35,17 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
+      # Telefon bildirimleri (FCM) için Firebase Android yapılandırması. Dosya repoda
+      # yoksa GOOGLE_SERVICES_JSON secret'ından yazılır; ikisi de yoksa uygulama
+      # bildirimsiz derlenir (zil listesi yine çalışır).
+      - name: google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ ! -f google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          fi
+          if [ -f google-services.json ]; then echo "FCM yapılandırması var"; else echo "::warning::google-services.json yok: telefon bildirimleri bu derlemede kapalı"; fi
       - name: Sürüm ve derleme numarası
         id: ver
         run: |
@@ -44,6 +55,7 @@ jobs:
             const fs = require("fs");
             const j = JSON.parse(fs.readFileSync("app.json", "utf8"));
             j.expo.android = { ...(j.expo.android || {}), versionCode: Number(process.argv[1]) };
+            if (fs.existsSync("google-services.json")) j.expo.android.googleServicesFile = "./google-services.json";
             j.expo.ios = { ...(j.expo.ios || {}), buildNumber: process.argv[1] };
             j.expo.extra = { ...(j.expo.extra || {}), buildNumber: Number(process.argv[1]), commit: process.argv[2] };
             fs.writeFileSync("app.json", JSON.stringify(j, null, 2));

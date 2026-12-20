@@ -8,6 +8,13 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.28.0
+- Bildirimler: ana sayfada zil (okunmamış rozeti), Bildirimler ekranı (yönetici duyuruları, öğretmen mesajları,
+  sınıfına eklenen yeni sorular). Telefon bildirimleri (FCM): girişte izin istenir, admin panelinden gönderilen
+  duyurular uygulama kapalıyken de gelir; dokununca ilgili ekran açılır. Çıkışta cihaz anahtarı silinir.
+  Not: google-services.json eklenene kadar telefon bildirimi kapalı derlenir, liste çalışır.
+- Giriş ekranı: yumuşak pastel arka plan (karanlık temada koyu lacivert), yüzen etiketli modern giriş alanları.
+
 ## 0.27.0
 - Yeni giriş ekranı: hareketli renkli arka plan, süzülen ders simgeleri, maskot baykuş Odi (yazdığın kullanıcı
   adını gözüyle izler, şifre yazarken kanatlarıyla gözlerini kapatır, şifreyi gösterince bir gözüyle bakar, hatada

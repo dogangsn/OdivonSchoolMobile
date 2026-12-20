@@ -9,6 +9,7 @@ import { font, space, tint } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Avatar, Button, Card, Hero, ListRow, Muted, Overlap, SectionTitle, StatTile } from '@/ui';
 import { CreateClassSheet } from '@/features/create-class';
+import { NotifBell } from '@/ui/notif-bell';
 
 function gradeLabel(c: Classroom): string {
   return c.preschool ? 'Okul öncesi' : `${c.grade}. sınıf`;
@@ -41,6 +42,7 @@ export function TeacherHome() {
       <Hero
         title={`Merhaba ${name} Öğretmenim`.replace('  ', ' ')}
         subtitle={[profile?.school, profile?.branch].filter(Boolean).join(' · ') || 'Öğretmen paneli'}
+        right={<NotifBell />}
       />
       <Overlap>
         <View style={s.row}>

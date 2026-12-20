@@ -10,7 +10,19 @@ import { levelForXp, levelProgress } from '@/shared/games/scoring';
 import { isStudent } from '@/shared/models/user';
 import { font, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, Card, Hero, IconBadge, Overlap, Pill, PressableScale, ProgressBar, SectionTitle, StatTile } from '@/ui';
+import {
+  Button,
+  Card,
+  Hero,
+  IconBadge,
+  Overlap,
+  Pill,
+  PressableScale,
+  ProgressBar,
+  SectionTitle,
+  StatTile,
+} from '@/ui';
+import { NotifBell } from '@/ui/notif-bell';
 
 export function StudentHome() {
   const { profile, firebaseUser } = useAuth();
@@ -62,13 +74,24 @@ export function StudentHome() {
       <Hero
         title={`Merhaba ${name}`.trim()}
         subtitle={profile?.grade ? `${profile.grade}. sınıf` : 'Bugün ne öğreniyoruz?'}
-        right={<Pill label={pro ? 'PRO' : 'ÜCRETSİZ'} fg="#fff" bg="rgba(255,255,255,0.22)" />}
+        right={
+          <View style={{ alignItems: 'flex-end', gap: 6 }}>
+            <NotifBell />
+            <Pill label={pro ? 'PRO' : 'ÜCRETSİZ'} fg="#fff" bg="rgba(255,255,255,0.22)" />
+          </View>
+        }
       />
       <Overlap>
         {student ? (
           <View style={s.row}>
             <StatTile index={0} value={streak} label="günlük seri" icon="flame" fg={t.c.warning} bg={t.c.warningSoft} />
-            <StatTile index={1} value={level} label={`seviye · ${xp} XP`} icon="trophy" fg={t.c.accent} bg={t.c.accentSoft}>
+            <StatTile
+              index={1}
+              value={level}
+              label={`seviye · ${xp} XP`}
+              icon="trophy"
+              fg={t.c.accent}
+              bg={t.c.accentSoft}>
               <ProgressBar pct={levelProgress(xp)} color={t.c.accent} height={6} />
             </StatTile>
           </View>
@@ -110,21 +133,70 @@ export function StudentHome() {
 
         <SectionTitle>Hızlı başla</SectionTitle>
         <View style={s.row}>
-          <Quick index={4} icon="game-controller" label="Oyunlar" fg={t.c.accent} bg={t.c.accentSoft} onPress={() => router.push('/oyunlar')} />
-          <Quick index={5} icon="document-text" label="Deneme" fg={t.c.primary} bg={t.c.primarySoft} onPress={() => router.push('/deneme')} />
-          <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => router.push('/radar')} />
+          <Quick
+            index={4}
+            icon="game-controller"
+            label="Oyunlar"
+            fg={t.c.accent}
+            bg={t.c.accentSoft}
+            onPress={() => router.push('/oyunlar')}
+          />
+          <Quick
+            index={5}
+            icon="document-text"
+            label="Deneme"
+            fg={t.c.primary}
+            bg={t.c.primarySoft}
+            onPress={() => router.push('/deneme')}
+          />
+          <Quick
+            index={6}
+            icon="locate"
+            label="Radar"
+            fg={t.c.danger}
+            bg={t.c.dangerSoft}
+            onPress={() => router.push('/radar')}
+          />
         </View>
         <View style={s.row}>
-          <Quick index={7} icon="flash" label="Düello" fg={t.c.warning} bg={t.c.warningSoft} onPress={() => router.push('/duello')} />
-          <Quick index={8} icon="people" label="Arkadaşlar" fg={t.c.info} bg={t.c.infoSoft} onPress={() => router.push('/arkadaslar')} />
-          <Quick index={9} icon="repeat" label="Tekrar" fg={t.c.success} bg={t.c.successSoft} onPress={() => router.push('/tekrar')} />
+          <Quick
+            index={7}
+            icon="flash"
+            label="Düello"
+            fg={t.c.warning}
+            bg={t.c.warningSoft}
+            onPress={() => router.push('/duello')}
+          />
+          <Quick
+            index={8}
+            icon="people"
+            label="Arkadaşlar"
+            fg={t.c.info}
+            bg={t.c.infoSoft}
+            onPress={() => router.push('/arkadaslar')}
+          />
+          <Quick
+            index={9}
+            icon="repeat"
+            label="Tekrar"
+            fg={t.c.success}
+            bg={t.c.successSoft}
+            onPress={() => router.push('/tekrar')}
+          />
         </View>
       </Overlap>
     </ScrollView>
   );
 }
 
-function Quick(p: { index: number; icon: 'game-controller' | 'document-text' | 'locate' | 'flash' | 'people' | 'repeat'; label: string; fg: string; bg: string; onPress: () => void }) {
+function Quick(p: {
+  index: number;
+  icon: 'game-controller' | 'document-text' | 'locate' | 'flash' | 'people' | 'repeat';
+  label: string;
+  fg: string;
+  bg: string;
+  onPress: () => void;
+}) {
   const s = useStyles();
   return (
     <View style={{ flex: 1 }}>
