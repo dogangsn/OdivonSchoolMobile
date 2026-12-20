@@ -1,12 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useRef, useState } from 'react';
+import { Platform, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInRight, FadeOutLeft, ZoomIn } from 'react-native-reanimated';
 
 import type { Question } from '@/shared/models/question';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 
-import { PressableScale } from './index';
+import { Button, PressableScale, ProgressBar } from './index';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -110,3 +112,64 @@ const useStyles = makeStyles((t) => ({
   explainTitle: { flex: 1, fontSize: font.body, fontWeight: '800', color: t.c.text },
   explainText: { fontSize: font.body, lineHeight: 22, color: t.c.textMuted },
 }));
+
+export interface QuizLogEntry {
+  q: Question;
+  correct: boolean;
+  chosen: string;
+}
+
+/**
+ * Kısa soru turu (telafi, ters iz sürme adımı): şık seçilince cevap hemen
+ * gösterilir, "Sonraki" ile ilerlenir, bitince `onDone` günlükle çağrılır.
+ */
+export function QuickQuiz({ questions, title, onDone, finishLabel = 'Bitir' }: { questions: Question[]; title?: string; onDone: (log: QuizLogEntry[]) => void; finishLabel?: string }) {
+  const t = useTheme();
+  const s = useStyles();
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const log = useRef<QuizLogEntry[]>([]);
+  const q = questions[index];
+  if (!q) return null;
+  const last = index === questions.length - 1;
+  return (
+    <View style={{ gap: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <ProgressBar pct={((index + (picked ? 1 : 0)) / questions.length) * 100} height={6} color={t.c.accent} />
+        </View>
+        <Text style={s.qNo}>
+          {index + 1}/{questions.length}
+        </Text>
+      </View>
+      {title ? <Text style={s.explainText}>{title}</Text> : null}
+      <QuestionCard
+        q={q}
+        number={index + 1}
+        picked={picked}
+        revealed={!!picked}
+        onPick={(id) => {
+          if (picked) return;
+          setPicked(id);
+          const ok = id === q.correctOptionId;
+          log.current.push({ q, correct: ok, chosen: id });
+          if (Platform.OS !== 'web')
+            Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+        }}
+      />
+      {picked ? <Explanation q={q} correct={picked === q.correctOptionId} /> : null}
+      <Button
+        label={last ? finishLabel : 'Sonraki'}
+        icon={last ? 'flag' : 'arrow-forward'}
+        disabled={!picked}
+        onPress={() => {
+          if (last) onDone(log.current);
+          else {
+            setIndex((i) => i + 1);
+            setPicked(null);
+          }
+        }}
+      />
+    </View>
+  );
+}

@@ -113,7 +113,7 @@ export function StudentHome() {
         <View style={s.row}>
           <Quick index={4} icon="game-controller" label="Oyunlar" fg={t.c.accent} bg={t.c.accentSoft} onPress={() => openWeb('/oyunlar', 'Oyunlar')} />
           <Quick index={5} icon="document-text" label="Deneme" fg={t.c.primary} bg={t.c.primarySoft} onPress={() => openWeb('/deneme', 'Deneme')} />
-          <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => openWeb('/radar', 'Yanlış radarı')} />
+          <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => router.push('/radar')} />
         </View>
       </Overlap>
     </ScrollView>

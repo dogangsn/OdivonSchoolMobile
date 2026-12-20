@@ -35,7 +35,7 @@ type ProgressEntry = ReturnType<typeof entryFromOutcome>;
 import { isoWeekId, tierForTotalXp, type WeeklyLeagueEntry } from '@/shared/core/weekly-league';
 import type { GameOutcome, GameResultDoc, GameReward } from '@/shared/games/game-models';
 import { levelForXp, levelProgress, newBadges, xpForOutcome } from '@/shared/games/scoring';
-import type { AnsweredPoolQuestion, OutcomeStat, OutcomeStatsDoc, ReviewCard, WrongSource } from '@/shared/models/learning';
+import type { AnsweredPoolQuestion, OutcomeStat, OutcomeStatsDoc, RadarStatus, ReviewCard, WrongReason, WrongSource } from '@/shared/models/learning';
 import type { Question } from '@/shared/models/question';
 import type { TestAttempt } from '@/shared/models/test-attempt';
 import type { TestCategory } from '@/shared/models/test-category';
@@ -339,4 +339,23 @@ export async function recordLearning(user: AppUser, answers: AnsweredPoolQuestio
   } catch (err) {
     console.warn('[study] review cards not saved', err);
   }
+}
+
+/** Yanlış Tespit Radarı: öğrencinin karttaki kararı, nedeni ya da ters iz sürme kökü. */
+export async function markCard(
+  uid: string,
+  questionId: string,
+  patch: { status?: RadarStatus; reason?: WrongReason; root?: string | null; rootText?: string | null }
+): Promise<void> {
+  const clean: Record<string, unknown> = { updatedAt: Date.now() };
+  for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = typeof v === 'string' ? v.slice(0, 200) : v;
+  await setDoc(doc(db, `users/${uid}/reviewCards/${questionId}`), clean, { merge: true });
+}
+
+/** Bir kazanım kodunun (yoksa konunun) havuzundan `n` soru; şıklar karışık. */
+export async function poolFor(categoryId: string, code: string | null, exclude: string[], n: number): Promise<Question[]> {
+  const pool = await questionsForCategory(categoryId, 300);
+  const fresh = pool.filter((q) => !exclude.includes(q.id));
+  const exact = code ? fresh.filter((q) => q.outcomeCode?.trim() === code) : fresh;
+  return exact.slice(0, n).map((q) => ({ ...q, options: shuffle(q.options) }));
 }
