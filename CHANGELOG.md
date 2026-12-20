@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.25.0
+- Öğretmen: Dereceli puanlama anahtarları (hazır şablonlar, kendi ölçeklerim, düzey/ölçüt düzenleme,
+  boş ölçeği yazdır) uygulamanın içinde.
+
 ## 0.24.0
 - Öğretmen: İçeriklerim (test ve eşleştirme setleri; oluştur, düzenle, sil, kütüphanede paylaş) ve
   Öğretmen kütüphanesi (ara, filtrele, önizle, kendime kopyala) uygulamanın içinde.

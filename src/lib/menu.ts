@@ -58,6 +58,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/minik': '/minik',
   '/ogretmen/icerik': '/ogretmen/icerik',
   '/ogretmen/kutuphane': '/ogretmen/kutuphane',
+  '/ogretmen/rubrikler': '/ogretmen/rubrikler',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
