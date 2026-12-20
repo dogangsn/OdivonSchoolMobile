@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.19.0
+- LGS · YKS · KPSS puan hesaplama uygulamanın içinde: ders ders doğru/yanlış,
+  netler, tahmini puan ve yüzdelik/sıralama, LGS hedef puan koçu, OBP.
+
 ## 0.18.0
 - Kişisel çalışma programı uygulamanın içinde: zorlandığın kazanımlar, tekrar ve
   yeni konulardan haftalık plan; görevi işaretle, testi çözünce kendiliğinden

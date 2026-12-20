@@ -53,6 +53,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/okuma-kurdu': '/okuma-kurdu',
   '/okuma': '/okuma',
   '/program': '/program',
+  '/puan-hesaplama': '/puan-hesaplama',
   '/araclar/zar': '/arac/zar',
   '/araclar/pomodoro': '/arac/pomodoro',
   '/araclar/birim-cevirici': '/arac/birim-cevirici',
