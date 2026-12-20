@@ -56,6 +56,8 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/soru-coz': '/soru-coz',
   '/simulasyonlar': '/simulasyonlar',
   '/minik': '/minik',
+  '/ogretmen/icerik': '/ogretmen/icerik',
+  '/ogretmen/kutuphane': '/ogretmen/kutuphane',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
@@ -171,6 +173,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (yazili) return `/yazili/${yazili[1]}`;
   const reading = /^\/okuma\/([\w-]+)$/.exec(clean);
   if (reading && (reading[1] === 'gunun-okumasi' || readingTextById(reading[1]))) return `/okuma/${reading[1]}`;
+  const content = /^\/ogretmen\/icerik\/([\w-]+)$/.exec(clean);
+  if (content) return `/ogretmen/icerik/${content[1]}`;
   const minik = /^\/minik\/([\w-]+)$/.exec(clean);
   if (minik && minikActivity(minik[1])) return `/minik/${minik[1]}`;
   const sim = /^\/simulasyon\/([\w-]+)$/.exec(clean);
