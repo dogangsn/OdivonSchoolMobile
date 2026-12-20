@@ -60,7 +60,8 @@ describe('menu', () => {
 
   it('native ekranı olan yollar native açılır', () => {
     expect(targetOf('/ogretmen')).toEqual({ kind: 'native', route: '/' });
-    expect(targetOf('/deneme')).toEqual({ kind: 'web', path: '/deneme' });
+    expect(targetOf('/deneme')).toEqual({ kind: 'native', route: '/deneme' });
+    expect(targetOf('/lgs')).toEqual({ kind: 'web', path: '/lgs' });
   });
 });
 

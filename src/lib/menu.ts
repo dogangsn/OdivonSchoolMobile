@@ -36,6 +36,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/kategoriler': '/test',
   '/tekrar': '/tekrar',
   '/radar': '/radar',
+  '/deneme': '/deneme',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });

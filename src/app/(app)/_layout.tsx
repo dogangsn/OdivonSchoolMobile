@@ -23,6 +23,8 @@ export default function AppLayout() {
       <Stack.Screen name="test/[id]" options={{ title: 'Test' }} />
       <Stack.Screen name="tekrar" options={{ title: 'Akıllı tekrar' }} />
       <Stack.Screen name="radar" options={{ title: 'Yanlış radarı' }} />
+      <Stack.Screen name="deneme/index" options={{ title: 'Deneme Merkezi' }} />
+      <Stack.Screen name="deneme/[id]" options={{ title: 'Deneme', gestureEnabled: false }} />
     </Stack>
   );
 }
