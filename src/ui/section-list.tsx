@@ -7,6 +7,7 @@ import { makeStyles, useTheme } from '@/theme/provider';
 
 import { Appear, PressableScale } from './index';
 import { NavIcon } from './nav-icon';
+import { cellWidth, GRID_MAX, useLayout } from './layout';
 
 /** Web sitesindeki bir sayfayı uygulama içi WebView'da açar. */
 export function openWeb(path: string, title: string) {
@@ -24,6 +25,7 @@ export function openItem(item: Pick<MenuItem, 'path' | 'label'>) {
 export function MenuList({ sections }: { sections: MenuSection[] }) {
   const t = useTheme();
   const s = useStyles();
+  const { cols } = useLayout();
   let n = 0;
   return (
     <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content}>
@@ -36,7 +38,7 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
             {sec.items.map((item, i) => {
               const tn = tint(t, si + i);
               return (
-                <Appear key={item.path} index={n++} style={s.cell}>
+                <Appear key={item.path} index={n++} style={[s.cell, { width: cellWidth(cols) }]}>
                   <PressableScale
                     accessibilityRole="button"
                     accessibilityLabel={item.desc ? `${item.label}. ${item.desc}` : item.label}
@@ -68,7 +70,14 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
 }
 
 const useStyles = makeStyles((t) => ({
-  content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  content: {
+    padding: space.lg,
+    gap: space.xl,
+    paddingBottom: space.xxl,
+    width: '100%',
+    maxWidth: GRID_MAX,
+    alignSelf: 'center',
+  },
   groupTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text, letterSpacing: -0.2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
   cell: { width: '50%', padding: space.xs },

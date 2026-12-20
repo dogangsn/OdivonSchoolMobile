@@ -24,6 +24,7 @@ import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { openWeb } from '@/ui/section-list';
 import { Appear, Button, Card, Muted, PressableScale, ProgressBar, SectionTitle } from '@/ui';
+import { cellWidth, useLayout } from '@/ui/layout';
 
 const MIN_QUIZ = 3;
 
@@ -221,9 +222,10 @@ export default function GamesHub() {
     },
   ];
 
+  const { cols } = useLayout();
   let n = 0;
   const TileView = ({ tile }: { tile: Tile }) => (
-    <Appear index={n++} style={s.cell}>
+    <Appear index={n++} style={[s.cell, { width: cellWidth(cols) }]}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={tile.title}

@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 import { syncPush, useNotificationTaps } from '@/lib/notifications';
 import { useTheme } from '@/theme/provider';
+import { CONTENT_MAX, useLayout } from '@/ui/layout';
 import { openItem } from '@/ui/section-list';
 
 export default function AppLayout() {
   const t = useTheme();
   const { profile } = useAuth();
+  const { wide } = useLayout();
   const pushKey = profile ? `${profile.uid}|${profile.role}|${profile.gradeLevel}|${profile.grade}` : '';
   useEffect(() => {
     if (profile) void syncPush(profile);
@@ -24,9 +26,15 @@ export default function AppLayout() {
         headerTitleStyle: { color: t.c.text, fontWeight: '800' },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: t.c.background },
+        // Tablette içerik ortada, en fazla CONTENT_MAX genişlikte; kenarlar arka plan rengiyle dolar.
+        contentStyle: wide
+          ? { backgroundColor: t.c.background, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center' }
+          : { backgroundColor: t.c.background },
       }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}
+      />
       <Stack.Screen name="web" options={{ title: '' }} />
       <Stack.Screen name="bildirimler" options={{ title: 'Bildirimler' }} />
       <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />

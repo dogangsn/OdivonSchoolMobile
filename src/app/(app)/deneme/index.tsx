@@ -9,8 +9,12 @@ import { MIN_FILL, questionTotal, templatesFor, type DenemeTemplate } from '@/sh
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Appear, Card, ListRow, Muted, PressableScale, SectionTitle } from '@/ui';
+import { cellWidth, useLayout } from '@/ui/layout';
 
-const GRADES = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => ({ value: g, label: `${g}. sınıf` })), { value: 0, label: 'KPSS' }];
+const GRADES = [
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => ({ value: g, label: `${g}. sınıf` })),
+  { value: 0, label: 'KPSS' },
+];
 
 /** Deneme Merkezi (web /deneme): kişisel denemeler, devam edenler, geçmiş ve net grafiği. */
 export default function DenemeHub() {
@@ -38,7 +42,14 @@ export default function DenemeHub() {
   const brans = templates.filter((x) => x.kind === 'brans');
   const active = (history ?? []).filter((h) => h.status !== 'done');
   const done = (history ?? []).filter((h) => h.status === 'done');
-  const trend = useMemo(() => done.filter((h) => h.kind === 'tam' && h.result).slice(0, 8).reverse(), [done]);
+  const trend = useMemo(
+    () =>
+      done
+        .filter((h) => h.kind === 'tam' && h.result)
+        .slice(0, 8)
+        .reverse(),
+    [done]
+  );
   const trendMax = Math.max(1, ...trend.map((h) => h.result!.total));
 
   async function start(tp: DenemeTemplate) {
@@ -77,11 +88,17 @@ export default function DenemeHub() {
   }
 
   const date = (ms: number) => new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  const { cols } = useLayout();
   let n = 0;
 
   const TemplateTile = ({ tp }: { tp: DenemeTemplate }) => (
-    <Appear index={n++} style={s.cell}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={tp.title} onPress={() => start(tp)} disabled={!!building} style={s.tile}>
+    <Appear index={n++} style={[s.cell, { width: cellWidth(cols) }]}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={tp.title}
+        onPress={() => start(tp)}
+        disabled={!!building}
+        style={s.tile}>
         <Text style={{ fontSize: 28 }}>{tp.icon}</Text>
         <Text style={s.tileTitle} numberOfLines={2}>
           {tp.title}
@@ -127,7 +144,13 @@ export default function DenemeHub() {
               key={h.id}
               index={i}
               title={h.title}
-              subtitle={h.status === 'ready' ? 'Başlanmadı' : h.status === 'break' ? `Ara · ${h.current + 1}. oturum bekliyor` : 'Devam ediyor'}
+              subtitle={
+                h.status === 'ready'
+                  ? 'Başlanmadı'
+                  : h.status === 'break'
+                    ? `Ara · ${h.current + 1}. oturum bekliyor`
+                    : 'Devam ediyor'
+              }
               leading={<Text style={{ fontSize: 26 }}>{h.icon}</Text>}
               onPress={() => router.push({ pathname: '/deneme/[id]', params: { id: h.id } })}
             />
@@ -174,7 +197,11 @@ export default function DenemeHub() {
               subtitle={`${date(h.createdAt)} · ${h.result ? `${h.result.net} net · ${h.result.correct}D ${h.result.wrong}Y ${h.result.empty}B` : ''}`}
               leading={<Text style={{ fontSize: 26 }}>{h.icon}</Text>}
               trailing={
-                <PressableScale accessibilityRole="button" accessibilityLabel="Sil" onPress={() => remove(h)} style={{ padding: 6 }}>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel="Sil"
+                  onPress={() => remove(h)}
+                  style={{ padding: 6 }}>
                   <Ionicons name="trash-outline" size={18} color={t.c.textFaint} />
                 </PressableScale>
               }
@@ -190,11 +217,26 @@ export default function DenemeHub() {
 
 const useStyles = makeStyles((t) => ({
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1.5, borderColor: t.c.border, backgroundColor: t.c.surface },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: t.c.border,
+    backgroundColor: t.c.surface,
+  },
   chipText: { fontSize: font.small, fontWeight: '800', color: t.c.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
   cell: { width: '50%', padding: space.xs },
-  tile: { backgroundColor: t.c.surface, borderRadius: radius.lg, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.c.border, padding: space.md, gap: 6, minHeight: 130 },
+  tile: {
+    backgroundColor: t.c.surface,
+    borderRadius: radius.lg,
+    borderWidth: t.mode === 'dark' ? 1 : 0,
+    borderColor: t.c.border,
+    padding: space.md,
+    gap: 6,
+    minHeight: 130,
+  },
   tileTitle: { fontSize: font.body, fontWeight: '800', color: t.c.text },
   tileSub: { fontSize: 12, color: t.c.textMuted, fontWeight: '600' },
   cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },

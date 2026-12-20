@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.29.0
+- Tablet görünümü: içerik ortada en fazla 720 px; menü ve oyun/deneme kutucukları genişliğe göre 3-4 sütun;
+  tablette yatay ekran açık (telefon dikeyde kilitli); yatay tablette sekmeler soldaki yan menüye geçer.
+
 ## 0.28.0
 - Bildirimler: ana sayfada zil (okunmamış rozeti), Bildirimler ekranı (yönetici duyuruları, öğretmen mesajları,
   sınıfına eklenen yeni sorular). Telefon bildirimleri (FCM): girişte izin istenir, admin panelinden gönderilen

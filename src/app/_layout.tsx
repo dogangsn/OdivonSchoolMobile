@@ -5,13 +5,23 @@ import 'expo-sqlite/localStorage/install';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { useEffect } from 'react';
+import { Dimensions, Platform } from 'react-native';
 
 import { claimInviteIfReady, needsEmailVerification } from '@/lib/account';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme/provider';
 
 SplashScreen.preventAutoHideAsync();
+
+// Telefonlar dikeyde kalır; tabletler (kısa kenar ≥ 600) yatay da döner (app.json orientation "default").
+if (Platform.OS !== 'web') {
+  const { width, height } = Dimensions.get('screen');
+  if (Math.min(width, height) < 600) {
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined);
+  }
+}
 
 function RootNavigator() {
   const { loading, firebaseUser, profile, version } = useAuth();

@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { elevation, font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
+import { CONTENT_MAX } from './layout';
 
 type IonName = ComponentProps<typeof Ionicons>['name'];
 
@@ -41,7 +42,11 @@ export function PressableScale({
   disabled,
   haptic = true,
   ...rest
-}: Omit<PressableProps, 'style' | 'children'> & { children: ReactNode; style?: StyleProp<ViewStyle>; haptic?: boolean }) {
+}: Omit<PressableProps, 'style' | 'children'> & {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  haptic?: boolean;
+}) {
   const scale = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
@@ -60,15 +65,35 @@ export function PressableScale({
 }
 
 /** Sırayla aşağıdan süzülerek gelen içerik (index ile kademeli). */
-export function Appear({ index = 0, children, style }: { index?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Appear({
+  index = 0,
+  children,
+  style,
+}: {
+  index?: number;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 60).duration(420).easing(Easing.out(Easing.cubic))} style={style}>
+    <Animated.View
+      entering={FadeInDown.delay(Math.min(index, 10) * 60)
+        .duration(420)
+        .easing(Easing.out(Easing.cubic))}
+      style={style}>
       {children}
     </Animated.View>
   );
 }
 
-export function Card({ children, style, index }: { children: ReactNode; style?: StyleProp<ViewStyle>; index?: number }) {
+export function Card({
+  children,
+  style,
+  index,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  index?: number;
+}) {
   const s = useStyles();
   return (
     <Appear index={index}>
@@ -138,9 +163,17 @@ export function Button({
       accessibilityState={{ disabled: off, busy }}
       onPress={onPress}
       disabled={off}
-      style={[s.button, variant !== 'primary' && { backgroundColor: variant === 'danger' ? t.c.dangerSoft : t.c.primarySoft }, off && { opacity: 0.55 }]}>
+      style={[
+        s.button,
+        variant !== 'primary' && { backgroundColor: variant === 'danger' ? t.c.dangerSoft : t.c.primarySoft },
+        off && { opacity: 0.55 },
+      ]}>
       {variant === 'primary' ? (
-        <LinearGradient colors={[t.c.hero[0], t.c.hero[2]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.gradientFill}>
+        <LinearGradient
+          colors={[t.c.hero[0], t.c.hero[2]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={s.gradientFill}>
           {inner}
         </LinearGradient>
       ) : (
@@ -188,7 +221,9 @@ export function ProgressBar({ pct, color, height = 10 }: { pct: number; color?: 
       style={{ height, borderRadius: radius.pill, backgroundColor: t.c.track, overflow: 'hidden' }}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: w }}>
-      <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? t.c.primary }, a]} />
+      <Animated.View
+        style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? t.c.primary }, a]}
+      />
     </View>
   );
 }
@@ -196,7 +231,15 @@ export function ProgressBar({ pct, color, height = 10 }: { pct: number; color?: 
 /** Renkli ikon kutusu. */
 export function IconBadge({ name, fg, bg, size = 40 }: { name: IonName; fg: string; bg: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.32,
+        backgroundColor: bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
       <Ionicons name={name} size={size * 0.5} color={fg} />
     </View>
   );
@@ -238,15 +281,31 @@ export function StatTile({
 }
 
 /** Ekranın üstündeki geçişli karşılama alanı. */
-export function Hero({ title, subtitle, children, right }: { title: string; subtitle?: string; children?: ReactNode; right?: ReactNode }) {
+export function Hero({
+  title,
+  subtitle,
+  children,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+  right?: ReactNode;
+}) {
   const t = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
-    <LinearGradient colors={t.c.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { paddingTop: insets.top + space.lg }]}>
+    <LinearGradient
+      colors={t.c.hero}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[s.hero, { paddingTop: insets.top + space.lg }]}>
       <View style={s.heroBlobA} />
       <View style={s.heroBlobB} />
-      <Animated.View entering={FadeInDown.duration(500)} style={{ gap: space.xs }}>
+      <Animated.View
+        entering={FadeInDown.duration(500)}
+        style={{ gap: space.xs, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={s.heroTitle}>{title}</Text>
@@ -262,14 +321,32 @@ export function Hero({ title, subtitle, children, right }: { title: string; subt
 
 export function Pill({ label, fg, bg }: { label: string; fg: string; bg: string }) {
   return (
-    <Text style={{ fontSize: font.tiny, fontWeight: '800', color: fg, backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' }}>
+    <Text
+      style={{
+        fontSize: font.tiny,
+        fontWeight: '800',
+        color: fg,
+        backgroundColor: bg,
+        borderRadius: radius.pill,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        overflow: 'hidden',
+      }}>
       {label}
     </Text>
   );
 }
 
 /** Seçeneklerden biri seçilen düğme grubu (tema seçimi vb.). */
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string; icon?: IonName }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { value: T; label: string; icon?: IonName }[];
+  onChange: (v: T) => void;
+}) {
   const t = useTheme();
   const s = useStyles();
   return (
@@ -296,9 +373,29 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 }
 
 /** Yuvarlak ya da köşeli harf/sayı rozeti (sınıf, çocuk). */
-export function Avatar({ text, fg, bg, round = false, size = 46 }: { text: string; fg: string; bg: string; round?: boolean; size?: number }) {
+export function Avatar({
+  text,
+  fg,
+  bg,
+  round = false,
+  size = 46,
+}: {
+  text: string;
+  fg: string;
+  bg: string;
+  round?: boolean;
+  size?: number;
+}) {
   return (
-    <View style={{ width: size, height: size, borderRadius: round ? size / 2 : size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: round ? size / 2 : size * 0.32,
+        backgroundColor: bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
       <Text style={{ color: fg, fontWeight: '900', fontSize: size * 0.4 }}>{text}</Text>
     </View>
   );
@@ -326,7 +423,11 @@ export function ListRow({
   const s = useStyles();
   return (
     <Appear index={index}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} onPress={onPress} style={s.row}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        onPress={onPress}
+        style={s.row}>
         {leading}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.rowTitle} numberOfLines={1}>
@@ -350,7 +451,19 @@ export function ListRow({
 
 /** Hero altında, üste hafifçe binen içerik alanı. */
 export function Overlap({ children }: { children: ReactNode }) {
-  return <View style={{ marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md }}>{children}</View>;
+  return (
+    <View
+      style={{
+        marginTop: -space.xxl,
+        paddingHorizontal: space.lg,
+        gap: space.md,
+        width: '100%',
+        maxWidth: CONTENT_MAX + 2 * space.lg,
+        alignSelf: 'center',
+      }}>
+      {children}
+    </View>
+  );
 }
 
 const useStyles = makeStyles((t) => ({
@@ -380,7 +493,13 @@ const useStyles = makeStyles((t) => ({
   },
   button: { minHeight: 52, borderRadius: radius.md, overflow: 'hidden', justifyContent: 'center' },
   gradientFill: { flex: 1, justifyContent: 'center', minHeight: 52 },
-  buttonInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.lg },
+  buttonInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+  },
   buttonLabel: { fontSize: font.body, fontWeight: '800' },
   stat: {
     backgroundColor: t.c.surface,
@@ -396,12 +515,36 @@ const useStyles = makeStyles((t) => ({
   statValue: { fontSize: font.title, fontWeight: '900', letterSpacing: -0.5 },
   statLabel: { fontSize: font.small, color: t.c.textMuted, fontWeight: '600' },
   hero: { paddingHorizontal: space.xl, paddingBottom: space.xxl + space.lg, overflow: 'hidden' },
-  heroBlobA: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.10)', top: -80, right: -60 },
-  heroBlobB: { position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.07)', bottom: -50, left: -30 },
+  heroBlobA: {
+    position: 'absolute',
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    top: -80,
+    right: -60,
+  },
+  heroBlobB: {
+    position: 'absolute',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    bottom: -50,
+    left: -30,
+  },
   heroTitle: { color: '#fff', fontSize: font.title, fontWeight: '900', letterSpacing: -0.5 },
   heroSub: { color: 'rgba(255,255,255,0.82)', fontSize: font.small, fontWeight: '600' },
   segment: { flexDirection: 'row', backgroundColor: t.c.track, borderRadius: radius.md, padding: 4, gap: 4 },
-  segmentItem: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: radius.sm },
+  segmentItem: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: radius.sm,
+  },
   segmentLabel: { fontSize: font.small, fontWeight: '700' },
   row: {
     flexDirection: 'row',
@@ -416,5 +559,12 @@ const useStyles = makeStyles((t) => ({
     ...elevation(t),
   },
   rowTitle: { fontSize: font.body, fontWeight: '800', color: t.c.text },
-  chevron: { width: 28, height: 28, borderRadius: 14, backgroundColor: t.c.track, alignItems: 'center', justifyContent: 'center' },
+  chevron: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: t.c.track,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 }));

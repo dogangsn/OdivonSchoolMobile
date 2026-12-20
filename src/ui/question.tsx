@@ -32,7 +32,11 @@ export function QuestionCard({
   const t = useTheme();
   const s = useStyles();
   return (
-    <Animated.View key={q.id} entering={FadeInRight.duration(320)} exiting={FadeOutLeft.duration(200)} style={{ gap: space.md }}>
+    <Animated.View
+      key={q.id}
+      entering={FadeInRight.duration(320)}
+      exiting={FadeOutLeft.duration(200)}
+      style={{ gap: space.md }}>
       <View style={s.promptCard}>
         <Text style={s.qNo}>Soru {number}</Text>
         <Text style={s.prompt} selectable>
@@ -83,7 +87,9 @@ export function Explanation({ q, correct }: { q: Question; correct: boolean }) {
   const s = useStyles();
   const right = q.options.find((o) => o.id === q.correctOptionId);
   return (
-    <Animated.View entering={FadeIn.duration(300)} style={[s.explain, { borderColor: correct ? t.c.success : t.c.warning }]}>
+    <Animated.View
+      entering={FadeIn.duration(300)}
+      style={[s.explain, { borderColor: correct ? t.c.success : t.c.warning }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Ionicons name={correct ? 'sparkles' : 'bulb'} size={20} color={correct ? t.c.success : t.c.warning} />
         <Text style={s.explainTitle}>{correct ? 'Doğru!' : `Doğru cevap: ${right?.text ?? ''}`}</Text>
@@ -104,11 +110,24 @@ const useStyles = makeStyles((t) => ({
   },
   qNo: { fontSize: font.tiny, fontWeight: '900', color: t.c.primary, letterSpacing: 1, textTransform: 'uppercase' },
   prompt: { fontSize: 17, lineHeight: 25, fontWeight: '600', color: t.c.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 2, borderRadius: radius.md, padding: space.md },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    borderWidth: 2,
+    borderRadius: radius.md,
+    padding: space.md,
+  },
   letter: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   letterText: { fontWeight: '900', fontSize: font.small },
   optionText: { flex: 1, fontSize: font.body, lineHeight: 21, color: t.c.text, fontWeight: '600' },
-  explain: { backgroundColor: t.c.surface, borderRadius: radius.lg, borderLeftWidth: 4, padding: space.lg, gap: space.sm },
+  explain: {
+    backgroundColor: t.c.surface,
+    borderRadius: radius.lg,
+    borderLeftWidth: 4,
+    padding: space.lg,
+    gap: space.sm,
+  },
   explainTitle: { flex: 1, fontSize: font.body, fontWeight: '800', color: t.c.text },
   explainText: { fontSize: font.body, lineHeight: 22, color: t.c.textMuted },
 }));
@@ -123,7 +142,17 @@ export interface QuizLogEntry {
  * Kısa soru turu (telafi, ters iz sürme adımı): şık seçilince cevap hemen
  * gösterilir, "Sonraki" ile ilerlenir, bitince `onDone` günlükle çağrılır.
  */
-export function QuickQuiz({ questions, title, onDone, finishLabel = 'Bitir' }: { questions: Question[]; title?: string; onDone: (log: QuizLogEntry[]) => void; finishLabel?: string }) {
+export function QuickQuiz({
+  questions,
+  title,
+  onDone,
+  finishLabel = 'Bitir',
+}: {
+  questions: Question[];
+  title?: string;
+  onDone: (log: QuizLogEntry[]) => void;
+  finishLabel?: string;
+}) {
   const t = useTheme();
   const s = useStyles();
   const [index, setIndex] = useState(0);
@@ -154,7 +183,9 @@ export function QuickQuiz({ questions, title, onDone, finishLabel = 'Bitir' }: {
           const ok = id === q.correctOptionId;
           log.current.push({ q, correct: ok, chosen: id });
           if (Platform.OS !== 'web')
-            Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+            Haptics.notificationAsync(
+              ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error
+            ).catch(() => {});
         }}
       />
       {picked ? <Explanation q={q} correct={picked === q.correctOptionId} /> : null}
