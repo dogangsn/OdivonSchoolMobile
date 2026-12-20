@@ -8,6 +8,12 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.18.0
+- Kişisel çalışma programı uygulamanın içinde: zorlandığın kazanımlar, tekrar ve
+  yeni konulardan haftalık plan; görevi işaretle, testi çözünce kendiliğinden
+  işaretlenir, göreve dokununca ilgili ekran açılır. VIP'te haftanın tamamı ve
+  programı yeniden oluşturma. Web ile aynı kayıt.
+
 ## 0.17.0
 - Günün Okuması uygulamanın içinde: göz ısınması (yatay, dikey, Z), günün metnini
   sessiz okuma ve hız ölçümü, 3 anlama sorusu, sonuç ve XP. Okuma koçu listesinin

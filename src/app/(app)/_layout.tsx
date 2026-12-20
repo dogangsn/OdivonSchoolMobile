@@ -53,6 +53,7 @@ export default function AppLayout() {
       <Stack.Screen name="gecmis" options={{ title: 'Test geçmişim' }} />
       <Stack.Screen name="favorilerim" options={{ title: 'Favori sorularım' }} />
       <Stack.Screen name="okuma-kurdu" options={{ title: 'Okuma Kurdu' }} />
+      <Stack.Screen name="program" options={{ title: 'Çalışma programım' }} />
       <Stack.Screen name="okuma/index" options={{ title: 'Sesli Okuma Koçu' }} />
       <Stack.Screen name="okuma/[textId]" options={{ title: 'Sesli Okuma' }} />
       <Stack.Screen name="okuma/gunun-okumasi" options={{ title: 'Günün Okuması' }} />

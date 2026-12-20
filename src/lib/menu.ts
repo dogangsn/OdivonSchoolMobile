@@ -52,6 +52,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/panel/favorilerim': '/favorilerim',
   '/okuma-kurdu': '/okuma-kurdu',
   '/okuma': '/okuma',
+  '/program': '/program',
   '/araclar/zar': '/arac/zar',
   '/araclar/pomodoro': '/arac/pomodoro',
   '/araclar/birim-cevirici': '/arac/birim-cevirici',
