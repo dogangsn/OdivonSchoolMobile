@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.15.0
+- Okuma Kurdu uygulamanın içinde: kitap ekle (sayfa, tarih, yıldız), her kitap
+  Türkiye haritasında bir il açar, bölge rozetleri, okuduklarım listesi ve sınıfın
+  ortak haritası + sıralaması. Web ile aynı kayıtlar.
+
 ## 0.14.0
 - Kalan 10 sınıf aracı da uygulamanın içinde; artık hiçbir araç tarayıcıya gitmiyor:
   oturma planı, kelime avı, işlem kağıdı, göz jimnastiği, periyodik tablo (element

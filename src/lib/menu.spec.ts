@@ -64,7 +64,9 @@ describe('menu', () => {
     expect(targetOf('/yazili')).toEqual({ kind: 'native', route: '/yazili' });
     expect(targetOf('/duello')).toEqual({ kind: 'native', route: '/duello' });
     expect(targetOf('/arkadaslar')).toEqual({ kind: 'native', route: '/arkadaslar' });
-    expect(targetOf('/okuma-kurdu')).toEqual({ kind: 'web', path: '/okuma-kurdu' });
+    expect(targetOf('/okuma-kurdu')).toEqual({ kind: 'native', route: '/okuma-kurdu' });
+    expect(targetOf('/araclar/ses-olcer')).toEqual({ kind: 'native', route: '/arac/ses-olcer' });
+    expect(targetOf('/simulasyonlar')).toEqual({ kind: 'web', path: '/simulasyonlar' });
   });
 });
 
@@ -87,7 +89,9 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/kpss')).toBe('/kpss');
     expect(nativeRouteFor('/defter-notlari/mat-4-kesirler')).toBe('/defter/mat-4-kesirler');
     expect(nativeRouteFor('/defter-notlari/notlarim/yeni')).toBe('/defter/notlarim/yeni');
-    expect(nativeRouteFor('/okuma-kurdu')).toBeNull();
+    expect(nativeRouteFor('/okuma-kurdu')).toBe('/okuma-kurdu');
+    expect(nativeRouteFor('/araclar/beyaz-tahta')).toBe('/arac/beyaz-tahta');
+    expect(nativeRouteFor('/simulasyonlar')).toBeNull();
     expect(nativeRouteFor('/kutuphane/1234')).toBe('/kutuphane/1234');
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
     expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');

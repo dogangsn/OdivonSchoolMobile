@@ -52,6 +52,7 @@ export default function AppLayout() {
       <Stack.Screen name="lig" options={{ title: 'Haftalık XP Ligleri' }} />
       <Stack.Screen name="gecmis" options={{ title: 'Test geçmişim' }} />
       <Stack.Screen name="favorilerim" options={{ title: 'Favori sorularım' }} />
+      <Stack.Screen name="okuma-kurdu" options={{ title: 'Okuma Kurdu' }} />
       <Stack.Screen name="arac/zar" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/pomodoro" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/birim-cevirici" options={{ title: 'Araç' }} />
