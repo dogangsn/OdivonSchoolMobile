@@ -38,6 +38,9 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/radar': '/radar',
   '/deneme': '/deneme',
   '/yazili': '/yazili',
+  '/lgs': '/lgs',
+  '/yks': '/yks',
+  '/kpss': '/kpss',
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',
@@ -117,8 +120,16 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
   if (room) return `/duello/${room[1].toUpperCase()}`;
-  const game = /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma|saat|sayi-dogrusu|kesir|dikkat-radari)\/([\w-]+)$/.exec(clean);
+  const game =
+    /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma|saat|sayi-dogrusu|kesir|dikkat-radari)\/([\w-]+)$/.exec(
+      clean
+    );
   if (game) return `/oyun/${game[1]}/${game[2]}`;
+  const exam = /^\/sinav\/(lgs|tyt|ayt|ydt|kpss)\/([\w-]+)$/.exec(clean);
+  if (exam) return `/sinav/${exam[1]}/${exam[2]}`;
+  const yazili = /^\/yazili\/([\w-]+)$/.exec(clean);
+  if (yazili) return `/yazili/${yazili[1]}`;
+  if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
   // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
   const native = NATIVE_ROUTES[clean];
   return native && native !== '/' && native !== '/profil' ? native : null;

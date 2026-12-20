@@ -64,7 +64,7 @@ describe('menu', () => {
     expect(targetOf('/yazili')).toEqual({ kind: 'native', route: '/yazili' });
     expect(targetOf('/duello')).toEqual({ kind: 'native', route: '/duello' });
     expect(targetOf('/arkadaslar')).toEqual({ kind: 'native', route: '/arkadaslar' });
-    expect(targetOf('/lgs')).toEqual({ kind: 'web', path: '/lgs' });
+    expect(targetOf('/kutuphane')).toEqual({ kind: 'web', path: '/kutuphane' });
   });
 });
 
@@ -82,7 +82,10 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/duello?kod=K7M4PX')).toBe('/duello');
     expect(nativeRouteFor('/arkadaslar/')).toBe('/arkadaslar');
     expect(nativeRouteFor('/deneme')).toBe('/deneme');
-    expect(nativeRouteFor('/lgs')).toBeNull();
+    expect(nativeRouteFor('/sinav/tyt/2025')).toBe('/sinav/tyt/2025');
+    expect(nativeRouteFor('/lgs/2024')).toBe('/sinav/lgs/2024');
+    expect(nativeRouteFor('/kpss')).toBe('/kpss');
+    expect(nativeRouteFor('/kutuphane')).toBeNull();
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
     expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');
     expect(nativeRouteFor('/oyun/dinle-uygula/kolay')).toBeNull();

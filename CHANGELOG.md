@@ -8,6 +8,13 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.10.0
+- LGS, YKS ve KPSS sayfaları ve sınav simülasyonu uygulamanın içinde:
+  kitapçıklı Odivon denemeleri (soru ekranı, şık eleme, sonra bak, optik form),
+  çıkmış sınavlar için resmî kitapçık bağlantısı + optik form, oturum arası,
+  gerçek süre, net / tahmini puan / yüzdelik dilim / sıralama, çözümler.
+- KPSS puan hesaplama ve konu testleri uygulamada.
+
 ## 0.9.0
 - Okul Yazılısı uygulamanın içinde: sınıf, ders ve ünite seç; test + klasik
   karışık kağıt, süre, otomatik kayıt; teslimden sonra klasikleri cevap
