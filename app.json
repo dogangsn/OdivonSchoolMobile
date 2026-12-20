@@ -2,7 +2,7 @@
   "expo": {
     "name": "Odivon School",
     "slug": "odivon-school",
-    "version": "0.13.0",
+    "version": "0.14.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "odivonschool",
@@ -57,7 +57,13 @@
         }
       ],
       "expo-sqlite",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ses ölçer, sınıfın ses düzeyini ölçmek için mikrofonu kullanır. Ses kaydedilmez."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

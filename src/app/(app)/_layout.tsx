@@ -64,6 +64,16 @@ export default function AppLayout() {
       <Stack.Screen name="arac/geri-sayim" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/kac-ders-kaldi" options={{ title: 'Araç' }} />
       <Stack.Screen name="arac/nefes-molasi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/oturma-plani" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/kelime-avi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/islem-kagidi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/goz-jimnastigi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/periyodik-tablo" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/ders-akisi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/kelime-bulutu" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/beyaz-tahta" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/ses-olcer" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/grafik-hesap-makinesi" options={{ title: 'Araç' }} />
     </Stack>
   );
 }

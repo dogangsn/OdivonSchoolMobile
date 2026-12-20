@@ -8,6 +8,16 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.14.0
+- Kalan 10 sınıf aracı da uygulamanın içinde; artık hiçbir araç tarayıcıya gitmiyor:
+  oturma planı, kelime avı, işlem kağıdı, göz jimnastiği, periyodik tablo (element
+  bulmaca ile), ders akışı, kelime bulutu, beyaz tahta (çok sayfa, silgi, geri al),
+  ses ölçer (mikrofon) ve grafik hesap makinesi (kaydırıcılar, kökler, kesişimler,
+  eşitsizlik bölgeleri, kutupsal/parametrik eğriler).
+- Oturma planı, kelime avı, işlem kağıdı, kelime bulutu ve beyaz tahta telefondan
+  yazdırılabilir / PDF olarak kaydedilebilir.
+- Yeni izin: ses ölçer için mikrofon (ses kaydedilmez).
+
 ## 0.13.0
 - Sınıf araçları uygulamanın içinde (12 araç): zar/yazı-tura/sayı çekme, pomodoro,
   birim çevirici, takdir-teşekkür hesaplayıcı, rastgele öğrenci, şans çarkı,

@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import * as Print from 'expo-print';
+import { Alert, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { parseNames } from '@/shared/tools/class-list';
@@ -102,6 +103,41 @@ export function Stepper({
       </PressableScale>
     </View>
   );
+}
+
+/** Aç/kapa satırı (web'deki onay kutuları). */
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const t = useTheme();
+  const s = useStyles();
+  return (
+    <View style={s.stepRow}>
+      <Text style={s.stepLabel}>{label}</Text>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: t.c.primary, false: t.c.border }}
+        thumbColor="#fff"
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+export const esc = (v: unknown) =>
+  String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+
+/** Yazdır / PDF olarak kaydet: sistemin yazdırma penceresini açar. */
+export async function printSheet(title: string, body: string, css = '') {
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+  body{font-family:-apple-system,Roboto,Arial,sans-serif;color:#0f172a;margin:24px}
+  h1{text-align:center;font-size:22px;margin:0 0 6px}.name{text-align:center;color:#334155;font-size:13px;margin:0 0 16px}
+  ${css}</style></head><body>${body}</body></html>`;
+  try {
+    await Print.printAsync({ html });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : '';
+    if (!/cancel/i.test(msg)) Alert.alert('Yazdırılamadı', 'Yazdırma penceresi açılamadı.');
+  }
 }
 
 const CLASS_KEY = 'odivon_tools_class_list';
