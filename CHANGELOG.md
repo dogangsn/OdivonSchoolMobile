@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.23.0
+- Minik (okul öncesi) uygulamanın içinde: yaş seçimi, 11 etkinlik (sayma, renkler, şekiller, örüntü,
+  çizgi takibi…), sesli yönerge, yıldızlar, günlük süre sınırı ve veli köşesi. 3B sahneler yerine
+  büyük dokunmatik düğmeler.
+
 ## 0.22.0
 - Etkileşimli simülasyonlar uygulamanın içinde: Açılar, Üçgenin açıları, Alan ve çevre, Ay'ın evreleri,
   Basit elektrik devresi, Yüzer mi batar mı. Parmakla sürükleme, kaydırıcılar ve görev listesi.
