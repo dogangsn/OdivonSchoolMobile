@@ -1,4 +1,5 @@
 import { buildAccountLinks, buildNav, type NavGroup, type NavItem } from '@/shared/core/nav/nav-config';
+import { SIMULATIONS } from '@/shared/core/simulations';
 import { TOOLS, TOOL_CATEGORIES } from '@/shared/features/tools/tool-catalog';
 import { readingTextById } from '@/shared/games/reading-texts';
 import { isTeacher, type AppUser } from '@/shared/models/user';
@@ -52,6 +53,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/panel/favorilerim': '/favorilerim',
   '/okuma-kurdu': '/okuma-kurdu',
   '/soru-coz': '/soru-coz',
+  '/simulasyonlar': '/simulasyonlar',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
@@ -167,6 +169,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (yazili) return `/yazili/${yazili[1]}`;
   const reading = /^\/okuma\/([\w-]+)$/.exec(clean);
   if (reading && (reading[1] === 'gunun-okumasi' || readingTextById(reading[1]))) return `/okuma/${reading[1]}`;
+  const sim = /^\/simulasyon\/([\w-]+)$/.exec(clean);
+  if (sim && SIMULATIONS.some((x) => x.slug === sim[1])) return `/simulasyon/${sim[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
   // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
   const native = NATIVE_ROUTES[clean];

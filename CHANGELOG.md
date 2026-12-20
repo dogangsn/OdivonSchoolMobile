@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.22.0
+- Etkileşimli simülasyonlar uygulamanın içinde: Açılar, Üçgenin açıları, Alan ve çevre, Ay'ın evreleri,
+  Basit elektrik devresi, Yüzer mi batar mı. Parmakla sürükleme, kaydırıcılar ve görev listesi.
+
 ## 0.21.0
 - Yıllık plan oluşturucu (Evraklar) uygulamanın içinde: kademe, sınıf, ders seçimi, okul bilgileri,
   takvim ve tatil haftaları, haftalık plan önizlemesi, yazdır / PDF kaydet.
