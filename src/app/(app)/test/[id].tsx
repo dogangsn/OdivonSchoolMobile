@@ -7,6 +7,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth';
+import { removeBookmark, saveBookmark, watchBookmarks } from '@/lib/panel';
 import {
   answeredPool,
   attemptsCountSince,
@@ -25,7 +26,7 @@ import type { AnsweredQuestion } from '@/shared/models/test-attempt';
 import type { TestCategory } from '@/shared/models/test-category';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, Card, IconBadge, Muted, ProgressBar, StatTile } from '@/ui';
+import { Button, Card, IconBadge, Muted, PressableScale, ProgressBar, StatTile } from '@/ui';
 import { Explanation, QuestionCard } from '@/ui/question';
 
 type Phase = 'loading' | 'limit' | 'empty' | 'play' | 'saving' | 'done' | 'error';
@@ -39,6 +40,11 @@ function feedback(ok: boolean) {
 export default function SolveScreen() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { profile } = useAuth();
+  const [starred, setStarred] = useState<Set<string>>(new Set());
+  useEffect(
+    () => (profile?.uid ? watchBookmarks(profile.uid, (l) => setStarred(new Set(l.map((b) => b.questionId)))) : undefined),
+    [profile?.uid]
+  );
   const t = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
@@ -291,6 +297,17 @@ export default function SolveScreen() {
         <Text style={s.counter}>
           {index + 1}/{questions.length}
         </Text>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={starred.has(q.id) ? 'Favoriden çıkar' : 'Favorilere ekle'}
+          onPress={() => {
+            if (!profile) return;
+            Haptics.selectionAsync().catch(() => {});
+            (starred.has(q.id) ? removeBookmark(profile.uid, q.id) : saveBookmark(profile.uid, q)).catch(() => undefined);
+          }}
+          style={{ padding: 4 }}>
+          <Ionicons name={starred.has(q.id) ? 'star' : 'star-outline'} size={22} color={starred.has(q.id) ? t.c.warning : t.c.textMuted} />
+        </PressableScale>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={s.content}>
         <QuestionCard q={q} number={index + 1} picked={picked} revealed={checked} onPick={(o) => !checked && setPicked(o)} />

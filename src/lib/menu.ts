@@ -40,6 +40,9 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',
+  '/lig': '/lig',
+  '/panel/gecmis': '/gecmis',
+  '/panel/favorilerim': '/favorilerim',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });

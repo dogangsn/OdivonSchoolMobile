@@ -38,6 +38,9 @@ export default function AppLayout() {
       <Stack.Screen name="oyun/sayi-dogrusu/[id]" options={{ title: 'Sayı Doğrusu' }} />
       <Stack.Screen name="oyun/kesir/[id]" options={{ title: 'Kesir Pizzası' }} />
       <Stack.Screen name="oyun/dikkat-radari/[id]" options={{ title: 'Dikkat Radarı' }} />
+      <Stack.Screen name="lig" options={{ title: 'Haftalık XP Ligleri' }} />
+      <Stack.Screen name="gecmis" options={{ title: 'Test geçmişim' }} />
+      <Stack.Screen name="favorilerim" options={{ title: 'Favori sorularım' }} />
     </Stack>
   );
 }
