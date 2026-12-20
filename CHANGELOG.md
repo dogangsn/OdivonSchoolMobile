@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.12.0
+- Akıllı Kütüphane uygulamanın içinde: MEB ders kitapları (sınıf, ders, arama),
+  kaldığın yerden devam, sayfa sayfa okuyucu (yana kaydır, büyüt, sayfaya git),
+  sayfaya yapışkan not (basılı tut) ve sayfa özeti. Web ile aynı kayıtlar.
+
 ## 0.11.0
 - Defter Notları uygulamanın içinde: MEB tema notları (sınıf, ders, arama),
   defter sayfası görünümü, çözümlü örnek, kazanımlar, konu videoları (uygulama

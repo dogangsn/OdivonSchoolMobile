@@ -42,6 +42,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/yks': '/yks',
   '/kpss': '/kpss',
   '/defter-notlari': '/defter',
+  '/kutuphane': '/kutuphane',
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',
@@ -130,6 +131,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (exam) return `/sinav/${exam[1]}/${exam[2]}`;
   const note = /^\/defter-notlari\/(notlarim\/)?([\w-]+)$/.exec(clean);
   if (note) return note[1] ? `/defter/notlarim/${note[2]}` : `/defter/${note[2]}`;
+  const book = /^\/kutuphane\/(\d+)$/.exec(clean);
+  if (book) return `/kutuphane/${book[1]}`;
   const yazili = /^\/yazili\/([\w-]+)$/.exec(clean);
   if (yazili) return `/yazili/${yazili[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;

@@ -34,6 +34,8 @@ export default function AppLayout() {
       <Stack.Screen name="defter/index" options={{ title: 'Defter Notları' }} />
       <Stack.Screen name="defter/[slug]" options={{ title: 'Defter notu' }} />
       <Stack.Screen name="defter/notlarim/[id]" options={{ title: 'Notum' }} />
+      <Stack.Screen name="kutuphane/index" options={{ title: 'Akıllı Kütüphane' }} />
+      <Stack.Screen name="kutuphane/[bookId]" options={{ title: 'Kitap' }} />
       <Stack.Screen name="duello/index" options={{ title: 'Düello' }} />
       <Stack.Screen name="duello/[code]" options={{ title: 'Düello', gestureEnabled: false }} />
       <Stack.Screen name="arkadaslar" options={{ title: 'Arkadaşlarım' }} />
