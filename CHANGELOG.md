@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.26.0
+- Hesap açma, şifremi unuttum ve e-posta doğrulama artık uygulamanın içinde (tarayıcı açılmaz).
+- Profil ayarları, avatar seçimi, veli bağlantı kodu, sınıfa kodla katılma ve hesap silme ekranları native.
+- Öğretmen: "Sınıf aç" uygulama içinde (katılım kodu otomatik oluşur).
+
 ## 0.25.0
 - Öğretmen: Dereceli puanlama anahtarları (hazır şablonlar, kendi ölçeklerim, düzey/ölçüt düzenleme,
   boş ölçeği yazdır) uygulamanın içinde.

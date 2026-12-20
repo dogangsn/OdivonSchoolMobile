@@ -53,6 +53,11 @@ export default function AppLayout() {
       <Stack.Screen name="gecmis" options={{ title: 'Test geçmişim' }} />
       <Stack.Screen name="favorilerim" options={{ title: 'Favori sorularım' }} />
       <Stack.Screen name="okuma-kurdu" options={{ title: 'Okuma Kurdu' }} />
+      <Stack.Screen name="hesap/index" options={{ title: 'Profil ayarları' }} />
+      <Stack.Screen name="hesap/avatar" options={{ title: 'Avatarım' }} />
+      <Stack.Screen name="hesap/veli" options={{ title: 'Veli bağlantısı' }} />
+      <Stack.Screen name="hesap/siniflarim" options={{ title: 'Sınıflarım' }} />
+      <Stack.Screen name="hesap/sil" options={{ title: 'Hesap silme' }} />
       <Stack.Screen name="ogretmen/rubrikler" options={{ title: 'Dereceli puanlama' }} />
       <Stack.Screen name="ogretmen/icerik/index" options={{ title: 'İçeriklerim' }} />
       <Stack.Screen name="ogretmen/icerik/[id]" options={{ title: 'İçerik' }} />

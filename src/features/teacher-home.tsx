@@ -8,7 +8,7 @@ import type { Classroom } from '@/shared/models/classroom';
 import { font, space, tint } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Avatar, Button, Card, Hero, ListRow, Muted, Overlap, SectionTitle, StatTile } from '@/ui';
-import { openWeb } from '@/ui/section-list';
+import { CreateClassSheet } from '@/features/create-class';
 
 function gradeLabel(c: Classroom): string {
   return c.preschool ? 'Okul öncesi' : `${c.grade}. sınıf`;
@@ -20,6 +20,7 @@ export function TeacherHome() {
   const s = useStyles();
   const [classes, setClasses] = useState<Classroom[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const uid = firebaseUser?.uid;
 
   useEffect(() => {
@@ -43,8 +44,22 @@ export function TeacherHome() {
       />
       <Overlap>
         <View style={s.row}>
-          <StatTile index={0} value={classes === null ? '–' : active.length} label="aktif sınıf" icon="school" fg={t.c.primary} bg={t.c.primarySoft} />
-          <StatTile index={1} value={classes === null ? '–' : levels} label="farklı sınıf düzeyi" icon="layers" fg={t.c.success} bg={t.c.successSoft} />
+          <StatTile
+            index={0}
+            value={classes === null ? '–' : active.length}
+            label="aktif sınıf"
+            icon="school"
+            fg={t.c.primary}
+            bg={t.c.primarySoft}
+          />
+          <StatTile
+            index={1}
+            value={classes === null ? '–' : levels}
+            label="farklı sınıf düzeyi"
+            icon="layers"
+            fg={t.c.success}
+            bg={t.c.successSoft}
+          />
         </View>
 
         {classes === null && !error ? <ActivityIndicator color={t.c.primary} style={{ marginTop: space.lg }} /> : null}
@@ -54,7 +69,7 @@ export function TeacherHome() {
           <Card index={2}>
             <Text style={s.cardTitle}>Henüz sınıfınız yok</Text>
             <Muted>Sınıf açtığınızda öğrencileriniz sınıf koduyla katılır, ilerlemelerini buradan izlersiniz.</Muted>
-            <Button label="Sınıf aç" icon="add" onPress={() => openWeb('/ogretmen', 'Sınıf aç')} />
+            <Button label="Sınıf aç" icon="add" onPress={() => setCreating(true)} />
           </Card>
         ) : null}
 
@@ -74,12 +89,13 @@ export function TeacherHome() {
           );
         })}
 
-        {archived > 0 ? <Muted>{archived} arşivlenmiş sınıf web panelinde.</Muted> : null}
+        {archived > 0 ? <Muted>{archived} arşivlenmiş sınıfın var.</Muted> : null}
 
         {active.length > 0 ? (
-          <Button variant="ghost" icon="add-circle-outline" label="Yeni sınıf aç" onPress={() => openWeb('/ogretmen', 'Sınıflarım')} />
+          <Button variant="ghost" icon="add-circle-outline" label="Yeni sınıf aç" onPress={() => setCreating(true)} />
         ) : null}
       </Overlap>
+      <CreateClassSheet open={creating} onClose={() => setCreating(false)} />
     </ScrollView>
   );
 }

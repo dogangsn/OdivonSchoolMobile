@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
+import { router, type Href } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
-import { WEB_URL } from '@/lib/config';
 import { accountLinks } from '@/lib/menu';
 import { appVersion, LATEST_APK_URL, RELEASES_URL } from '@/lib/version';
 import { planOf, isUnlimited } from '@/shared/core/entitlements';
@@ -12,8 +12,9 @@ import { PLANS } from '@/shared/models/subscription';
 import { isStudent } from '@/shared/models/user';
 import { font, radius, space, type ThemePref } from '@/theme';
 import { makeStyles, useTheme, useThemePref } from '@/theme/provider';
-import { Avatar, Button, Card, Hero, IconBadge, Muted, Overlap, PressableScale, SectionTitle, Segmented } from '@/ui';
+import { Button, Card, Hero, IconBadge, Muted, Overlap, PressableScale, SectionTitle, Segmented } from '@/ui';
 import { openItem, openWeb } from '@/ui/section-list';
+import { UserAvatar } from '@/ui/user-avatar';
 
 type IonName = ComponentProps<typeof Ionicons>['name'];
 
@@ -58,14 +59,35 @@ export default function ProfileScreen() {
     ]);
   }
 
+  const student = !!profile && isStudent(profile);
+  const go = (path: string) => () => router.push(path as Href);
   const links: { key: string; label: string; icon: IonName; onPress: () => void }[] = [
-    { key: 'profil', label: 'Profil ayarları ve avatar', icon: 'person-outline', onPress: () => openWeb('/panel/profil', 'Profil') },
-    ...(profile && isStudent(profile)
-      ? [{ key: 'veli', label: 'Veli bağlantısı kodu', icon: 'link-outline' as IonName, onPress: () => openWeb('/panel/profil', 'Profil') }]
+    { key: 'profil', label: 'Profil ayarları', icon: 'person-outline', onPress: go('/hesap') },
+    { key: 'avatar', label: 'Avatarımı değiştir', icon: 'happy-outline', onPress: go('/hesap/avatar') },
+    ...(student
+      ? [
+          {
+            key: 'siniflar',
+            label: 'Sınıflarım (kodla katıl)',
+            icon: 'school-outline' as IonName,
+            onPress: go('/hesap/siniflarim'),
+          },
+          { key: 'veli', label: 'Veli bağlantısı kodu', icon: 'link-outline' as IonName, onPress: go('/hesap/veli') },
+        ]
       : []),
-    ...(profile ? accountLinks(profile) : []).map((l) => ({ key: l.path, label: l.label, icon: 'chevron-forward-circle-outline' as IonName, onPress: () => openItem(l) })),
-    { key: 'gizlilik', label: 'Gizlilik politikası', icon: 'shield-checkmark-outline', onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/gizlilik`) },
-    { key: 'sil', label: 'Hesabımı sil', icon: 'trash-outline', onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/hesap-silme`) },
+    ...(profile ? accountLinks(profile) : []).map((l) => ({
+      key: l.path,
+      label: l.label,
+      icon: 'chevron-forward-circle-outline' as IonName,
+      onPress: () => openItem(l),
+    })),
+    {
+      key: 'gizlilik',
+      label: 'Gizlilik politikası',
+      icon: 'shield-checkmark-outline',
+      onPress: () => openWeb('/gizlilik', 'Gizlilik politikası'),
+    },
+    { key: 'sil', label: 'Hesabımı sil', icon: 'trash-outline', onPress: go('/hesap/sil') },
   ];
 
   return (
@@ -73,7 +95,14 @@ export default function ProfileScreen() {
       <Hero
         title={name}
         subtitle={`${ROLE_LABELS[profile?.role ?? 'student']}${profile?.grade ? ` · ${profile.grade}. sınıf` : ''} · ${profile?.username ?? firebaseUser?.email ?? ''}`}
-        right={<Avatar round size={56} text={name.slice(0, 1).toLocaleUpperCase('tr')} fg="#fff" bg="rgba(255,255,255,0.22)" />}
+        right={
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Avatarı değiştir"
+            onPress={go('/hesap/avatar')}>
+            <UserAvatar user={profile} size={60} />
+          </PressableScale>
+        }
       />
       <Overlap>
         <Card index={0}>
@@ -81,7 +110,9 @@ export default function ProfileScreen() {
             <IconBadge name={isUnlimited(profile) ? 'diamond' : 'gift-outline'} fg={t.c.accent} bg={t.c.accentSoft} />
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>Paket: {plan.label}</Text>
-              <Muted>Uygulama içi satın alma bir sonraki sürümde gelecek. Mevcut Pro ve okul lisansları burada da geçerli.</Muted>
+              <Muted>
+                Uygulama içi satın alma bir sonraki sürümde gelecek. Mevcut Pro ve okul lisansları burada da geçerli.
+              </Muted>
             </View>
           </View>
         </Card>
@@ -98,7 +129,11 @@ export default function ProfileScreen() {
         <SectionTitle>Hesap</SectionTitle>
         <Card index={2} style={{ padding: 0, gap: 0 }}>
           {links.map((l, i) => (
-            <PressableScale key={l.key} accessibilityRole="button" onPress={l.onPress} style={[s.link, i > 0 && s.divider]}>
+            <PressableScale
+              key={l.key}
+              accessibilityRole="button"
+              onPress={l.onPress}
+              style={[s.link, i > 0 && s.divider]}>
               <Ionicons name={l.icon} size={20} color={l.key === 'sil' ? t.c.danger : t.c.primary} />
               <Text style={[s.linkLabel, l.key === 'sil' && { color: t.c.danger }]}>{l.label}</Text>
               <Ionicons name="chevron-forward" size={16} color={t.c.textFaint} />
@@ -117,9 +152,19 @@ export default function ProfileScreen() {
             </View>
           </View>
           {Platform.OS === 'android' ? (
-            <Button variant="ghost" icon="download-outline" label="En son sürümü indir" onPress={() => Linking.openURL(LATEST_APK_URL)} />
+            <Button
+              variant="ghost"
+              icon="download-outline"
+              label="En son sürümü indir"
+              onPress={() => Linking.openURL(LATEST_APK_URL)}
+            />
           ) : null}
-          <Button variant="ghost" icon="list-outline" label="Sürüm geçmişi" onPress={() => WebBrowser.openBrowserAsync(RELEASES_URL)} />
+          <Button
+            variant="ghost"
+            icon="list-outline"
+            label="Sürüm geçmişi"
+            onPress={() => WebBrowser.openBrowserAsync(RELEASES_URL)}
+          />
         </Card>
       </Overlap>
     </ScrollView>
@@ -129,7 +174,14 @@ export default function ProfileScreen() {
 const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
-  link: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: 15, borderRadius: radius.lg },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: 15,
+    borderRadius: radius.lg,
+  },
   divider: { borderTopWidth: 1, borderTopColor: t.c.border, borderRadius: 0 },
   linkLabel: { flex: 1, fontSize: font.body, fontWeight: '700', color: t.c.text },
 }));

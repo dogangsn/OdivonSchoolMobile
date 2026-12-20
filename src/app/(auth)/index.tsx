@@ -1,13 +1,12 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loginErrorMessage, useAuth } from '@/lib/auth';
-import { WEB_URL } from '@/lib/config';
 import { appVersion } from '@/lib/version';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
@@ -41,12 +40,18 @@ export default function LoginScreen() {
 
   return (
     <View style={s.root}>
-      <LinearGradient colors={t.c.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.band, { height: 300 + insets.top }]}>
+      <LinearGradient
+        colors={t.c.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[s.band, { height: 300 + insets.top }]}>
         <View style={s.blobA} />
         <View style={s.blobB} />
       </LinearGradient>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={[s.scroll, { paddingTop: insets.top + space.xxl }]} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[s.scroll, { paddingTop: insets.top + space.xxl }]}
+          keyboardShouldPersistTaps="handled">
           <View style={s.brand}>
             <Animated.View entering={ZoomIn.springify().damping(14)} style={s.logoWrap}>
               <Image source={require('@/assets/images/icon.png')} style={s.logo} contentFit="contain" />
@@ -92,15 +97,20 @@ export default function LoginScreen() {
 
           <Animated.View entering={FadeInDown.delay(360)} style={{ gap: space.sm }}>
             <Muted>
-              Öğretmeninizin verdiği kullanıcı adıyla da giriş yapabilirsiniz. Hesabınız yoksa web sitesinden ücretsiz
+              Öğretmeninizin verdiği kullanıcı adıyla da giriş yapabilirsiniz. Hesabınız yoksa hemen ücretsiz
               açabilirsiniz.
             </Muted>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <View style={{ flex: 1 }}>
-                <Button variant="ghost" label="Hesap aç" icon="person-add-outline" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/kayit`)} />
+                <Button
+                  variant="ghost"
+                  label="Hesap aç"
+                  icon="person-add-outline"
+                  onPress={() => router.push('/kayit')}
+                />
               </View>
               <View style={{ flex: 1 }}>
-                <Button variant="ghost" label="Şifremi unuttum" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/giris`)} />
+                <Button variant="ghost" label="Şifremi unuttum" onPress={() => router.push('/sifre')} />
               </View>
             </View>
           </Animated.View>
@@ -113,12 +123,45 @@ export default function LoginScreen() {
 
 const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.c.background },
-  band: { position: 'absolute', left: 0, right: 0, top: 0, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, overflow: 'hidden' },
-  blobA: { position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: 'rgba(255,255,255,0.10)', top: -90, right: -70 },
-  blobB: { position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.07)', bottom: -40, left: -40 },
+  band: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    overflow: 'hidden',
+  },
+  blobA: {
+    position: 'absolute',
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    top: -90,
+    right: -70,
+  },
+  blobB: {
+    position: 'absolute',
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    bottom: -40,
+    left: -40,
+  },
   scroll: { padding: space.xl, gap: space.xl, flexGrow: 1 },
   brand: { alignItems: 'center', gap: space.sm, marginBottom: space.sm },
-  logoWrap: { backgroundColor: '#fff', borderRadius: 26, padding: 8, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  logoWrap: {
+    backgroundColor: '#fff',
+    borderRadius: 26,
+    padding: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
   logo: { width: 76, height: 76, borderRadius: 20 },
   heading: { fontSize: font.big, fontWeight: '900', color: '#fff', letterSpacing: -0.6 },
   tagline: { fontSize: font.body, color: 'rgba(255,255,255,0.85)', fontWeight: '600' },

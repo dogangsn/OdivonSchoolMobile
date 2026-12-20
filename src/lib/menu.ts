@@ -34,7 +34,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/ogretmen': '/',
   '/veli': '/',
   '/panel/anasayfa': '/',
-  '/panel/profil': '/profil',
+  '/panel/profil': '/hesap',
   '/panel/kategoriler': '/test',
   '/kategoriler': '/test',
   '/tekrar': '/tekrar',
@@ -181,7 +181,7 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const sim = /^\/simulasyon\/([\w-]+)$/.exec(clean);
   if (sim && SIMULATIONS.some((x) => x.slug === sim[1])) return `/simulasyon/${sim[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
-  // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
+  // Ana sayfa karşılığı web'deki öğretmen panelidir; o WebView'da kalır.
   const native = NATIVE_ROUTES[clean];
   return native && native !== '/' && native !== '/profil' ? native : null;
 }

@@ -16,6 +16,10 @@ interface AuthState {
   /** E-posta ya da öğretmenin verdiği kullanıcı adı ile giriş. */
   login(id: string, password: string): Promise<void>;
   logout(): Promise<void>;
+  /** Kullanıcı yenilendi (ör. e-posta doğrulandı): ekranlar yeniden değerlendirilsin. */
+  refresh(): void;
+  /** refresh() her çağrıldığında artar. */
+  version: number;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -24,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<AppUser | null>(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(
     () =>
@@ -42,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onSnapshot(
       doc(db, `users/${firebaseUser.uid}`),
       (snap) => {
-        setProfile(snap.exists() ? ({ ...(snap.data() as AppUser), uid: snap.id }) : null);
+        setProfile(snap.exists() ? { ...(snap.data() as AppUser), uid: snap.id } : null);
         setLoading(false);
       },
       (err) => {
@@ -63,8 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async logout() {
         await signOut(auth);
       },
+      refresh: () => setVersion((v) => v + 1),
+      version,
     }),
-    [loading, firebaseUser, profile]
+    [loading, firebaseUser, profile, version]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

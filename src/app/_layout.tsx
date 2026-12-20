@@ -7,13 +7,20 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { claimInviteIfReady, needsEmailVerification } from '@/lib/account';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme/provider';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
-  const { loading, firebaseUser } = useAuth();
+  const { loading, firebaseUser, profile, version } = useAuth();
+  // version: e-posta doğrulanınca (dogrula ekranı refresh() çağırır) yeniden hesaplanır.
+  const verify = !!firebaseUser && needsEmailVerification(firebaseUser, profile) && version >= 0;
+
+  useEffect(() => {
+    if (!verify) void claimInviteIfReady(profile, firebaseUser);
+  }, [verify, profile, firebaseUser]);
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -24,15 +31,19 @@ function RootNavigator() {
 
   return (
     <>
-    <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
-    <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}>
-      <Stack.Protected guard={!!firebaseUser}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!firebaseUser}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}>
+        <Stack.Protected guard={!!firebaseUser && !verify}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={verify}>
+          <Stack.Screen name="dogrula" />
+        </Stack.Protected>
+        <Stack.Protected guard={!firebaseUser}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }

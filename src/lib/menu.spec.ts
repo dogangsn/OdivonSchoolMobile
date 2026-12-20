@@ -105,7 +105,7 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/oyun/dinle-uygula/kolay')).toBeNull();
     expect(nativeRouteFor('/oyunlar')).toBe('/oyunlar');
     expect(nativeRouteFor('/ogretmen')).toBeNull();
-    expect(nativeRouteFor('/panel/profil')).toBeNull();
+    expect(nativeRouteFor('/panel/profil')).toBe('/hesap');
     expect(nativeRouteFor('/duello/1/2')).toBeNull();
   });
 });
