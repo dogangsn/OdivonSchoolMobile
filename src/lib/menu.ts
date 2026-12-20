@@ -39,6 +39,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/deneme': '/deneme',
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
+  '/oyunlar': '/oyunlar',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });
@@ -112,6 +113,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
   if (room) return `/duello/${room[1].toUpperCase()}`;
+  const game = /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma)\/([\w-]+)$/.exec(clean);
+  if (game) return `/oyun/${game[1]}/${game[2]}`;
   // Ana sayfa ve profil karşılıkları web'deki ayrıntı sayfalarıdır (sınıf aç, avatar); onlar WebView'da kalır.
   const native = NATIVE_ROUTES[clean];
   return native && native !== '/' && native !== '/profil' ? native : null;

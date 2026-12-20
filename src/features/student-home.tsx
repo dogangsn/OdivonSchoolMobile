@@ -11,7 +11,6 @@ import { isStudent } from '@/shared/models/user';
 import { font, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Hero, IconBadge, Overlap, Pill, PressableScale, ProgressBar, SectionTitle, StatTile } from '@/ui';
-import { openWeb } from '@/ui/section-list';
 
 export function StudentHome() {
   const { profile, firebaseUser } = useAuth();
@@ -111,7 +110,7 @@ export function StudentHome() {
 
         <SectionTitle>Hızlı başla</SectionTitle>
         <View style={s.row}>
-          <Quick index={4} icon="game-controller" label="Oyunlar" fg={t.c.accent} bg={t.c.accentSoft} onPress={() => openWeb('/oyunlar', 'Oyunlar')} />
+          <Quick index={4} icon="game-controller" label="Oyunlar" fg={t.c.accent} bg={t.c.accentSoft} onPress={() => router.push('/oyunlar')} />
           <Quick index={5} icon="document-text" label="Deneme" fg={t.c.primary} bg={t.c.primarySoft} onPress={() => router.push('/deneme')} />
           <Quick index={6} icon="locate" label="Radar" fg={t.c.danger} bg={t.c.dangerSoft} onPress={() => router.push('/radar')} />
         </View>

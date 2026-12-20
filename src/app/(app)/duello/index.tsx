@@ -1,8 +1,14 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
-import { useAuth } from '@/lib/auth';
+import { useAuth } from "@/lib/auth";
 import {
   createDuel,
   dismissInvite,
@@ -14,12 +20,12 @@ import {
   watchIncoming,
   watchInvites,
   type LeagueRow,
-} from '@/lib/duel';
-import { categoriesByLevel } from '@/lib/study';
-import { watchMyClasses } from '@/lib/teacher';
-import { isUnlimited } from '@/shared/core/entitlements';
-import { SPEED_PRESETS } from '@/shared/games/math-generator';
-import type { Classroom } from '@/shared/models/classroom';
+} from "@/lib/duel";
+import { categoriesByLevel } from "@/lib/study";
+import { watchMyClasses } from "@/lib/teacher";
+import { isUnlimited } from "@/shared/core/entitlements";
+import { SPEED_PRESETS } from "@/shared/games/math-generator";
+import type { Classroom } from "@/shared/models/classroom";
 import {
   DUEL_COUNTS,
   DUEL_SECONDS,
@@ -35,16 +41,36 @@ import {
   type DuelStats,
   type FriendEntry,
   type FriendRequest,
-} from '@/shared/models/duel-live';
-import { levelForGrade, type EducationLevel, type TestCategory } from '@/shared/models/test-category';
-import { isTeacher } from '@/shared/models/user';
-import { font, radius, space } from '@/theme';
-import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, Card, ListRow, Muted, PressableScale, SectionTitle, Segmented } from '@/ui';
+} from "@/shared/models/duel-live";
+import {
+  levelForGrade,
+  type EducationLevel,
+  type TestCategory,
+} from "@/shared/models/test-category";
+import { isTeacher } from "@/shared/models/user";
+import { font, radius, space } from "@/theme";
+import { makeStyles, useTheme } from "@/theme/provider";
+import {
+  Button,
+  Card,
+  ListRow,
+  Muted,
+  PressableScale,
+  SectionTitle,
+  Segmented,
+} from "@/ui";
 
-const MIX = '__mix__';
+const MIX = "__mix__";
 
-function Chips<T extends string | number>({ items, value, onPick }: { items: { value: T; label: string }[]; value: T | null; onPick: (v: T) => void }) {
+function Chips<T extends string | number>({
+  items,
+  value,
+  onPick,
+}: {
+  items: { value: T; label: string }[];
+  value: T | null;
+  onPick: (v: T) => void;
+}) {
   const t = useTheme();
   const s = useStyles();
   return (
@@ -57,8 +83,14 @@ function Chips<T extends string | number>({ items, value, onPick }: { items: { v
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onPick(it.value)}
-            style={[s.chip, on && { backgroundColor: t.c.primary, borderColor: t.c.primary }]}>
-            <Text style={[s.chipText, on && { color: '#fff' }]}>{it.label}</Text>
+            style={[
+              s.chip,
+              on && { backgroundColor: t.c.primary, borderColor: t.c.primary },
+            ]}
+          >
+            <Text style={[s.chipText, on && { color: "#fff" }]}>
+              {it.label}
+            </Text>
           </PressableScale>
         );
       })}
@@ -76,10 +108,10 @@ export default function DuelHub() {
   const uid = user?.uid;
 
   const blocked =
-    user?.role === 'parent'
-      ? 'Düello öğrenciler içindir. Çocuğunun düellolarını veli panelinden takip edebilirsin.'
-      : user?.gradeLevel === 'okuloncesi'
-        ? 'Minik kademesinde düello yok; Minik etkinliklerine göz at.'
+    user?.role === "parent"
+      ? "Düello öğrenciler içindir. Çocuğunun düellolarını veli panelinden takip edebilirsin."
+      : user?.gradeLevel === "okuloncesi"
+        ? "Minik kademesinde düello yok; Minik etkinliklerine göz at."
         : null;
 
   // ---- canlı listeler
@@ -99,11 +131,12 @@ export default function DuelHub() {
       watchFriends(uid, setFriends),
       watchIncoming(uid, setRequests),
     ];
-    if (teacher) offs.push(watchMyClasses(uid, setClasses, () => setClasses([])));
+    if (teacher)
+      offs.push(watchMyClasses(uid, setClasses, () => setClasses([])));
     return () => offs.forEach((o) => o());
   }, [uid, teacher]);
 
-  const friendKey = friends.map((f) => f.uid).join(',');
+  const friendKey = friends.map((f) => f.uid).join(",");
   useEffect(() => {
     if (!uid) return;
     duelStats([uid, ...friends.map((f) => f.uid)]).then((stats) => {
@@ -115,19 +148,27 @@ export default function DuelHub() {
 
   const liveInvites = invites.filter((i) => i.expiresAt > Date.now());
   const dailyLeft =
-    !user || isUnlimited(user) || teacher ? null : Math.max(0, FREE_DAILY_DUELS - (myStats && myStats.day === istanbulDay(Date.now()) ? myStats.dayPlayed : 0));
+    !user || isUnlimited(user) || teacher
+      ? null
+      : Math.max(
+          0,
+          FREE_DAILY_DUELS -
+            (myStats && myStats.day === istanbulDay(Date.now())
+              ? myStats.dayPlayed
+              : 0),
+        );
 
   // ---- kodla katıl
-  const [joinCode, setJoinCode] = useState(normalizeRoomCode(params.kod) ?? '');
+  const [joinCode, setJoinCode] = useState(normalizeRoomCode(params.kod) ?? "");
   const [joinError, setJoinError] = useState<string | null>(null);
   function join(raw = joinCode) {
     const code = normalizeRoomCode(raw);
     if (!code) {
-      setJoinError('Kod 6 karakter olmalı (ör. K7M4PX).');
+      setJoinError("Kod 6 karakter olmalı (ör. K7M4PX).");
       return;
     }
     setJoinError(null);
-    router.push({ pathname: '/duello/[code]', params: { code } });
+    router.push({ pathname: "/duello/[code]", params: { code } });
   }
 
   // ---- oda kurma
@@ -136,15 +177,21 @@ export default function DuelHub() {
   const [pickedGrade, setPickedGrade] = useState<number | null>(null);
   const grade = pickedGrade ?? classroom?.grade ?? user?.grade ?? null;
   const level: EducationLevel =
-    pickedGrade == null && !classroom && user?.gradeLevel === 'kpss'
-      ? 'kpss'
+    pickedGrade == null && !classroom && user?.gradeLevel === "kpss"
+      ? "kpss"
       : grade
         ? levelForGrade(grade)
-        : user?.gradeLevel && user.gradeLevel !== 'okuloncesi'
+        : user?.gradeLevel && user.gradeLevel !== "okuloncesi"
           ? user.gradeLevel
-          : 'ilkokul';
-  const gradeChoices = teacher ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : user?.grade ? (user.grade > 1 ? [user.grade, user.grade - 1] : [user.grade]) : [];
-  const levelLabel = level === 'kpss' ? 'KPSS' : grade ? `${grade}. Sınıf` : '';
+          : "ilkokul";
+  const gradeChoices = teacher
+    ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    : user?.grade
+      ? user.grade > 1
+        ? [user.grade, user.grade - 1]
+        : [user.grade]
+      : [];
+  const levelLabel = level === "kpss" ? "KPSS" : grade ? `${grade}. Sınıf` : "";
 
   const [levelCats, setLevelCats] = useState<TestCategory[] | null>(null);
   useEffect(() => {
@@ -157,18 +204,28 @@ export default function DuelHub() {
       live = false;
     };
   }, [level]);
-  const categories = useMemo(() => (levelCats ?? []).filter((c) => !grade || !c.grades?.length || c.grades.includes(grade)), [levelCats, grade]);
+  const categories = useMemo(
+    () =>
+      (levelCats ?? []).filter(
+        (c) => !grade || !c.grades?.length || c.grades.includes(grade),
+      ),
+    [levelCats, grade],
+  );
   const subjects = useMemo(() => {
     const m = new Map<string, TestCategory[]>();
-    for (const c of categories) m.set(c.subject, [...(m.get(c.subject) ?? []), c]);
+    for (const c of categories)
+      m.set(c.subject, [...(m.get(c.subject) ?? []), c]);
     return [...m.entries()].map(([subject, topics]) => ({ subject, topics }));
   }, [categories]);
-  const speedPresets = grade && grade <= 4 ? SPEED_PRESETS.filter((p) => p.grade <= grade).reverse() : [];
+  const speedPresets =
+    grade && grade <= 4
+      ? SPEED_PRESETS.filter((p) => p.grade <= grade).reverse()
+      : [];
 
   const [subject, setSubject] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
   const [speed, setSpeed] = useState<string | null>(null);
-  const [mode, setMode] = useState<DuelMode>('kapis');
+  const [mode, setMode] = useState<DuelMode>("kapis");
   const [count, setCount] = useState(10);
   const [secPerQ, setSecPerQ] = useState(20);
   const [maxPlayers, setMaxPlayers] = useState(2);
@@ -180,19 +237,22 @@ export default function DuelHub() {
     // Öğretmen sınıf için kuruyorsa: kalabalık oda, Herkes Cevaplar.
     if (teacher && classId) {
       setHostPlays(false);
-      setMode('herkes');
+      setMode("herkes");
       setMaxPlayers(40);
     }
   }, [teacher, classId]);
 
-  const topicsOfSubject = subjects.find((x) => x.subject === subject)?.topics ?? [];
+  const topicsOfSubject =
+    subjects.find((x) => x.subject === subject)?.topics ?? [];
   const bigRoom = teacher && !hostPlays;
-  const playerChoices = bigRoom ? [10, 20, 30, 40].filter((n) => n <= MAX_TEACHER_ROOM) : Array.from({ length: MAX_STUDENT_ROOM - 1 }, (_, i) => i + 2);
+  const playerChoices = bigRoom
+    ? [10, 20, 30, 40].filter((n) => n <= MAX_TEACHER_ROOM)
+    : Array.from({ length: MAX_STUDENT_ROOM - 1 }, (_, i) => i + 2);
 
   const config: DuelRoomConfig | null = (() => {
     const base = {
       levelLabel,
-      grade: level === 'kpss' ? null : grade,
+      grade: level === "kpss" ? null : grade,
       mode,
       count,
       secPerQ,
@@ -202,14 +262,48 @@ export default function DuelHub() {
     };
     if (speed) {
       const p = SPEED_PRESETS.find((x) => x.id === speed);
-      return p ? { ...base, source: 'speed', refs: [p.id], title: `Hız Turu · ${p.title}`, subject: 'Matematik' } : null;
+      return p
+        ? {
+            ...base,
+            source: "speed",
+            refs: [p.id],
+            title: `Hız Turu · ${p.title}`,
+            subject: "Matematik",
+          }
+        : null;
     }
     if (!subject) return null;
-    if (subject === MIX) return categories.length ? { ...base, source: 'pool', refs: categories.map((c) => c.id), title: 'Karışık · tüm dersler', subject: 'Karışık' } : null;
+    if (subject === MIX)
+      return categories.length
+        ? {
+            ...base,
+            source: "pool",
+            refs: categories.map((c) => c.id),
+            title: "Karışık · tüm dersler",
+            subject: "Karışık",
+          }
+        : null;
     if (!topic) return null;
-    if (topic === MIX) return topicsOfSubject.length ? { ...base, source: 'pool', refs: topicsOfSubject.map((c) => c.id), title: `${subject} · karışık`, subject } : null;
+    if (topic === MIX)
+      return topicsOfSubject.length
+        ? {
+            ...base,
+            source: "pool",
+            refs: topicsOfSubject.map((c) => c.id),
+            title: `${subject} · karışık`,
+            subject,
+          }
+        : null;
     const cat = categories.find((c) => c.id === topic);
-    return cat ? { ...base, source: 'pool', refs: [cat.id], title: `${cat.subject} · ${cat.topic}`, subject: cat.subject } : null;
+    return cat
+      ? {
+          ...base,
+          source: "pool",
+          refs: [cat.id],
+          title: `${cat.subject} · ${cat.topic}`,
+          subject: cat.subject,
+        }
+      : null;
   })();
 
   async function create() {
@@ -218,7 +312,7 @@ export default function DuelHub() {
     setError(null);
     try {
       const { code } = await createDuel(config);
-      router.push({ pathname: '/duello/[code]', params: { code } });
+      router.push({ pathname: "/duello/[code]", params: { code } });
     } catch (err) {
       setError(duelErrorText(err));
     } finally {
@@ -237,11 +331,20 @@ export default function DuelHub() {
     );
   }
 
-  const rivals = (h: DuelHistoryEntry) => h.players.filter((p) => p.uid !== uid).map((p) => p.name).join(', ') || '—';
-  const outcome = (o: string) => (o === 'win' ? '🏆 Kazandın' : o === 'draw' ? '🤝 Berabere' : '💪 Kaybettin');
+  const rivals = (h: DuelHistoryEntry) =>
+    h.players
+      .filter((p) => p.uid !== uid)
+      .map((p) => p.name)
+      .join(", ") || "—";
+  const outcome = (o: string) =>
+    o === "win" ? "🏆 Kazandın" : o === "draw" ? "🤝 Berabere" : "💪 Kaybettin";
 
   return (
-    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={{ backgroundColor: t.c.background }}
+      contentContainerStyle={s.content}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* Kodla katıl */}
       <Card>
         <Text style={s.cardTitle}>Kodla katıl</Text>
@@ -263,7 +366,11 @@ export default function DuelHub() {
           </View>
         </View>
         {joinError ? <Text style={s.error}>{joinError}</Text> : null}
-        {dailyLeft != null ? <Muted>Bugün {dailyLeft}/{FREE_DAILY_DUELS} ücretsiz düello hakkın kaldı.</Muted> : null}
+        {dailyLeft != null ? (
+          <Muted>
+            Bugün {dailyLeft}/{FREE_DAILY_DUELS} ücretsiz düello hakkın kaldı.
+          </Muted>
+        ) : null}
       </Card>
 
       {liveInvites.length ? (
@@ -277,8 +384,15 @@ export default function DuelHub() {
               subtitle={`${inv.title} · Kod ${inv.code}`}
               leading={<Text style={{ fontSize: 26 }}>⚔️</Text>}
               trailing={
-                <PressableScale accessibilityRole="button" accessibilityLabel="Daveti kapat" onPress={() => uid && dismissInvite(uid, inv.id)} style={{ padding: 6 }}>
-                  <Text style={{ color: t.c.textFaint, fontWeight: '800' }}>✕</Text>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel="Daveti kapat"
+                  onPress={() => uid && dismissInvite(uid, inv.id)}
+                  style={{ padding: 6 }}
+                >
+                  <Text style={{ color: t.c.textFaint, fontWeight: "800" }}>
+                    ✕
+                  </Text>
                 </PressableScale>
               }
               onPress={() => {
@@ -297,8 +411,11 @@ export default function DuelHub() {
           <>
             <Text style={s.label}>Sınıf için mi?</Text>
             <Chips
-              items={[{ value: '', label: 'Hayır' }, ...classes.map((c) => ({ value: c.id, label: c.name }))]}
-              value={classId ?? ''}
+              items={[
+                { value: "", label: "Hayır" },
+                ...classes.map((c) => ({ value: c.id, label: c.name })),
+              ]}
+              value={classId ?? ""}
               onPick={(v) => {
                 setClassId(v || null);
                 setPickedGrade(null);
@@ -313,16 +430,16 @@ export default function DuelHub() {
           <>
             <Text style={s.label}>Sen de oynayacak mısın?</Text>
             <Segmented
-              value={hostPlays ? 'evet' : 'hayir'}
+              value={hostPlays ? "evet" : "hayir"}
               options={[
-                { value: 'evet', label: 'Ben de oynarım' },
-                { value: 'hayir', label: 'Yönetirim' },
+                { value: "evet", label: "Ben de oynarım" },
+                { value: "hayir", label: "Yönetirim" },
               ]}
               onChange={(v) => {
-                const on = v === 'evet';
+                const on = v === "evet";
                 setHostPlays(on);
                 setMaxPlayers(on ? 2 : 30);
-                setMode(on ? 'kapis' : 'herkes');
+                setMode(on ? "kapis" : "herkes");
               }}
             />
           </>
@@ -332,7 +449,10 @@ export default function DuelHub() {
           <>
             <Text style={s.label}>Sınıf</Text>
             <Chips
-              items={gradeChoices.map((g) => ({ value: g, label: `${g}. sınıf` }))}
+              items={gradeChoices.map((g) => ({
+                value: g,
+                label: `${g}. sınıf`,
+              }))}
               value={grade}
               onPick={(g) => {
                 setPickedGrade(g);
@@ -349,7 +469,10 @@ export default function DuelHub() {
           <ActivityIndicator color={t.c.primary} />
         ) : (
           <Chips
-            items={[{ value: MIX, label: '🎲 Karışık' }, ...subjects.map((x) => ({ value: x.subject, label: x.subject }))]}
+            items={[
+              { value: MIX, label: "🎲 Karışık" },
+              ...subjects.map((x) => ({ value: x.subject, label: x.subject })),
+            ]}
             value={speed ? null : subject}
             onPick={(v) => {
               setSubject(v);
@@ -362,7 +485,10 @@ export default function DuelHub() {
           <>
             <Text style={s.label}>Hız Turu (işlem)</Text>
             <Chips
-              items={speedPresets.map((p) => ({ value: p.id, label: `${p.emoji} ${p.title}` }))}
+              items={speedPresets.map((p) => ({
+                value: p.id,
+                label: `${p.emoji} ${p.title}`,
+              }))}
               value={speed}
               onPick={(v) => {
                 setSpeed(v);
@@ -376,7 +502,13 @@ export default function DuelHub() {
           <>
             <Text style={s.label}>Ünite / konu</Text>
             <Chips
-              items={[{ value: MIX, label: `Karışık ${subject}` }, ...topicsOfSubject.map((c) => ({ value: c.id, label: c.topic }))]}
+              items={[
+                { value: MIX, label: `Karışık ${subject}` },
+                ...topicsOfSubject.map((c) => ({
+                  value: c.id,
+                  label: c.topic,
+                })),
+              ]}
               value={topic}
               onPick={setTopic}
             />
@@ -387,40 +519,82 @@ export default function DuelHub() {
         <Segmented
           value={mode}
           options={[
-            { value: 'kapis', label: 'Kapış' },
-            { value: 'herkes', label: 'Herkes cevaplar' },
+            { value: "kapis", label: "Kapış" },
+            { value: "herkes", label: "Herkes cevaplar" },
           ]}
           onChange={setMode}
         />
-        <Muted>{mode === 'kapis' ? 'Soruyu ilk doğru bilen alır; yanlış yapan o soruda kilitlenir.' : 'Doğru bilen herkes puan alır, hızlı olan daha çok.'}</Muted>
+        <Muted>
+          {mode === "kapis"
+            ? "Soruyu ilk doğru bilen alır; yanlış yapan o soruda kilitlenir."
+            : "Doğru bilen herkes puan alır, hızlı olan daha çok."}
+        </Muted>
 
         <Text style={s.label}>Soru sayısı</Text>
-        <Chips items={DUEL_COUNTS.map((n) => ({ value: n as number, label: `${n} soru` }))} value={count} onPick={setCount} />
+        <Chips
+          items={DUEL_COUNTS.map((n) => ({
+            value: n as number,
+            label: `${n} soru`,
+          }))}
+          value={count}
+          onPick={setCount}
+        />
         <Text style={s.label}>Soru başına süre</Text>
-        <Chips items={DUEL_SECONDS.map((n) => ({ value: n as number, label: `${n} sn` }))} value={secPerQ} onPick={setSecPerQ} />
+        <Chips
+          items={DUEL_SECONDS.map((n) => ({
+            value: n as number,
+            label: `${n} sn`,
+          }))}
+          value={secPerQ}
+          onPick={setSecPerQ}
+        />
         <Text style={s.label}>Oyuncu sayısı</Text>
-        <Chips items={playerChoices.map((n) => ({ value: n, label: bigRoom ? `en çok ${n}` : `${n} kişi` }))} value={maxPlayers} onPick={setMaxPlayers} />
+        <Chips
+          items={playerChoices.map((n) => ({
+            value: n,
+            label: bigRoom ? `en çok ${n}` : `${n} kişi`,
+          }))}
+          value={maxPlayers}
+          onPick={setMaxPlayers}
+        />
 
         {error ? <Text style={s.error}>{error}</Text> : null}
-        <Button label={config ? 'Odayı kur' : 'Önce ders ve konu seç'} icon="flash" onPress={create} busy={busy} disabled={!config} />
+        <Button
+          label={config ? "Odayı kur" : "Önce ders ve konu seç"}
+          icon="flash"
+          onPress={create}
+          busy={busy}
+          disabled={!config}
+        />
       </Card>
 
       <ListRow
         title="Arkadaşlar"
-        subtitle={`${friends.length} arkadaş${requests.length ? ` · ${requests.length} yeni istek` : ''}`}
+        subtitle={`${friends.length} arkadaş${requests.length ? ` · ${requests.length} yeni istek` : ""}`}
         leading={<Text style={{ fontSize: 26 }}>🤝</Text>}
-        onPress={() => router.push('/arkadaslar')}
+        onPress={() => router.push("/arkadaslar")}
       />
 
       {league.length > 1 ? (
         <Card>
           <Text style={s.cardTitle}>Bu hafta arkadaş ligi</Text>
           {league.map((r) => (
-            <View key={r.uid} style={[s.leagueRow, r.me && { backgroundColor: t.c.primarySoft }]}>
-              <Text style={s.place}>{['🥇', '🥈', '🥉'][r.place - 1] ?? `${r.place}.`}</Text>
-              <Text style={[s.leagueName, r.me && { color: t.c.primary }]} numberOfLines={1}>
+            <View
+              key={r.uid}
+              style={[
+                s.leagueRow,
+                r.me && { backgroundColor: t.c.primarySoft },
+              ]}
+            >
+              <Text style={s.place}>
+                {["🥇", "🥈", "🥉"][r.place - 1] ?? `${r.place}.`}
+              </Text>
+              <Text
+                style={[s.leagueName, r.me && { color: t.c.primary }]}
+                numberOfLines={1}
+              >
                 {r.name}
-                {r.me ? ' (sen)' : ''}
+                {r.me ? " (sen)" : ""}
               </Text>
               <Text style={s.leagueVal}>
                 {r.weekWins} G · {r.weekPoints} p
@@ -441,7 +615,7 @@ export default function DuelHub() {
             key={h.matchId}
             index={i}
             title={`${outcome(h.outcome)} · ${h.title}`}
-            subtitle={`${rivals(h)} · ${h.myCorrect}/${h.total} doğru · ${h.myScore} puan${h.forfeit ? ' · hükmen' : ''}`}
+            subtitle={`${rivals(h)} · ${h.myCorrect}/${h.total} doğru · ${h.myScore} puan${h.forfeit ? " · hükmen" : ""}`}
             trailing={<View />}
           />
         ))
@@ -452,12 +626,24 @@ export default function DuelHub() {
 
 const useStyles = makeStyles((t) => ({
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
-  label: { fontSize: font.small, fontWeight: '800', color: t.c.textMuted, marginTop: space.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1.5, borderColor: t.c.border, backgroundColor: t.c.surface },
-  chipText: { fontSize: font.small, fontWeight: '800', color: t.c.text },
-  joinRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  cardTitle: { fontSize: font.h3, fontWeight: "800", color: t.c.text },
+  label: {
+    fontSize: font.small,
+    fontWeight: "800",
+    color: t.c.textMuted,
+    marginTop: space.sm,
+  },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: t.c.border,
+    backgroundColor: t.c.surface,
+  },
+  chipText: { fontSize: font.small, fontWeight: "800", color: t.c.text },
+  joinRow: { flexDirection: "row", gap: space.sm, alignItems: "center" },
   codeInput: {
     flex: 1,
     minWidth: 0,
@@ -468,14 +654,26 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: space.md,
     paddingVertical: 12,
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: "900",
     letterSpacing: 4,
     color: t.c.text,
     backgroundColor: t.c.surface,
   },
-  error: { color: t.c.danger, fontWeight: '700' },
-  leagueRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 8, paddingHorizontal: space.sm, borderRadius: radius.md },
-  place: { width: 32, fontSize: 18, fontWeight: '900', color: t.c.text },
-  leagueName: { flex: 1, fontSize: font.body, fontWeight: '700', color: t.c.text },
-  leagueVal: { fontSize: font.small, fontWeight: '800', color: t.c.textMuted },
+  error: { color: t.c.danger, fontWeight: "700" },
+  leagueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    paddingVertical: 8,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.md,
+  },
+  place: { width: 32, fontSize: 18, fontWeight: "900", color: t.c.text },
+  leagueName: {
+    flex: 1,
+    fontSize: font.body,
+    fontWeight: "700",
+    color: t.c.text,
+  },
+  leagueVal: { fontSize: font.small, fontWeight: "800", color: t.c.textMuted },
 }));
