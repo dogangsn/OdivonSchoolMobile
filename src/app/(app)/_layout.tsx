@@ -31,6 +31,9 @@ export default function AppLayout() {
       <Stack.Screen name="yks" options={{ title: 'YKS simülasyonu' }} />
       <Stack.Screen name="kpss" options={{ title: 'KPSS hazırlık' }} />
       <Stack.Screen name="sinav/[exam]/[paper]" options={{ title: 'Sınav', gestureEnabled: false }} />
+      <Stack.Screen name="defter/index" options={{ title: 'Defter Notları' }} />
+      <Stack.Screen name="defter/[slug]" options={{ title: 'Defter notu' }} />
+      <Stack.Screen name="defter/notlarim/[id]" options={{ title: 'Notum' }} />
       <Stack.Screen name="duello/index" options={{ title: 'Düello' }} />
       <Stack.Screen name="duello/[code]" options={{ title: 'Düello', gestureEnabled: false }} />
       <Stack.Screen name="arkadaslar" options={{ title: 'Arkadaşlarım' }} />

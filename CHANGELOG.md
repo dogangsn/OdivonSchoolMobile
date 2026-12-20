@@ -8,6 +8,12 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.11.0
+- Defter Notları uygulamanın içinde: MEB tema notları (sınıf, ders, arama),
+  defter sayfası görünümü, çözümlü örnek, kazanımlar, konu videoları (uygulama
+  içinde oynar), konudan test, önceki / sonraki tema.
+- Notlarım: kendi notunu yaz, renklendir, düzenle, sil.
+
 ## 0.10.0
 - LGS, YKS ve KPSS sayfaları ve sınav simülasyonu uygulamanın içinde:
   kitapçıklı Odivon denemeleri (soru ekranı, şık eleme, sonra bak, optik form),

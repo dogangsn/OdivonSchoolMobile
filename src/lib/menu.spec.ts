@@ -85,6 +85,8 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/sinav/tyt/2025')).toBe('/sinav/tyt/2025');
     expect(nativeRouteFor('/lgs/2024')).toBe('/sinav/lgs/2024');
     expect(nativeRouteFor('/kpss')).toBe('/kpss');
+    expect(nativeRouteFor('/defter-notlari/mat-4-kesirler')).toBe('/defter/mat-4-kesirler');
+    expect(nativeRouteFor('/defter-notlari/notlarim/yeni')).toBe('/defter/notlarim/yeni');
     expect(nativeRouteFor('/kutuphane')).toBeNull();
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
     expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');
