@@ -37,6 +37,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/tekrar': '/tekrar',
   '/radar': '/radar',
   '/deneme': '/deneme',
+  '/yazili': '/yazili',
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',

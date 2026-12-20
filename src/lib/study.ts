@@ -83,7 +83,7 @@ export async function questionsByIds(ids: string[]): Promise<Question[]> {
 
 // ---------------------------------------------------------------- soru rotasyonu
 
-async function loadSeen(uid: string, categoryId: string): Promise<SeenMap> {
+export async function loadSeen(uid: string, categoryId: string): Promise<SeenMap> {
   try {
     const snap = await getDoc(doc(db, `users/${uid}/seenQuestions/${categoryId}`));
     return (snap.data()?.['q'] as SeenMap | undefined) ?? {};

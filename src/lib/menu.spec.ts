@@ -61,6 +61,7 @@ describe('menu', () => {
   it('native ekranı olan yollar native açılır', () => {
     expect(targetOf('/ogretmen')).toEqual({ kind: 'native', route: '/' });
     expect(targetOf('/deneme')).toEqual({ kind: 'native', route: '/deneme' });
+    expect(targetOf('/yazili')).toEqual({ kind: 'native', route: '/yazili' });
     expect(targetOf('/duello')).toEqual({ kind: 'native', route: '/duello' });
     expect(targetOf('/arkadaslar')).toEqual({ kind: 'native', route: '/arkadaslar' });
     expect(targetOf('/lgs')).toEqual({ kind: 'web', path: '/lgs' });

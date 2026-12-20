@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.9.0
+- Okul Yazılısı uygulamanın içinde: sınıf, ders ve ünite seç; test + klasik
+  karışık kağıt, süre, otomatik kayıt; teslimden sonra klasikleri cevap
+  anahtarıyla puanla, 100 üzerinden not, ünite analizi ve cevap anahtarı.
+
 ## 0.8.0
 - Haftalık XP Ligleri, Test Geçmişim ve Favori Sorularım uygulamanın içinde
 - Test çözerken soruyu ☆ ile favorilere ekleme

@@ -25,6 +25,8 @@ export default function AppLayout() {
       <Stack.Screen name="radar" options={{ title: 'Yanlış radarı' }} />
       <Stack.Screen name="deneme/index" options={{ title: 'Deneme Merkezi' }} />
       <Stack.Screen name="deneme/[id]" options={{ title: 'Deneme', gestureEnabled: false }} />
+      <Stack.Screen name="yazili/index" options={{ title: 'Okul Yazılısı' }} />
+      <Stack.Screen name="yazili/[id]" options={{ title: 'Yazılı', gestureEnabled: false }} />
       <Stack.Screen name="duello/index" options={{ title: 'Düello' }} />
       <Stack.Screen name="duello/[code]" options={{ title: 'Düello', gestureEnabled: false }} />
       <Stack.Screen name="arkadaslar" options={{ title: 'Arkadaşlarım' }} />
