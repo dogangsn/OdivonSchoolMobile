@@ -49,6 +49,18 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/lig': '/lig',
   '/panel/gecmis': '/gecmis',
   '/panel/favorilerim': '/favorilerim',
+  '/araclar/zar': '/arac/zar',
+  '/araclar/pomodoro': '/arac/pomodoro',
+  '/araclar/birim-cevirici': '/arac/birim-cevirici',
+  '/araclar/takdir-tesekkur': '/arac/takdir-tesekkur',
+  '/araclar/rastgele-ogrenci': '/arac/rastgele-ogrenci',
+  '/araclar/sans-carki': '/arac/sans-carki',
+  '/araclar/grup': '/arac/grup',
+  '/araclar/puan-tablosu': '/arac/puan-tablosu',
+  '/araclar/trafik-isigi': '/arac/trafik-isigi',
+  '/araclar/geri-sayim': '/arac/geri-sayim',
+  '/araclar/kac-ders-kaldi': '/arac/kac-ders-kaldi',
+  '/araclar/nefes-molasi': '/arac/nefes-molasi',
 };
 
 const toItem = (i: NavItem): MenuItem => ({ label: i.label, desc: i.desc, path: i.path, icon: i.icon, badge: i.badge });

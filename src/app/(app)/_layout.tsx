@@ -52,6 +52,18 @@ export default function AppLayout() {
       <Stack.Screen name="lig" options={{ title: 'Haftalık XP Ligleri' }} />
       <Stack.Screen name="gecmis" options={{ title: 'Test geçmişim' }} />
       <Stack.Screen name="favorilerim" options={{ title: 'Favori sorularım' }} />
+      <Stack.Screen name="arac/zar" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/pomodoro" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/birim-cevirici" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/takdir-tesekkur" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/rastgele-ogrenci" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/sans-carki" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/grup" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/puan-tablosu" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/trafik-isigi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/geri-sayim" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/kac-ders-kaldi" options={{ title: 'Araç' }} />
+      <Stack.Screen name="arac/nefes-molasi" options={{ title: 'Araç' }} />
     </Stack>
   );
 }

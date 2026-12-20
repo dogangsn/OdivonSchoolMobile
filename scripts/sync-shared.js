@@ -14,7 +14,7 @@ const path = require('path');
 
 const WEB = path.resolve(process.env.ODIVON_WEB_DIR || path.join(__dirname, '..', '..', 'OdivonSchool'));
 const OUT = path.join(__dirname, '..', 'src', 'shared');
-const DIRS = ['core', 'core/exams', 'core/nav', 'models', 'games'];
+const DIRS = ['core', 'core/exams', 'core/nav', 'models', 'games', 'tools'];
 // Tek tek alınan, saf veri dosyaları (ör. araç kataloğu).
 const FILES = ['features/tools/tool-catalog.ts'];
 // Angular bileşeni olan ama tipi kullanılan dosyaların yerine yazılan küçük karşılıklar.

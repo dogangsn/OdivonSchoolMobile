@@ -12,6 +12,29 @@ export const DUEL_BONUS_WINDOW_MS = 10_000;
 export const DUEL_MAX_QUESTIONS = 30;
 export const DUEL_MAX_INVITED = 40;
 export const DUEL_SECONDS_PER_QUESTION = 15;
+/** 15 saniyede okunabilsin: soru kökü en çok bu kadar karakter. */
+export const DUEL_MAX_PROMPT_CHARS = 150;
+/** Soru kökü + tüm şıklar toplamı en çok bu kadar karakter. */
+export const DUEL_MAX_TOTAL_CHARS = 240;
+
+/** Düelloya uygun kısalıkta mı (uzun paragraf soruları elenir). */
+export function isDuelSized(q: { prompt: string; options: readonly string[] }): boolean {
+  const prompt = q.prompt.trim().length;
+  const total = prompt + q.options.reduce((sum, o) => sum + String(o ?? '').trim().length, 0);
+  return prompt <= DUEL_MAX_PROMPT_CHARS && total <= DUEL_MAX_TOTAL_CHARS;
+}
+
+/**
+ * Önce kısa soruları kullanır; kısa soru yetmezse odanın açılabilmesi için
+ * en kısa uzunlardan tamamlar.
+ */
+export function preferDuelSized<T extends { prompt: string; options: readonly string[] }>(list: T[], need: number): T[] {
+  const short = list.filter(isDuelSized);
+  if (short.length >= need) return short;
+  const size = (q: T) => q.prompt.length + q.options.reduce((s, o) => s + String(o ?? '').length, 0);
+  const long = list.filter((q) => !isDuelSized(q)).sort((a, b) => size(a) - size(b));
+  return [...short, ...long.slice(0, need - short.length)];
+}
 
 /** 100 for a right answer plus up to 50 for answering quickly. */
 export function duelPoints(correct: boolean, elapsedMs: number): number {

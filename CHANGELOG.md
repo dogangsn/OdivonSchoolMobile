@@ -8,6 +8,12 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.13.0
+- Sınıf araçları uygulamanın içinde (12 araç): zar/yazı-tura/sayı çekme, pomodoro,
+  birim çevirici, takdir-teşekkür hesaplayıcı, rastgele öğrenci, şans çarkı,
+  grup oluşturucu, puan tablosu, trafik ışığı, geri sayım, kaç ders kaldı,
+  nefes molası. Sınıf listesi telefonda saklanır, araçlar arasında ortaktır.
+
 ## 0.12.0
 - Akıllı Kütüphane uygulamanın içinde: MEB ders kitapları (sınıf, ders, arama),
   kaldığın yerden devam, sayfa sayfa okuyucu (yana kaydır, büyüt, sayfaya git),
