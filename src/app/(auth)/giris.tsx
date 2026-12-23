@@ -148,6 +148,16 @@ export default function LoginScreen() {
             { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg },
           ]}
           keyboardShouldPersistTaps="handled">
+          {router.canGoBack() ? (
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel="Misafir olarak devam et"
+              hitSlop={10}
+              style={[s.close, { top: insets.top + space.sm, right: space.lg }]}>
+              <Ionicons name="close" size={22} color={t.c.textMuted} />
+            </Pressable>
+          ) : null}
           <View style={{ alignItems: 'center' }}>
             <Animated.View key={bubble} entering={ZoomIn.springify().damping(15)} style={s.bubble}>
               <Text style={s.bubbleText}>{bubble}</Text>
@@ -406,6 +416,18 @@ const useStyles = makeStyles((t) => ({
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
+  },
+  close: {
+    position: 'absolute',
+    top: space.sm,
+    right: 0,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: t.c.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
   },
   bubble: {
     backgroundColor: t.c.surface,

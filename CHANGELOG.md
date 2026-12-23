@@ -8,6 +8,12 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.30.0
+- Misafir modu (web'deki gibi): uygulama giriş ekranıyla değil, misafir ana sayfasıyla açılır. Misafir konu
+  testleri, ders notları, kütüphane, okuma, simülasyonlar ve araçları kullanır; günde 5 test hakkı (telefon +
+  sunucu sayacı, IP başına). Hak bitince ve oyunlar, düello, deneme, tekrar, radar, lig gibi bölümlerde
+  "Bu bölüm üyelere özel" ekranı çıkar (Üye ol / Giriş yap). Menüde üyelik isteyenler 🔒 Üye rozetli.
+
 ## 0.29.0
 - Tablet görünümü: içerik ortada en fazla 720 px; menü ve oyun/deneme kutucukları genişliğe göre 3-4 sütun;
   tablette yatay ekran açık (telefon dikeyde kilitli); yatay tablette sekmeler soldaki yan menüye geçer.

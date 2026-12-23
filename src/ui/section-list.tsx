@@ -1,6 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
+import { useAuth } from '@/lib/auth';
+import { isMemberOnly } from '@/lib/guest';
 import { targetOf, type MenuItem, type MenuSection } from '@/lib/menu';
 import { font, radius, space, tint } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
@@ -26,6 +28,12 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
   const t = useTheme();
   const s = useStyles();
   const { cols } = useLayout();
+  const { firebaseUser } = useAuth();
+  const locked = (path: string) => {
+    if (firebaseUser) return false;
+    const tg = targetOf(path);
+    return tg.kind === 'native' && isMemberOnly(tg.route);
+  };
   let n = 0;
   return (
     <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content}>
@@ -48,7 +56,11 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
                       <View style={[s.icon, { backgroundColor: tn.bg }]}>
                         <NavIcon name={item.icon} color={tn.fg} />
                       </View>
-                      {item.badge ? <Text style={s.badge}>{item.badge}</Text> : null}
+                      {locked(item.path) ? (
+                        <Text style={s.badge}>🔒 Üye</Text>
+                      ) : item.badge ? (
+                        <Text style={s.badge}>{item.badge}</Text>
+                      ) : null}
                     </View>
                     <Text style={s.label} numberOfLines={2}>
                       {item.label}

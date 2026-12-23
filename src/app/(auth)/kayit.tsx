@@ -80,7 +80,7 @@ export default function RegisterScreen() {
         ]}
         keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={8}>
-          <Text style={s.back}>← Girişe dön</Text>
+          <Text style={s.back}>← Geri</Text>
         </Pressable>
         <Text style={s.h1}>Yeni hesap oluştur</Text>
         <Muted>Birkaç adımda ücretsiz hesabını aç.</Muted>

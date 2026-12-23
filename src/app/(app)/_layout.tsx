@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 
+import { MemberGate } from '@/features/member-gate';
 import { useAuth } from '@/lib/auth';
+import { isMemberOnly } from '@/lib/guest';
 import { syncPush, useNotificationTaps } from '@/lib/notifications';
 import { useTheme } from '@/theme/provider';
 import { CONTENT_MAX, useLayout } from '@/ui/layout';
@@ -9,7 +11,8 @@ import { openItem } from '@/ui/section-list';
 
 export default function AppLayout() {
   const t = useTheme();
-  const { profile } = useAuth();
+  const { profile, firebaseUser } = useAuth();
+  const guest = !firebaseUser;
   const { wide } = useLayout();
   const pushKey = profile ? `${profile.uid}|${profile.role}|${profile.gradeLevel}|${profile.grade}` : '';
   useEffect(() => {
@@ -19,6 +22,8 @@ export default function AppLayout() {
   useNotificationTaps((link) => openItem({ path: link, label: 'Bildirim' }));
   return (
     <Stack
+      // Misafir üyelik isteyen ekrana girerse ekranın yerine üyelik kapısı görünür (başlık ve geri tuşu kalır).
+      screenLayout={({ children, route }) => (guest && isMemberOnly(route.name) ? <MemberGate /> : children)}
       screenOptions={{
         animation: 'slide_from_right',
         headerTintColor: t.c.primary,

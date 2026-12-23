@@ -44,14 +44,15 @@ function RootNavigator() {
       <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}>
-        <Stack.Protected guard={!!firebaseUser && !verify}>
+        {/* Misafir de uygulamaya girer (web'deki gibi); giriş/kayıt ekranları üstüne açılır. */}
+        <Stack.Protected guard={!verify}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
         <Stack.Protected guard={verify}>
           <Stack.Screen name="dogrula" />
         </Stack.Protected>
         <Stack.Protected guard={!firebaseUser}>
-          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(auth)" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
       </Stack>
     </>

@@ -90,6 +90,52 @@ export default function ProfileScreen() {
     { key: 'sil', label: 'Hesabımı sil', icon: 'trash-outline', onPress: go('/hesap/sil') },
   ];
 
+  const themeCard = (index: number) => (
+    <Card index={index}>
+      <View style={s.head}>
+        <IconBadge name={t.mode === 'dark' ? 'moon' : 'sunny'} fg={t.c.warning} bg={t.c.warningSoft} />
+        <Text style={[s.cardTitle, { flex: 1 }]}>Görünüm</Text>
+      </View>
+      <Segmented value={pref} options={THEME_OPTIONS} onChange={setPref} />
+      <Muted>Sistem seçiliyse telefonun aydınlık/karanlık ayarını izler.</Muted>
+    </Card>
+  );
+
+  if (!firebaseUser) {
+    return (
+      <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }}>
+        <Hero title="Misafir" subtitle="Giriş yapmadın. Sonuçların kaydedilmiyor." />
+        <Overlap>
+          <Card index={0}>
+            <View style={s.head}>
+              <IconBadge name="person-add" fg={t.c.primary} bg={t.c.primarySoft} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>Ücretsiz üye ol</Text>
+                <Muted>
+                  XP, seri, rozetler, oyunlar ve düello için hesabın olsun. Öğretmen ve veli hesabı da açabilirsin.
+                </Muted>
+              </View>
+            </View>
+            <Button label="Üye ol" icon="person-add-outline" onPress={() => router.push('/kayit')} />
+            <Button variant="ghost" label="Giriş yap" icon="log-in-outline" onPress={() => router.push('/giris')} />
+          </Card>
+          {themeCard(1)}
+          <Card index={2} style={{ padding: 0, gap: 0 }}>
+            <PressableScale
+              accessibilityRole="button"
+              onPress={() => openWeb('/gizlilik', 'Gizlilik politikası')}
+              style={s.link}>
+              <Ionicons name="shield-checkmark-outline" size={20} color={t.c.primary} />
+              <Text style={s.linkLabel}>Gizlilik politikası</Text>
+              <Ionicons name="chevron-forward" size={16} color={t.c.textFaint} />
+            </PressableScale>
+          </Card>
+          <Muted>{appVersion().label}</Muted>
+        </Overlap>
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={{ paddingBottom: space.xxl }}>
       <Hero

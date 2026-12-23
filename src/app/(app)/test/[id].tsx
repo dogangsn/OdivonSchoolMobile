@@ -7,6 +7,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth';
+import { guestQuota, useGuestTest, type GuestQuota } from '@/lib/guest';
 import { removeBookmark, saveBookmark, watchBookmarks } from '@/lib/panel';
 import {
   answeredPool,
@@ -33,16 +34,21 @@ type Phase = 'loading' | 'limit' | 'empty' | 'play' | 'saving' | 'done' | 'error
 
 function feedback(ok: boolean) {
   if (Platform.OS === 'web') return;
-  Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+  Haptics.notificationAsync(
+    ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error
+  ).catch(() => {});
 }
 
 /** Konu testi (web /test/:id): 10 soru, cevap kontrolü, açıklama, sonuç. */
 export default function SolveScreen() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  const { profile } = useAuth();
+  const { profile, firebaseUser } = useAuth();
+  const guest = !firebaseUser;
+  const [guestLeft, setGuestLeft] = useState<GuestQuota | null>(null);
   const [starred, setStarred] = useState<Set<string>>(new Set());
   useEffect(
-    () => (profile?.uid ? watchBookmarks(profile.uid, (l) => setStarred(new Set(l.map((b) => b.questionId)))) : undefined),
+    () =>
+      profile?.uid ? watchBookmarks(profile.uid, (l) => setStarred(new Set(l.map((b) => b.questionId)))) : undefined,
     [profile?.uid]
   );
   const t = useTheme();
@@ -65,20 +71,30 @@ export default function SolveScreen() {
   const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile && !guest) return;
     let live = true;
     (async () => {
       setPhase('loading');
       try {
-        categoryById(id).then((c) => live && setCategory(c)).catch(() => undefined);
-        if (!isUnlimited(profile)) {
+        categoryById(id)
+          .then((c) => live && setCategory(c))
+          .catch(() => undefined);
+        if (guest) {
+          // Misafir: web'deki gibi günlük hak (telefon + sunucu sayacı).
+          const quota = await guestQuota();
+          if (live) setGuestLeft(quota);
+          if (quota.remaining <= 0) {
+            if (live) setPhase('limit');
+            return;
+          }
+        } else if (profile && !isUnlimited(profile)) {
           const used = await attemptsCountSince(profile.uid, startOfToday()).catch(() => 0);
           if (used >= FREE_DAILY_TESTS) {
             if (live) setPhase('limit');
             return;
           }
         }
-        const pick = await pickQuestions(profile.uid, id);
+        const pick = await pickQuestions(profile?.uid ?? '', id);
         if (!live) return;
         setQuestions(pick.questions);
         setNote(rotationNote(pick));
@@ -101,7 +117,7 @@ export default function SolveScreen() {
     };
     // profile.uid değişmedikçe yeniden yükleme (profil her XP yazımında güncellenir).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, profile?.uid, round]);
+  }, [id, profile?.uid, guest, round]);
 
   const q = questions[index];
   const last = index === questions.length - 1;
@@ -147,6 +163,12 @@ export default function SolveScreen() {
   }
 
   async function finish(list: AnsweredQuestion[]) {
+    if (guest) {
+      setPhase('saving');
+      setGuestLeft(await useGuestTest());
+      setPhase('done');
+      return;
+    }
     if (!profile) return;
     setPhase('saving');
     const total = questions.length;
@@ -179,7 +201,9 @@ export default function SolveScreen() {
     const byId = new Map(questions.map((x) => [x.id, x]));
     void recordLearning(
       profile,
-      list.filter((a) => byId.has(a.questionId)).map((a) => answeredPool(byId.get(a.questionId)!, a.isCorrect, a.selectedOptionId ?? null)),
+      list
+        .filter((a) => byId.has(a.questionId))
+        .map((a) => answeredPool(byId.get(a.questionId)!, a.isCorrect, a.selectedOptionId ?? null)),
       'test'
     );
     setPhase('done');
@@ -199,15 +223,29 @@ export default function SolveScreen() {
 
   if (phase === 'limit' || phase === 'empty' || phase === 'error') {
     const info =
-      phase === 'limit'
+      phase === 'limit' && guest
         ? {
-            icon: 'hourglass' as const,
+            icon: 'lock-closed' as const,
             title: 'Bugünkü ücretsiz testlerin bitti',
-            text: `Ücretsiz pakette günde ${FREE_DAILY_TESTS} konu testi çözebilirsin. Yarın yeni hakların açılır. Öğretmeninin verdiği ödev ve sınavlar her zaman ücretsiz.`,
+            text: `Misafir olarak günde ${guestLeft?.limit ?? 5} test çözebilirsin. Ücretsiz üye olunca kaldığın yerden devam edersin; sonuçların, XP ve serin kaydedilir.`,
           }
-        : phase === 'empty'
-          ? { icon: 'file-tray' as const, title: 'Bu konuda henüz soru yok', text: 'Sorular eklendikçe burada çözebileceksin. Başka bir konu seç.' }
-          : { icon: 'cloud-offline' as const, title: 'Sorular yüklenemedi', text: 'İnternet bağlantını kontrol edip tekrar dene.' };
+        : phase === 'limit'
+          ? {
+              icon: 'hourglass' as const,
+              title: 'Bugünkü ücretsiz testlerin bitti',
+              text: `Ücretsiz pakette günde ${FREE_DAILY_TESTS} konu testi çözebilirsin. Yarın yeni hakların açılır. Öğretmeninin verdiği ödev ve sınavlar her zaman ücretsiz.`,
+            }
+          : phase === 'empty'
+            ? {
+                icon: 'file-tray' as const,
+                title: 'Bu konuda henüz soru yok',
+                text: 'Sorular eklendikçe burada çözebileceksin. Başka bir konu seç.',
+              }
+            : {
+                icon: 'cloud-offline' as const,
+                title: 'Sorular yüklenemedi',
+                text: 'İnternet bağlantını kontrol edip tekrar dene.',
+              };
     return (
       <View style={[s.center, { padding: space.xl }]}>
         <Stack.Screen options={{ title: headerTitle }} />
@@ -215,7 +253,15 @@ export default function SolveScreen() {
         <Text style={s.bigTitle}>{info.title}</Text>
         <Muted>{info.text}</Muted>
         <View style={{ alignSelf: 'stretch', gap: space.sm, marginTop: space.md }}>
-          {phase === 'error' ? <Button label="Tekrar dene" icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
+          {phase === 'error' ? (
+            <Button label="Tekrar dene" icon="refresh" onPress={() => setRound((r) => r + 1)} />
+          ) : null}
+          {phase === 'limit' && guest ? (
+            <>
+              <Button label="Ücretsiz üye ol" icon="person-add" onPress={() => router.push('/kayit')} />
+              <Button variant="ghost" label="Giriş yap" icon="log-in-outline" onPress={() => router.push('/giris')} />
+            </>
+          ) : null}
           <Button variant="ghost" label="Konulara dön" onPress={() => router.back()} />
         </View>
       </View>
@@ -232,7 +278,9 @@ export default function SolveScreen() {
     const byId = new Map(questions.map((x) => [x.id, x]));
     const misses = answers.filter((a) => !a.isCorrect);
     return (
-      <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+      <ScrollView
+        style={{ backgroundColor: t.c.background }}
+        contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
         <Stack.Screen options={{ title: 'Sonuç' }} />
         <Animated.View entering={ZoomIn.springify().damping(12)} style={[s.ring, { borderColor: pctColor(t, pct) }]}>
           <Text style={[s.ringPct, { color: pctColor(t, pct) }]}>%{pct}</Text>
@@ -244,7 +292,14 @@ export default function SolveScreen() {
           {verdict}
         </Animated.Text>
         <View style={s.row}>
-          <StatTile index={1} value={correct} label="doğru" icon="checkmark-circle" fg={t.c.success} bg={t.c.successSoft} />
+          <StatTile
+            index={1}
+            value={correct}
+            label="doğru"
+            icon="checkmark-circle"
+            fg={t.c.success}
+            bg={t.c.successSoft}
+          />
           <StatTile index={2} value={wrong} label="yanlış" icon="close-circle" fg={t.c.danger} bg={t.c.dangerSoft} />
           <StatTile index={3} value={empty} label="boş" icon="remove-circle" fg={t.c.textMuted} bg={t.c.track} />
         </View>
@@ -257,10 +312,31 @@ export default function SolveScreen() {
             {misses.length ? <Muted>Yanlış ve boş bıraktığın sorular akıllı tekrara eklendi.</Muted> : null}
           </Card>
         ) : null}
+        {guest ? (
+          <Card index={4}>
+            <View style={s.head}>
+              <IconBadge name="person-add" fg={t.c.accent} bg={t.c.accentSoft} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>
+                  {guestLeft && guestLeft.remaining > 0
+                    ? `Bugün ${guestLeft.remaining} ücretsiz testin kaldı`
+                    : 'Bugünkü ücretsiz testlerin bitti'}
+                </Text>
+                <Muted>Üye olursan bu sonuç kaydedilir, XP kazanır ve yanlışlarını akıllı tekrarda çalışırsın.</Muted>
+              </View>
+            </View>
+            <Button label="Ücretsiz üye ol" icon="person-add-outline" onPress={() => router.push('/kayit')} />
+          </Card>
+        ) : null}
         {note ? <Muted>{note}</Muted> : null}
 
         {misses.length ? (
-          <Button variant="ghost" icon={showWrong ? 'chevron-up' : 'list'} label={showWrong ? 'Yanlışları gizle' : 'Yanlışlarımı gör'} onPress={() => setShowWrong((v) => !v)} />
+          <Button
+            variant="ghost"
+            icon={showWrong ? 'chevron-up' : 'list'}
+            label={showWrong ? 'Yanlışları gizle' : 'Yanlışlarımı gör'}
+            onPress={() => setShowWrong((v) => !v)}
+          />
         ) : null}
         {showWrong
           ? misses.map((a, i) => {
@@ -279,7 +355,9 @@ export default function SolveScreen() {
             })
           : null}
 
-        <Button label="Yeni test çöz" icon="refresh" onPress={() => setRound((r) => r + 1)} />
+        {!guest || (guestLeft?.remaining ?? 0) > 0 ? (
+          <Button label="Yeni test çöz" icon="refresh" onPress={() => setRound((r) => r + 1)} />
+        ) : null}
         <Button variant="ghost" label="Konulara dön" onPress={() => router.back()} />
       </ScrollView>
     );
@@ -301,21 +379,40 @@ export default function SolveScreen() {
           accessibilityRole="button"
           accessibilityLabel={starred.has(q.id) ? 'Favoriden çıkar' : 'Favorilere ekle'}
           onPress={() => {
-            if (!profile) return;
+            if (!profile) {
+              router.push('/kayit'); // favoriler üyelere
+              return;
+            }
             Haptics.selectionAsync().catch(() => {});
-            (starred.has(q.id) ? removeBookmark(profile.uid, q.id) : saveBookmark(profile.uid, q)).catch(() => undefined);
+            (starred.has(q.id) ? removeBookmark(profile.uid, q.id) : saveBookmark(profile.uid, q)).catch(
+              () => undefined
+            );
           }}
           style={{ padding: 4 }}>
-          <Ionicons name={starred.has(q.id) ? 'star' : 'star-outline'} size={22} color={starred.has(q.id) ? t.c.warning : t.c.textMuted} />
+          <Ionicons
+            name={starred.has(q.id) ? 'star' : 'star-outline'}
+            size={22}
+            color={starred.has(q.id) ? t.c.warning : t.c.textMuted}
+          />
         </PressableScale>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={s.content}>
-        <QuestionCard q={q} number={index + 1} picked={picked} revealed={checked} onPick={(o) => !checked && setPicked(o)} />
+        <QuestionCard
+          q={q}
+          number={index + 1}
+          picked={picked}
+          revealed={checked}
+          onPick={(o) => !checked && setPicked(o)}
+        />
         {checked && (!wasRight || q.explanation) ? <Explanation q={q} correct={wasRight} /> : null}
       </ScrollView>
       <View style={[s.bar, { paddingBottom: insets.bottom + space.md }]}>
         {checked ? (
-          <Button label={last ? 'Testi bitir' : 'Sonraki soru'} icon={last ? 'flag' : 'arrow-forward'} onPress={() => advance()} />
+          <Button
+            label={last ? 'Testi bitir' : 'Sonraki soru'}
+            icon={last ? 'flag' : 'arrow-forward'}
+            onPress={() => advance()}
+          />
         ) : (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <View style={{ flex: 1 }}>
@@ -335,10 +432,32 @@ const useStyles = makeStyles((t) => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, backgroundColor: t.c.background },
   content: { padding: space.lg, gap: space.md },
   bigTitle: { fontSize: font.h2, fontWeight: '900', color: t.c.text, textAlign: 'center' },
-  progressWrap: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md },
+  progressWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingTop: space.md,
+  },
   counter: { fontSize: font.small, fontWeight: '900', color: t.c.textMuted },
-  bar: { paddingHorizontal: space.lg, paddingTop: space.md, backgroundColor: t.c.surface, borderTopWidth: 1, borderTopColor: t.c.border },
-  ring: { alignSelf: 'center', width: 168, height: 168, borderRadius: 84, borderWidth: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.c.surface, marginTop: space.md },
+  bar: {
+    paddingHorizontal: space.lg,
+    paddingTop: space.md,
+    backgroundColor: t.c.surface,
+    borderTopWidth: 1,
+    borderTopColor: t.c.border,
+  },
+  ring: {
+    alignSelf: 'center',
+    width: 168,
+    height: 168,
+    borderRadius: 84,
+    borderWidth: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.c.surface,
+    marginTop: space.md,
+  },
   ringPct: { fontSize: 40, fontWeight: '900' },
   ringSub: { fontSize: font.small, fontWeight: '700', color: t.c.textMuted },
   verdict: { fontSize: font.h2, fontWeight: '900', color: t.c.text, textAlign: 'center' },
