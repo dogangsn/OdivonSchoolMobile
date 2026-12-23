@@ -1,16 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NOTE_COLOR_LABELS, NOTE_SWATCH, NoteBlocks } from '@/features/notebook';
@@ -28,6 +19,7 @@ import {
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Field, Muted, PressableScale } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -110,7 +102,7 @@ export default function MyNotePage() {
 
   function remove() {
     if (!uid || isNew) return;
-    Alert.alert('Not silinsin mi?', title, [
+    showDialog('Not silinsin mi?', title, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Print from 'expo-print';
 import { Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip, Chips, Stepper, useStyles } from '@/features/tools/kit';
@@ -21,6 +21,7 @@ import {
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const LEVELS: { id: EducationLevel; title: string }[] = [
   { id: 'ilkokul', title: 'İlkokul' },
@@ -181,7 +182,8 @@ export default function AnnualPlanScreen() {
       await Print.printAsync({ html, orientation: Print.Orientation.landscape });
     } catch (e) {
       const msg = e instanceof Error ? e.message : '';
-      if (!/cancel/i.test(msg)) Alert.alert('Yazdırılamadı', 'Yazdırma penceresi açılamadı.');
+      if (!/cancel/i.test(msg))
+        showDialog('Yazdırılamadı', 'Yazdırma penceresi açılamadı.', undefined, { tone: 'warning', icon: 'print' });
     }
   };
 

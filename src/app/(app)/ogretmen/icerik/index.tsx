@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth';
@@ -10,6 +10,7 @@ import type { TeacherContent } from '@/shared/models/classroom';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const day = (ms: number) =>
   new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -40,7 +41,7 @@ export default function ContentListScreen() {
   }, [profile]);
 
   const remove = (c: TeacherContent) =>
-    Alert.alert('Silinsin mi?', `"${c.title}" silinsin mi? Daha önce verilen ödevler etkilenmez.`, [
+    showDialog('Silinsin mi?', `"${c.title}" silinsin mi? Daha önce verilen ödevler etkilenmez.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Sil', style: 'destructive', onPress: () => void deleteContent(c.id).catch(() => undefined) },
     ]);

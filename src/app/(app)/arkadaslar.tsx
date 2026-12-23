@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ScrollView, Share, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import {
@@ -19,6 +19,7 @@ import type { FriendEntry, FriendRequest } from '@/shared/models/duel-live';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Avatar, Button, Card, Muted, PressableScale, SectionTitle } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const initials = (name: string) =>
   name
@@ -181,7 +182,7 @@ export default function FriendsScreen() {
             accessibilityRole="button"
             accessibilityLabel={`${f.name} seçenekleri`}
             onPress={() =>
-              Alert.alert(f.name, undefined, [
+              showDialog(f.name, undefined, [
                 { text: 'Vazgeç', style: 'cancel' },
                 {
                   text: 'Arkadaşlıktan çıkar',

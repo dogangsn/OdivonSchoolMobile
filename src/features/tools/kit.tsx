@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import * as Print from 'expo-print';
-import { Alert, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { parseNames } from '@/shared/tools/class-list';
@@ -11,6 +11,7 @@ import { TOOLS } from '@/shared/features/tools/tool-catalog';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 /** Araç ekranı: katalogdaki başlık + açıklama, kaydırılabilir içerik. */
 export function ToolScreen({ id, children, scroll = true }: { id: string; children: ReactNode; scroll?: boolean }) {
@@ -136,7 +137,8 @@ export async function printSheet(title: string, body: string, css = '') {
     await Print.printAsync({ html });
   } catch (e) {
     const msg = e instanceof Error ? e.message : '';
-    if (!/cancel/i.test(msg)) Alert.alert('Yazdırılamadı', 'Yazdırma penceresi açılamadı.');
+    if (!/cancel/i.test(msg))
+      showDialog('Yazdırılamadı', 'Yazdırma penceresi açılamadı.', undefined, { tone: 'warning', icon: 'print' });
   }
 }
 

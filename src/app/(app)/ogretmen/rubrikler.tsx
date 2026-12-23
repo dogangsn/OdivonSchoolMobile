@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Toggle, esc, printSheet } from '@/features/tools/kit';
@@ -21,6 +21,7 @@ import {
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -102,7 +103,7 @@ export default function RubricLibraryScreen() {
   };
 
   const remove = (r: SavedRubric) =>
-    Alert.alert('Silinsin mi?', `"${r.title}" silinsin mi? Bu ölçekle verilmiş notlar not defterinde kalır.`, [
+    showDialog('Silinsin mi?', `"${r.title}" silinsin mi? Bu ölçekle verilmiş notlar not defterinde kalır.`, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

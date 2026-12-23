@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { classesById, joinClass, leaveClass } from '@/lib/account';
@@ -8,6 +8,7 @@ import type { Classroom } from '@/shared/models/classroom';
 import { font, space } from '@/theme';
 import { useTheme } from '@/theme/provider';
 import { Button, Card, Field, Muted } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 /** Öğrenci: sınıflarım + öğretmenin verdiği kodla sınıfa katıl. */
 export default function StudentClassesScreen() {
@@ -42,9 +43,15 @@ export default function StudentClassesScreen() {
   };
 
   const leave = (c: Classroom) =>
-    Alert.alert('Sınıftan ayrıl', `"${c.name}" sınıfından ayrılmak istediğine emin misin?`, [
+    showDialog('Sınıftan ayrıl', `"${c.name}" sınıfından ayrılmak istediğine emin misin?`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Ayrıl', style: 'destructive', onPress: () => profile && void leaveClass(profile.uid, c.id) },
+      {
+        text: 'Ayrıl',
+        style: 'destructive',
+        onPress: async () => {
+          if (profile) await leaveClass(profile.uid, c.id);
+        },
+      },
     ]);
 
   return (

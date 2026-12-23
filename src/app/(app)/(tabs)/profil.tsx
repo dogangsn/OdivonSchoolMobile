@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import { router, type Href } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
-import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { accountLinks } from '@/lib/menu';
@@ -15,6 +15,7 @@ import { makeStyles, useTheme, useThemePref } from '@/theme/provider';
 import { Button, Card, Hero, IconBadge, Muted, Overlap, PressableScale, SectionTitle, Segmented } from '@/ui';
 import { openItem, openWeb } from '@/ui/section-list';
 import { UserAvatar } from '@/ui/user-avatar';
+import { showDialog } from '@/ui/dialog';
 
 type IonName = ComponentProps<typeof Ionicons>['name'];
 
@@ -42,21 +43,26 @@ export default function ProfileScreen() {
   const name = profile?.displayName ?? 'Odivon kullanıcısı';
 
   function confirmLogout() {
-    Alert.alert('Çıkış yap', 'Hesabından çıkmak istediğine emin misin?', [
-      { text: 'Vazgeç', style: 'cancel' },
-      {
-        text: 'Çıkış yap',
-        style: 'destructive',
-        onPress: async () => {
-          setBusy(true);
-          try {
-            await logout();
-          } finally {
-            setBusy(false);
-          }
+    showDialog(
+      'Çıkış yap',
+      'Hesabından çıkmak istediğine emin misin?',
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Çıkış yap',
+          style: 'destructive',
+          onPress: async () => {
+            setBusy(true);
+            try {
+              await logout();
+            } finally {
+              setBusy(false);
+            }
+          },
         },
-      },
-    ]);
+      ],
+      { icon: 'log-out' }
+    );
   }
 
   const student = !!profile && isStudent(profile);

@@ -2,16 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -61,6 +52,7 @@ import {
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale, SectionTitle, Segmented, tap } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 type Phase = 'loading' | 'missing' | 'intro' | 'running' | 'break' | 'done';
 
@@ -313,7 +305,7 @@ function ExamSim({ exam: examId, paperId }: { exam: string; paperId: string }) {
     ]
       .filter(Boolean)
       .join('\n');
-    Alert.alert(`${session.name} bitirilsin mi?`, msg, [
+    showDialog(`${session.name} bitirilsin mi?`, msg, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Bitir', style: 'destructive', onPress: () => endSession(false, live.current.st) },
     ]);
@@ -358,7 +350,7 @@ function ExamSim({ exam: examId, paperId }: { exam: string; paperId: string }) {
 
   function restart() {
     if (!def) return;
-    Alert.alert('Deneme sıfırlansın mı?', 'İşaretlerin ve süre silinir.', [
+    showDialog('Deneme sıfırlansın mı?', 'İşaretlerin ve süre silinir.', [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sıfırla',

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip, Chips } from '@/features/tools/kit';
@@ -13,6 +13,7 @@ import type { SharedContent, SharedKind } from '@/shared/models/shared-content';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const KINDS = Object.keys(SHARED_KIND_LABEL) as SharedKind[];
@@ -70,7 +71,7 @@ export default function SharedLibraryScreen() {
   };
 
   const remove = (item: SharedContent) =>
-    Alert.alert('Kaldırılsın mı?', `"${item.title}" kütüphaneden kaldırılsın mı? Sizdeki asıl içerik silinmez.`, [
+    showDialog('Kaldırılsın mı?', `"${item.title}" kütüphaneden kaldırılsın mı? Sizdeki asıl içerik silinmez.`, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Kaldır',

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Modal, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,6 +25,7 @@ import type { Question } from '@/shared/models/question';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale, SectionTitle, Segmented, StatTile, tap } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 type Mode = 'loading' | 'missing' | 'intro' | 'play' | 'break' | 'saving' | 'result';
 type ReviewFilter = 'wrong' | 'empty' | 'flag' | 'all';
@@ -132,7 +133,11 @@ export default function DenemePlay() {
       const done = { ...cur, ...patch } as DenemeDoc;
       setD(done);
       const answered = denemeQuestionIds(cur).filter((qid) => a[qid] && map.get(qid));
-      void recordLearning(profile, answered.map((qid) => answeredPool(map.get(qid)!, a[qid] === map.get(qid)!.correctOptionId, a[qid])), 'deneme');
+      void recordLearning(
+        profile,
+        answered.map((qid) => answeredPool(map.get(qid)!, a[qid] === map.get(qid)!.correctOptionId, a[qid])),
+        'deneme'
+      );
       void recordStudy(profile, answered.length, result.correct);
       if (isRanked(cur)) {
         void publishScore({
@@ -255,7 +260,8 @@ export default function DenemePlay() {
   const sessionIds = session ? sessionQuestionIds(session) : [];
   const sessionAnswered = sessionIds.filter((x) => !!answers[x]).length;
   const isLastSession = !!d && d.current >= d.sessions.length - 1;
-  const atEnd = !!session && sectionIndex === session.sections.length - 1 && qIndex === (section?.questionIds.length ?? 1) - 1;
+  const atEnd =
+    !!session && sectionIndex === session.sections.length - 1 && qIndex === (section?.questionIds.length ?? 1) - 1;
   const atStart = sectionIndex === 0 && qIndex === 0;
 
   function pick(qid: string, optionId: string) {
@@ -302,10 +308,14 @@ export default function DenemePlay() {
   function finishSession() {
     const left = sessionIds.length - sessionAnswered;
     const what = isLastSession ? 'Denemeyi' : 'Bu oturumu';
-    Alert.alert(`${what} bitir`, left ? `${left} soru boş. ${what} bitirmek istiyor musun?` : `${what} bitirmek istiyor musun?`, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Bitir', style: 'destructive', onPress: () => void endSession(false) },
-    ]);
+    showDialog(
+      `${what} bitir`,
+      left ? `${left} soru boş. ${what} bitirmek istiyor musun?` : `${what} bitirmek istiyor musun?`,
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'Bitir', style: 'destructive', onPress: () => void endSession(false) },
+      ]
+    );
   }
 
   async function startTelafi() {
@@ -339,7 +349,10 @@ export default function DenemePlay() {
           const given = d.answers?.[qid] ?? null;
           const flagged = (d.flags ?? []).includes(qid);
           const ok =
-            filter === 'all' || (filter === 'wrong' && !!given && given !== q.correctOptionId) || (filter === 'empty' && !given) || (filter === 'flag' && flagged);
+            filter === 'all' ||
+            (filter === 'wrong' && !!given && given !== q.correctOptionId) ||
+            (filter === 'empty' && !given) ||
+            (filter === 'flag' && flagged);
           if (ok) out.push({ q, given, section: x.name, no: i + 1, flagged });
         });
     return out;
@@ -371,7 +384,9 @@ export default function DenemePlay() {
   if (mode === 'intro' || mode === 'break') {
     const sess = d.sessions[d.current];
     return (
-      <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+      <ScrollView
+        style={{ backgroundColor: t.c.background }}
+        contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
         <Stack.Screen options={{ title }} />
         <Animated.Text entering={ZoomIn} style={{ fontSize: 56, textAlign: 'center' }}>
           {mode === 'break' ? '☕' : d.icon}
@@ -379,7 +394,16 @@ export default function DenemePlay() {
         <Text style={[s.bigTitle, { textAlign: 'center' }]}>{mode === 'break' ? 'Ara' : d.title}</Text>
         {error ? <Text style={{ color: t.c.warning, fontWeight: '700', textAlign: 'center' }}>{error}</Text> : null}
         {d.sessions.map((ss, i) => (
-          <Card key={ss.id} index={i} style={i === d.current ? { borderWidth: 2, borderColor: t.c.primary } : i < d.current ? { opacity: 0.55 } : undefined}>
+          <Card
+            key={ss.id}
+            index={i}
+            style={
+              i === d.current
+                ? { borderWidth: 2, borderColor: t.c.primary }
+                : i < d.current
+                  ? { opacity: 0.55 }
+                  : undefined
+            }>
             <View style={s.between}>
               <Text style={s.cardTitle}>{ss.name}</Text>
               <Text style={s.small}>
@@ -390,8 +414,8 @@ export default function DenemePlay() {
           </Card>
         ))}
         <Muted>
-          {d.wrongPerCorrect ? `${d.wrongPerCorrect} yanlış 1 doğruyu götürür.` : 'Yanlışlar doğruyu götürmez.'} Süre başladıktan sonra uygulamadan çıksan da
-          işlemeye devam eder.
+          {d.wrongPerCorrect ? `${d.wrongPerCorrect} yanlış 1 doğruyu götürür.` : 'Yanlışlar doğruyu götürmez.'} Süre
+          başladıktan sonra uygulamadan çıksan da işlemeye devam eder.
         </Muted>
         <Button label={`${sess.name} oturumunu başlat`} icon="play" onPress={startSession} />
       </ScrollView>
@@ -413,7 +437,11 @@ export default function DenemePlay() {
             ),
           }}
         />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.tabs}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={s.tabs}>
           {session.sections.map((x, i) => {
             const on = i === sectionIndex;
             const filled = x.questionIds.filter((q) => answers[q]).length;
@@ -441,8 +469,16 @@ export default function DenemePlay() {
                 <Text style={s.qNo}>
                   {section.name} · {qIndex + 1}. soru
                 </Text>
-                <PressableScale accessibilityRole="button" accessibilityLabel="İşaretle" onPress={() => toggleFlag(current.id)} style={s.flagBtn}>
-                  <Ionicons name={flags.has(current.id) ? 'flag' : 'flag-outline'} size={18} color={flags.has(current.id) ? t.c.warning : t.c.textMuted} />
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel="İşaretle"
+                  onPress={() => toggleFlag(current.id)}
+                  style={s.flagBtn}>
+                  <Ionicons
+                    name={flags.has(current.id) ? 'flag' : 'flag-outline'}
+                    size={18}
+                    color={flags.has(current.id) ? t.c.warning : t.c.textMuted}
+                  />
                   <Text style={s.small}>{flags.has(current.id) ? 'İşaretli' : 'Sonra bak'}</Text>
                 </PressableScale>
               </View>
@@ -565,9 +601,16 @@ export default function DenemePlay() {
   }
   const pct = successPct(r);
   const weakTopics = r.topics.filter((x) => x.correct < x.total).slice(0, 8);
-  const scoreLabel = d.scoreKind === 'lgs' ? 'LGS puanı (tahmini)' : d.scoreKind === 'kpss' ? 'KPSS P3 (tahmini)' : 'TYT puanı (tahmini)';
+  const scoreLabel =
+    d.scoreKind === 'lgs'
+      ? 'LGS puanı (tahmini)'
+      : d.scoreKind === 'kpss'
+        ? 'KPSS P3 (tahmini)'
+        : 'TYT puanı (tahmini)';
   return (
-    <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+    <ScrollView
+      style={{ backgroundColor: t.c.background }}
+      contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
       <Stack.Screen options={{ title: 'Sonuç' }} />
       {error ? <Text style={{ color: t.c.warning, fontWeight: '700' }}>{error}</Text> : null}
       <Text style={s.small}>{d.title}</Text>
@@ -587,7 +630,14 @@ export default function DenemePlay() {
         </Card>
       ) : null}
       <View style={s.row}>
-        <StatTile index={2} value={r.correct} label="doğru" icon="checkmark-circle" fg={t.c.success} bg={t.c.successSoft} />
+        <StatTile
+          index={2}
+          value={r.correct}
+          label="doğru"
+          icon="checkmark-circle"
+          fg={t.c.success}
+          bg={t.c.successSoft}
+        />
         <StatTile index={3} value={r.wrong} label="yanlış" icon="close-circle" fg={t.c.danger} bg={t.c.dangerSoft} />
         <StatTile index={4} value={r.empty} label="boş" icon="remove-circle" fg={t.c.textMuted} bg={t.c.track} />
       </View>
@@ -686,26 +736,88 @@ const useStyles = makeStyles((t) => ({
   small: { fontSize: 12, fontWeight: '700', color: t.c.textMuted },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm },
-  timer: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: t.c.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, marginRight: 8 },
+  timer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: t.c.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    marginRight: 8,
+  },
   timerText: { fontWeight: '900', color: t.c.primary, fontVariant: ['tabular-nums'] },
   tabs: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  tab: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1.5, borderColor: t.c.border, backgroundColor: t.c.surface },
+  tab: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: t.c.border,
+    backgroundColor: t.c.surface,
+  },
   tabText: { fontSize: 12, fontWeight: '800', color: t.c.text },
   qNo: { fontSize: font.tiny, fontWeight: '900', color: t.c.primary, letterSpacing: 0.8, textTransform: 'uppercase' },
   flagBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 4 },
   prompt: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: t.c.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 2, borderColor: t.c.border, borderRadius: radius.md, padding: space.md, backgroundColor: t.c.surface },
-  letter: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: t.c.track },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    borderWidth: 2,
+    borderColor: t.c.border,
+    borderRadius: radius.md,
+    padding: space.md,
+    backgroundColor: t.c.surface,
+  },
+  letter: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.c.track,
+  },
   letterText: { fontWeight: '900', fontSize: font.small, color: t.c.textMuted },
   optionText: { flex: 1, fontSize: font.body, lineHeight: 21, color: t.c.text, fontWeight: '600' },
-  bar: { paddingHorizontal: space.md, paddingTop: space.sm, backgroundColor: t.c.surface, borderTopWidth: 1, borderTopColor: t.c.border },
+  bar: {
+    paddingHorizontal: space.md,
+    paddingTop: space.sm,
+    backgroundColor: t.c.surface,
+    borderTopWidth: 1,
+    borderTopColor: t.c.border,
+  },
   sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: t.c.background, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: space.md },
+  sheet: {
+    backgroundColor: t.c.background,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    padding: space.lg,
+    gap: space.md,
+  },
   optikGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  optikCell: { width: 46, height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: t.c.border, backgroundColor: t.c.surface, alignItems: 'center', justifyContent: 'center' },
+  optikCell: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: t.c.border,
+    backgroundColor: t.c.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   optikNo: { fontSize: 10, fontWeight: '700', color: t.c.textMuted },
   optikLetter: { fontSize: 14, fontWeight: '900', color: t.c.text },
-  ring: { alignSelf: 'center', width: 168, height: 168, borderRadius: 84, borderWidth: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.c.surface },
+  ring: {
+    alignSelf: 'center',
+    width: 168,
+    height: 168,
+    borderRadius: 84,
+    borderWidth: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: t.c.surface,
+  },
   ringNet: { fontSize: 42, fontWeight: '900' },
   secRow: { flexDirection: 'row', alignItems: 'center', padding: space.md, gap: space.md },
   secNet: { fontSize: font.h2, fontWeight: '900' },

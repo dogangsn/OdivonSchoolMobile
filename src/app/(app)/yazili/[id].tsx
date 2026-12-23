@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,6 +25,7 @@ import type { Question } from '@/shared/models/question';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale, ProgressBar, SectionTitle, StatTile, tap } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 type Mode = 'loading' | 'missing' | 'intro' | 'play' | 'saving' | 'grade' | 'result';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -283,7 +284,7 @@ export default function YaziliPlay() {
   function finish() {
     const total = d?.items.length ?? 0;
     const left = total - answeredCount;
-    Alert.alert(left ? `${left} soru boş` : 'Kağıdı teslim et', 'Kağıdı teslim etmek istiyor musun?', [
+    showDialog(left ? `${left} soru boş` : 'Kağıdı teslim et', 'Kağıdı teslim etmek istiyor musun?', [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Teslim et', onPress: () => void submit(false) },
     ]);

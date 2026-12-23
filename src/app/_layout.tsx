@@ -12,6 +12,7 @@ import { Dimensions, Platform } from 'react-native';
 import { claimInviteIfReady, needsEmailVerification } from '@/lib/account';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme/provider';
+import { DialogHost } from '@/ui/dialog';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -64,6 +65,7 @@ export default function RootLayout() {
     <ThemeProvider>
       <AuthProvider>
         <RootNavigator />
+        <DialogHost />
       </AuthProvider>
     </ThemeProvider>
   );

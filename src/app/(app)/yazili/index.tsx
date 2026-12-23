@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import {
@@ -20,6 +20,7 @@ import type { TestCategory } from '@/shared/models/test-category';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Field, ListRow, Muted, PressableScale, SectionTitle } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const TERMS = yaziliTerms(schoolYear());
@@ -165,7 +166,7 @@ export default function YaziliHub() {
 
   function remove(row: YaziliRow) {
     if (!uid) return;
-    Alert.alert('Yazılı silinsin mi?', row.title, [
+    showDialog('Yazılı silinsin mi?', row.title, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

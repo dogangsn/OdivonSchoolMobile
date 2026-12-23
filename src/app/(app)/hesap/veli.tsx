@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { createParentInvite, removeParent, watchParents } from '@/lib/account';
@@ -8,6 +8,7 @@ import type { ParentLink } from '@/shared/models/parent';
 import { font, radius, space } from '@/theme';
 import { useTheme } from '@/theme/provider';
 import { Button, Card, Muted } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 /** Veli bağlantısı: öğrenci kod üretir, bağlı velileri görür ve kaldırabilir. */
 export default function ParentLinkScreen() {
@@ -35,9 +36,15 @@ export default function ParentLinkScreen() {
   };
 
   const remove = (p: ParentLink) =>
-    Alert.alert('Emin misin?', `${p.parentName} artık çalışmalarını göremeyecek.`, [
+    showDialog('Emin misin?', `${p.parentName} artık çalışmalarını göremeyecek.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Kaldır', style: 'destructive', onPress: () => profile && void removeParent(profile.uid, p.parentUid) },
+      {
+        text: 'Kaldır',
+        style: 'destructive',
+        onPress: async () => {
+          if (profile) await removeParent(profile.uid, p.parentUid);
+        },
+      },
     ]);
 
   return (

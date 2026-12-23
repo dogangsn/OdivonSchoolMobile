@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.31.0
+- Uyarı pencereleri yenilendi: sistem Alert'i yerine uygulamanın temalı, animasyonlu diyaloğu (ikon, başlık,
+  açıklama, yan yana ya da alt alta düğmeler, silme gibi işlemlerde kırmızı düğme, karanlık tema, titreşim,
+  geri tuşu ve boşluğa dokununca vazgeç). Tüm onay ve uyarılar (çıkış, silme, sınavı bitir...) bunu kullanır.
+
 ## 0.30.0
 - Misafir modu (web'deki gibi): uygulama giriş ekranıyla değil, misafir ana sayfasıyla açılır. Misafir konu
   testleri, ders notları, kütüphane, okuma, simülasyonlar ve araçları kullanır; günde 5 test hakkı (telefon +

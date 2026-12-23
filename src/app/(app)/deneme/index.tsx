@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { buildDeneme, createDeneme, denemeHistory, removeDeneme, type DenemeRow } from '@/lib/deneme';
@@ -10,6 +10,7 @@ import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Appear, Card, ListRow, Muted, PressableScale, SectionTitle } from '@/ui';
 import { cellWidth, useLayout } from '@/ui/layout';
+import { showDialog } from '@/ui/dialog';
 
 const GRADES = [
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => ({ value: g, label: `${g}. sınıf` })),
@@ -74,7 +75,7 @@ export default function DenemeHub() {
 
   function remove(row: DenemeRow) {
     if (!uid) return;
-    Alert.alert('Deneme silinsin mi?', row.title, [
+    showDialog('Deneme silinsin mi?', row.title, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { ProvinceMap } from '@/features/province-map';
 import { useAuth } from '@/lib/auth';
@@ -13,6 +13,7 @@ import { isStudent } from '@/shared/models/user';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, StatTile, tap } from '@/ui';
+import { showDialog } from '@/ui/dialog';
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
@@ -80,7 +81,7 @@ export default function Bookworm() {
 
   function remove(b: BookEntry) {
     if (!profile) return;
-    Alert.alert('Kitap silinsin mi?', `"${b.title}" listeden silinecek.`, [
+    showDialog('Kitap silinsin mi?', `"${b.title}" listeden silinecek.`, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',
