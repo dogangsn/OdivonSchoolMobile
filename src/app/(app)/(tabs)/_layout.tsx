@@ -8,6 +8,7 @@ import { menuFor } from '@/lib/menu';
 import { HOME_TAB_TITLE, LESSONS_TAB_TITLE, panelFor } from '@/lib/roles';
 import { useTheme } from '@/theme/provider';
 import { useLayout } from '@/ui/layout';
+import { MagicTabBar } from '@/ui/magic-tab-bar';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 const icon =
@@ -29,6 +30,8 @@ export default function TabsLayout() {
   const hidden = (tab: 'dersler' | 'kesfet' | 'araclar') => (menuFor(profile, tab).length ? undefined : null);
   return (
     <Tabs
+      // Telefonda ve dikey tablette oyunsu alt menü; yatay tablette yan menü.
+      tabBar={side ? undefined : (props) => <MagicTabBar {...props} />}
       screenOptions={{
         animation: 'shift',
         tabBarActiveTintColor: t.c.primary,

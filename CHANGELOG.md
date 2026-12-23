@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.32.0
+- Yeni alt menü: her sekme kendi renginde oyunsu 3B kutucuk (seçilen zıplar, eğilir, parlar); ortada kavisli
+  oyukta dönen renk geçişli "sihirli" Keşfet düğmesi. Dokununca titreşim. Yatay tablette yan menü aynı kalır.
+
 ## 0.31.0
 - Uyarı pencereleri yenilendi: sistem Alert'i yerine uygulamanın temalı, animasyonlu diyaloğu (ikon, başlık,
   açıklama, yan yana ya da alt alta düğmeler, silme gibi işlemlerde kırmızı düğme, karanlık tema, titreşim,
