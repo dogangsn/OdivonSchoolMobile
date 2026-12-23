@@ -81,6 +81,9 @@ export function MenuList({ sections }: { sections: MenuSection[] }) {
   );
 }
 
+/** Simge 40 + başlık 2×20 + açıklama 2×16 + boşluklar. */
+const TILE_H = 154;
+
 const useStyles = makeStyles((t) => ({
   content: {
     padding: space.lg,
@@ -100,7 +103,9 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.c.border,
     padding: space.md,
     gap: 6,
-    minHeight: 118,
+    // Tüm kutucuklar aynı boyda: 2 satır başlık + 2 satır açıklamaya yer var.
+    height: TILE_H,
+    overflow: 'hidden',
     shadowColor: t.c.shadow,
     shadowOpacity: t.mode === 'dark' ? 0 : 0.05,
     shadowRadius: 10,
@@ -109,7 +114,7 @@ const useStyles = makeStyles((t) => ({
   },
   tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   icon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: font.body, fontWeight: '800', color: t.c.text },
+  label: { fontSize: font.body, lineHeight: 20, fontWeight: '800', color: t.c.text },
   desc: { fontSize: 12, color: t.c.textMuted, lineHeight: 16 },
   badge: {
     fontSize: 10,

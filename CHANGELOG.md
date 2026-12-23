@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.33.1
+- Keşfet, Dersler ve Araçlar sayfalarındaki kutucuklar artık hepsi aynı boyda (başlık ve açıklama uzunluğundan bağımsız).
+- Düello ana sayfa kartında düğmeler eşit genişlikte, yazı kesilmiyor.
+
 ## 0.33.0
 - Düello öne çıktı: ana sayfanın en üstünde Düello Arenası kartı (oda kur, kodla katıl, gelen davete tek dokunuşla katıl, galibiyet/seri); misafire de üyelik çağrısıyla gösteriliyor.
 - Düello odası yenilendi: renk geçişli arena, VS lobi, karo karo oda kodu, zıplayan geri sayım, süre halkası, renkli ve şekilli şık kutucukları, "soruyu sen aldın" rozeti, kürsü ve kazanınca konfeti.
