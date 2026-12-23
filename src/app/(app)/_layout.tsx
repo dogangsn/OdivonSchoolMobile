@@ -5,6 +5,7 @@ import { MemberGate } from '@/features/member-gate';
 import { useAuth } from '@/lib/auth';
 import { isMemberOnly } from '@/lib/guest';
 import { syncPush, useNotificationTaps } from '@/lib/notifications';
+import { stampUsage, useUsageOnResume } from '@/lib/usage';
 import { useTheme } from '@/theme/provider';
 import { CONTENT_MAX, useLayout } from '@/ui/layout';
 import { openItem } from '@/ui/section-list';
@@ -16,9 +17,11 @@ export default function AppLayout() {
   const { wide } = useLayout();
   const pushKey = profile ? `${profile.uid}|${profile.role}|${profile.gradeLevel}|${profile.grade}` : '';
   useEffect(() => {
-    if (profile) void syncPush(profile);
+    // Önce bildirim izni/anahtarı, sonra kullanım kaydı (bildirim durumu doğru yazılsın).
+    if (profile) void syncPush(profile).then(() => stampUsage(profile));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pushKey]);
+  useUsageOnResume(profile);
   useNotificationTaps((link) => openItem({ path: link, label: 'Bildirim' }));
   return (
     <Stack

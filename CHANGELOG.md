@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.33.0
+- Kullanım kaydı: giriş yapan kullanıcının platformu, uygulama sürümü, ilk/son açılışı ve bildirim durumu
+  `users/{uid}.mobile` alanına yazılır (en fazla 6 saatte bir ya da sürüm/bildirim değişince); `lastSeenAt` de tazelenir.
+  Uygulamada biten test ve oyunlar `client: 'mobile'` ile işaretlenir. Yönetim paneli > Mobil Uygulama bunları gösterir.
+
 ## 0.32.0
 - Yeni alt menü: her sekme kendi renginde oyunsu 3B kutucuk (seçilen zıplar, eğilir, parlar); ortada kavisli
   oyukta dönen renk geçişli "sihirli" Keşfet düğmesi. Dokununca titreşim. Yatay tablette yan menü aynı kalır.

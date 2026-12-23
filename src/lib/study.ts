@@ -119,7 +119,8 @@ export async function attemptsCountSince(userId: string, since: number): Promise
 }
 
 export async function saveAttempt(attempt: Omit<TestAttempt, 'id'>): Promise<void> {
-  await addDoc(collection(db, 'testAttempts'), attempt);
+  // client: yönetim panelindeki mobil/web ayrımı için.
+  await addDoc(collection(db, 'testAttempts'), { ...attempt, client: 'mobile' });
 }
 
 export async function recentAttempts(userId: string, max = 20): Promise<TestAttempt[]> {
@@ -252,7 +253,7 @@ export async function completeGame(user: AppUser, outcome: GameOutcome): Promise
   };
   if (result.categoryId === undefined) delete result.categoryId;
   try {
-    await addDoc(collection(db, 'gameResults'), result);
+    await addDoc(collection(db, 'gameResults'), { ...result, client: 'mobile' });
     await updateDoc(doc(db, `users/${user.uid}`), { xp: xpTotal, ...daily.update, badges: [...owned, ...earned.map((b) => b.id)] });
     reward.saved = true;
   } catch (err) {
