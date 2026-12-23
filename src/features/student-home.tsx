@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { DuelHomeCard } from '@/features/duel/home-card';
 import { useAuth } from '@/lib/auth';
 import { dueReviewCount } from '@/lib/review';
 import { currentStreak, goalProgress } from '@/shared/core/daily-goal';
@@ -82,6 +83,7 @@ export function StudentHome() {
         }
       />
       <Overlap>
+        {student ? <DuelHomeCard uid={uid} /> : null}
         {student ? (
           <View style={s.row}>
             <StatTile index={0} value={streak} label="günlük seri" icon="flame" fg={t.c.warning} bg={t.c.warningSoft} />
@@ -161,11 +163,11 @@ export function StudentHome() {
         <View style={s.row}>
           <Quick
             index={7}
-            icon="flash"
-            label="Düello"
+            icon="trophy"
+            label="Lig"
             fg={t.c.warning}
             bg={t.c.warningSoft}
-            onPress={() => router.push('/duello')}
+            onPress={() => router.push('/lig')}
           />
           <Quick
             index={8}
@@ -191,7 +193,7 @@ export function StudentHome() {
 
 function Quick(p: {
   index: number;
-  icon: 'game-controller' | 'document-text' | 'locate' | 'flash' | 'people' | 'repeat';
+  icon: 'game-controller' | 'document-text' | 'locate' | 'trophy' | 'people' | 'repeat';
   label: string;
   fg: string;
   bg: string;

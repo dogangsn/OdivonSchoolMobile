@@ -3,6 +3,21 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Share, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  ArenaBackdrop,
+  Confetti,
+  Countdown,
+  OptionTile,
+  PlayerAvatar,
+  Podium,
+  RevealBadge,
+  TimerRing,
+  VsStage,
+  type OptionState,
+} from '@/features/duel/arena';
 
 import { useAuth } from '@/lib/auth';
 import {
@@ -27,7 +42,7 @@ import {
 } from '@/shared/models/duel-live';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Appear, Avatar, Button, Card, Muted, PressableScale, ProgressBar, SectionTitle } from '@/ui';
+import { Appear, Avatar, Button, PressableScale } from '@/ui';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const initials = (name: string) =>
@@ -45,16 +60,10 @@ export default function DuelRoomScreen() {
   const { profile: user } = useAuth();
   const t = useTheme();
   const s = useStyles();
-  const { conn, state } = useDuelRoom(code);
+  const insets = useSafeAreaInsets();
+  const dark = t.mode === 'dark';
+  const { conn, state, serverNow } = useDuelRoom(code);
   const { room, mine, uid: myUid, status, error } = state;
-
-  // Sunucu saatiyle geri sayım için 10 Hz yenileme.
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), 100);
-    return () => clearInterval(id);
-  }, []);
-  const serverNow = conn?.serverNow() ?? Date.now();
 
   const isHost = !!room && room.hostUid === myUid;
   const me = room?.players.find((p) => p.uid === myUid) ?? null;
@@ -66,7 +75,8 @@ export default function DuelRoomScreen() {
   const showing = !!room && phase === 'question' && serverNow >= room.showAt;
   const timeLeft =
     room && phase === 'question' ? Math.max(0, Math.ceil((room.endsAt - Math.max(serverNow, room.showAt)) / 1000)) : 0;
-  const canAnswer = showing && amPlayer && !mine && !me?.left && timeLeft > 0;
+  const pending = state.pending && room && state.pending.q === room.qIndex ? state.pending : null;
+  const canAnswer = showing && amPlayer && !mine && !pending && !me?.left && timeLeft > 0;
   const reveal: RevealView | null = room?.reveal ?? null;
   const myReveal = reveal?.answers.find((a) => a.uid === myUid) ?? null;
   const winner = reveal?.winnerUid ? (room?.players.find((p) => p.uid === reveal.winnerUid) ?? null) : null;
@@ -190,8 +200,7 @@ export default function DuelRoomScreen() {
 
   function choose(i: number) {
     if (!room || !canAnswer) return;
-    Haptics.selectionAsync().catch(() => {});
-    conn?.send({ t: 'answer', q: room.qIndex, choice: i });
+    if (conn?.answer(room.qIndex, i)) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }
 
   function leave() {
@@ -211,166 +220,192 @@ export default function DuelRoomScreen() {
   };
 
   // ---------------------------------------------------------------- görünüm
-  const header = <Stack.Screen options={{ title: room ? room.config.title : `Düello ${code}` }} />;
+  const header = (
+    <Stack.Screen
+      options={{
+        title: room ? room.config.title : `Düello ${code}`,
+        headerStyle: { backgroundColor: dark ? '#1e1b4b' : '#4f46e5' },
+        headerTintColor: '#fff',
+        headerTitleStyle: { color: '#fff' },
+        headerShadowVisible: false,
+      }}
+    />
+  );
 
-  if (!code) {
+  if (!code || !room) {
+    const failed = !code || !!error || status === 'closed';
     return (
-      <View style={s.center}>
+      <ArenaBackdrop dark={dark}>
         {header}
-        <Text style={s.msg}>Oda kodu geçersiz.</Text>
-        <Button label="Düello merkezine dön" onPress={() => router.back()} />
-      </View>
-    );
-  }
-
-  if (!room) {
-    return (
-      <View style={s.center}>
-        {header}
-        {error || status === 'closed' ? (
-          <>
-            <Text style={{ fontSize: 44 }}>😕</Text>
-            <Text style={s.msg}>{error?.message ?? 'Odaya bağlanılamadı. Oda kapanmış olabilir.'}</Text>
-            <Button label="Düello merkezine dön" icon="arrow-back" onPress={() => router.back()} />
-          </>
-        ) : (
-          <>
-            <ActivityIndicator size="large" color={t.c.primary} />
-            <Text style={s.msg}>
-              {status === 'reconnecting' ? 'Yeniden bağlanıyor…' : `${code} odasına bağlanıyor…`}
-            </Text>
-          </>
-        )}
-      </View>
+        <View style={s.center}>
+          {failed ? (
+            <>
+              <Text style={{ fontSize: 54 }}>😕</Text>
+              <Text style={s.msg}>
+                {!code ? 'Oda kodu geçersiz.' : (error?.message ?? 'Odaya bağlanılamadı. Oda kapanmış olabilir.')}
+              </Text>
+              <ArenaButton label="Düello merkezine dön" icon="arrow-back" onPress={() => router.back()} />
+            </>
+          ) : (
+            <>
+              <Animated.Text entering={ZoomIn} style={{ fontSize: 64 }}>
+                ⚔️
+              </Animated.Text>
+              <ActivityIndicator size="large" color="#fff" />
+              <Text style={s.msg}>
+                {status === 'reconnecting' ? 'Yeniden bağlanıyor…' : `${code} arenasına giriliyor…`}
+              </Text>
+            </>
+          )}
+        </View>
+      </ArenaBackdrop>
     );
   }
 
   const linkBanner =
     status !== 'open' ? (
-      <View style={[s.banner, { backgroundColor: t.c.warningSoft }]}>
-        <ActivityIndicator size="small" color={t.c.warning} />
-        <Text style={[s.bannerText, { color: t.c.warning }]}>Bağlantı koptu, yeniden bağlanıyor…</Text>
-      </View>
+      <Animated.View entering={FadeInDown} style={s.banner}>
+        <ActivityIndicator size="small" color="#fff" />
+        <Text style={s.bannerText}>Bağlantı koptu, yeniden bağlanıyor… Kaldığın yerden devam edeceksin.</Text>
+      </Animated.View>
     ) : null;
   const errorText = error?.message ?? localError;
-
-  const scoreStrip = (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-      {players.map((p) => (
-        <View
-          key={p.uid}
-          style={[
-            s.pChip,
-            p.uid === myUid && { borderColor: t.c.primary },
-            (p.left || !p.connected) && { opacity: 0.5 },
-          ]}>
-          <Avatar text={initials(p.name)} fg={t.c.primary} bg={t.c.primarySoft} size={30} round />
-          <View>
-            <Text style={s.pName} numberOfLines={1}>
-              {p.uid === myUid ? 'Sen' : p.name}
-            </Text>
-            <Text style={s.pScore}>
-              {p.score} p {playerState(p) ? `· ${playerState(p)}` : ''}
-            </Text>
-          </View>
-        </View>
-      ))}
-    </ScrollView>
-  );
+  const errorBox = errorText ? (
+    <Animated.View entering={FadeIn} style={s.errorBox}>
+      <Ionicons name="alert-circle" size={18} color="#fff" />
+      <Text style={s.errorText}>{errorText}</Text>
+    </Animated.View>
+  ) : null;
 
   // ---- lobi
   if (phase === 'lobby') {
     const connected = room.players.filter((p) => p.connected).length;
+    const duo = room.config.maxPlayers <= 2;
+    const host = room.players.find((p) => p.uid === room.hostUid) ?? null;
+    const left = duo ? (me ?? host ?? room.players[0] ?? null) : null;
+    const right = duo ? (room.players.find((p) => p.uid !== left?.uid) ?? null) : null;
+    const lobbyState = (p: RoomPlayerView) =>
+      p.left ? 'ayrıldı' : p.connected ? (p.limitReached ? 'günlük hakkı bitti' : 'hazır ✓') : 'bağlanıyor…';
     return (
-      <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content}>
+      <ArenaBackdrop dark={dark}>
         {header}
-        {linkBanner}
-        <Card>
-          <Text style={s.small}>Oda kodu</Text>
-          <Text style={s.code} selectable>
-            {code}
-          </Text>
-          <Muted>
-            {room.config.levelLabel ? `${room.config.levelLabel} · ` : ''}
-            {room.config.mode === 'kapis' ? 'Kapış' : 'Herkes cevaplar'} · {room.total} soru · {room.config.secPerQ} sn
-          </Muted>
-          <Button variant="ghost" icon="share-social-outline" label="Kodu paylaş" onPress={share} />
-        </Card>
+        <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 32 }]}>
+          {linkBanner}
+          <Animated.View entering={FadeInDown.springify()} style={s.glass}>
+            <Text style={s.kicker}>ODA KODU</Text>
+            <View style={s.codeRow}>
+              {code.split('').map((ch, i) => (
+                <Animated.View key={i} entering={ZoomIn.delay(60 * i).springify()} style={s.codeCell}>
+                  <Text style={s.codeChar} selectable>
+                    {ch}
+                  </Text>
+                </Animated.View>
+              ))}
+            </View>
+            <Text style={s.meta}>
+              {room.config.levelLabel ? `${room.config.levelLabel} · ` : ''}
+              {room.config.mode === 'kapis' ? '⚡ Kapış' : '🙋 Herkes cevaplar'} · {room.total} soru ·{' '}
+              {room.config.secPerQ} sn
+            </Text>
+            <ArenaButton label="Kodu paylaş" icon="share-social" tone="light" onPress={share} />
+          </Animated.View>
 
-        <SectionTitle>
-          Oyuncular ({connected}/{room.config.maxPlayers})
-        </SectionTitle>
-        {room.players.map((p, i) => (
-          <Appear key={p.uid} index={i}>
-            <View style={s.playerRow}>
-              <Avatar text={initials(p.name)} fg={t.c.primary} bg={t.c.primarySoft} size={40} round />
-              <View style={{ flex: 1 }}>
-                <Text style={s.pNameBig}>
-                  {p.name}
-                  {p.uid === room.hostUid ? ' 👑' : ''}
-                  {p.uid === myUid ? ' (sen)' : ''}
-                </Text>
-                <Text style={s.small}>
-                  {p.left ? 'ayrıldı' : p.connected ? (p.limitReached ? 'günlük hakkı bitti' : 'hazır') : 'bağlanıyor…'}
-                </Text>
-              </View>
-              {isHost && p.uid !== myUid ? (
+          {duo ? (
+            <View style={[s.glass, { paddingVertical: 22 }]}>
+              <VsStage
+                left={left}
+                right={right}
+                leftLabel={left ? lobbyState(left) : undefined}
+                rightLabel={right ? lobbyState(right) : undefined}
+              />
+              {isHost && right && right.uid !== myUid ? (
                 <PressableScale
                   accessibilityRole="button"
-                  accessibilityLabel={`${p.name} odadan çıkar`}
-                  onPress={() => conn?.send({ t: 'kick', uid: p.uid })}
-                  style={{ padding: 6 }}>
-                  <Ionicons name="close-circle-outline" size={22} color={t.c.textFaint} />
+                  accessibilityLabel={`${right.name} odadan çıkar`}
+                  onPress={() => conn?.send({ t: 'kick', uid: right.uid })}
+                  style={{ alignSelf: 'flex-end', padding: 4 }}>
+                  <Text style={s.kickText}>Odadan çıkar</Text>
                 </PressableScale>
               ) : null}
             </View>
-          </Appear>
-        ))}
-        {room.players.length < 2 ? <Muted>Rakibini bekliyoruz. Kodu paylaş ya da aşağıdan davet et.</Muted> : null}
-
-        {errorText ? <Text style={s.error}>{errorText}</Text> : null}
-        {isHost ? (
-          <Button
-            label="Düelloyu başlat"
-            icon="play"
-            onPress={() => conn?.send({ t: 'start' })}
-            disabled={room.players.length < (room.config.hostPlays ? 2 : 1)}
-          />
-        ) : (
-          <Muted>Oda sahibi başlatınca ilk soru gelecek.</Muted>
-        )}
-
-        {targets.length ? (
-          <>
-            <SectionTitle>Davet et</SectionTitle>
-            {targets.slice(0, 30).map((x) => {
-              const st = invited[x.uid];
-              return (
-                <View key={x.uid} style={s.playerRow}>
-                  <Avatar text={initials(x.name)} fg={t.c.accent} bg={t.c.accentSoft} size={36} round />
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.pNameBig} numberOfLines={1}>
-                      {x.name}
+          ) : (
+            <View style={s.glass}>
+              <Text style={s.kicker}>
+                OYUNCULAR {connected}/{room.config.maxPlayers}
+              </Text>
+              <View style={s.grid}>
+                {room.players.map((p) => (
+                  <Animated.View key={p.uid} entering={ZoomIn.springify()} style={s.gridCell}>
+                    <PlayerAvatar player={p} size={48} />
+                    <Text style={s.gridName} numberOfLines={1}>
+                      {p.uid === myUid ? 'Sen' : p.name}
+                      {p.uid === room.hostUid ? ' 👑' : ''}
                     </Text>
-                    <Text style={s.small}>{x.note}</Text>
+                    {isHost && p.uid !== myUid ? (
+                      <PressableScale
+                        accessibilityRole="button"
+                        accessibilityLabel={`${p.name} odadan çıkar`}
+                        onPress={() => conn?.send({ t: 'kick', uid: p.uid })}>
+                        <Text style={s.kickText}>çıkar</Text>
+                      </PressableScale>
+                    ) : null}
+                  </Animated.View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {errorBox}
+          {isHost ? (
+            <ArenaButton
+              label={room.players.length < (room.config.hostPlays ? 2 : 1) ? 'Rakip bekleniyor…' : 'Düelloyu başlat!'}
+              icon="flash"
+              big
+              onPress={() => conn?.send({ t: 'start' })}
+              disabled={room.players.length < (room.config.hostPlays ? 2 : 1)}
+            />
+          ) : (
+            <Text style={s.waitText}>Oda sahibi başlatınca ilk soru gelecek. Hazır ol! ⚡</Text>
+          )}
+
+          {targets.length ? (
+            <View style={s.glass}>
+              <Text style={s.kicker}>MEYDAN OKU</Text>
+              {targets.slice(0, 30).map((x) => {
+                const st = invited[x.uid];
+                return (
+                  <View key={x.uid} style={s.inviteRow}>
+                    <Avatar text={initials(x.name)} fg="#fff" bg="rgba(255,255,255,0.22)" size={36} round />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.inviteName} numberOfLines={1}>
+                        {x.name}
+                      </Text>
+                      <Text style={s.inviteNote}>{x.note}</Text>
+                    </View>
+                    <PressableScale
+                      accessibilityRole="button"
+                      accessibilityLabel={`${x.name} davet et`}
+                      disabled={st === 'sending' || st === 'sent'}
+                      onPress={() => invite(x.uid)}
+                      style={[s.inviteBtn, st === 'sent' && { backgroundColor: '#22c55e' }]}>
+                      <Text style={s.inviteBtnText}>
+                        {st === 'sending'
+                          ? '…'
+                          : st === 'sent'
+                            ? 'Gönderildi ✓'
+                            : st === 'error'
+                              ? 'Tekrar'
+                              : '⚔️ Davet et'}
+                      </Text>
+                    </PressableScale>
                   </View>
-                  <PressableScale
-                    accessibilityRole="button"
-                    accessibilityLabel={`${x.name} davet et`}
-                    disabled={st === 'sending' || st === 'sent'}
-                    onPress={() => invite(x.uid)}
-                    style={[s.inviteBtn, st === 'sent' && { backgroundColor: t.c.successSoft }]}>
-                    <Text style={[s.inviteText, st === 'sent' && { color: t.c.success }]}>
-                      {st === 'sending' ? '…' : st === 'sent' ? 'Gönderildi' : st === 'error' ? 'Tekrar' : 'Davet et'}
-                    </Text>
-                  </PressableScale>
-                </View>
-              );
-            })}
-          </>
-        ) : null}
-        <Button variant="danger" icon="exit-outline" label="Odadan çık" onPress={leave} />
-      </ScrollView>
+                );
+              })}
+            </View>
+          ) : null}
+          <ArenaButton label="Odadan çık" icon="exit-outline" tone="ghost" onPress={leave} />
+        </ScrollView>
+      </ArenaBackdrop>
     );
   }
 
@@ -379,160 +414,186 @@ export default function DuelRoomScreen() {
     const ranking = room.ranking ?? [];
     const myRank = ranking.find((r) => r.uid === myUid) ?? null;
     const badges = (room.badges?.[myUid ?? ''] ?? []).map((id) => badgeById(id)).filter((b) => !!b);
-    const headline = !myRank
-      ? 'Düello bitti'
-      : myRank.place === 1
-        ? ranking.filter((r) => r.place === 1).length > 1
-          ? '🤝 Berabere!'
-          : '🏆 Kazandın!'
-        : `${myRank.place}. oldun`;
+    const draw = !!myRank && myRank.place === 1 && ranking.filter((r) => r.place === 1).length > 1;
+    const won = !!myRank && myRank.place === 1 && !draw;
+    const headline = !myRank ? 'Düello bitti' : won ? 'Kazandın!' : draw ? 'Berabere!' : `${myRank.place}. oldun`;
+    const emoji = !myRank ? '🏁' : won ? '🏆' : draw ? '🤝' : '💪';
     return (
-      <ScrollView style={{ backgroundColor: t.c.background }} contentContainerStyle={s.content}>
+      <ArenaBackdrop dark={dark}>
         {header}
-        <Card>
-          <Text style={s.headline}>{headline}</Text>
-          {room.forfeit ? <Muted>Rakip ayrıldığı için düello hükmen bitti.</Muted> : null}
-          {room.message ? <Muted>{room.message}</Muted> : null}
-          {myRank ? (
-            <Muted>
-              {myRank.correct} doğru · {myRank.score} puan
-            </Muted>
-          ) : null}
-          {reward ? <Text style={[s.pNameBig, { color: t.c.success }]}>+{reward.xpGained} XP kazandın</Text> : null}
-        </Card>
-        {ranking.map((r, i) => (
-          <Appear key={r.uid} index={i}>
-            <View
-              style={[
-                s.playerRow,
-                r.uid === myUid && {
-                  borderColor: t.c.primary,
-                  borderWidth: 1.5,
-                },
-              ]}>
-              <Text style={s.medal}>{['🥇', '🥈', '🥉'][r.place - 1] ?? `${r.place}.`}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={s.pNameBig}>
-                  {r.name}
-                  {r.uid === myUid ? ' (sen)' : ''}
-                </Text>
-                <Text style={s.small}>
-                  {r.correct} doğru{r.left ? ' · ayrıldı' : ''}
-                </Text>
-              </View>
-              <Text style={s.points}>{r.score}</Text>
-            </View>
-          </Appear>
-        ))}
-        {badges.length ? (
-          <Card>
-            <Text style={s.pNameBig}>Yeni rozet</Text>
-            {badges.map((b) => (
-              <Text key={b!.id} style={s.msg}>
-                {b!.emoji} {b!.title}
+        <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 32 }]}>
+          <Animated.View entering={ZoomIn.springify().damping(9)} style={s.finishHead}>
+            <Text style={{ fontSize: 76 }}>{emoji}</Text>
+            <Text style={s.headline}>{headline}</Text>
+            {room.forfeit ? <Text style={s.meta}>Rakip ayrıldığı için düello hükmen bitti.</Text> : null}
+            {room.message ? <Text style={s.meta}>{room.message}</Text> : null}
+            {myRank ? (
+              <Text style={s.meta}>
+                {myRank.correct} doğru · {myRank.score} puan
               </Text>
-            ))}
-          </Card>
-        ) : null}
-        {phase === 'finished' ? (
-          <Button label="Rövanş" icon="refresh" onPress={() => conn?.send({ t: 'rematch' })} />
-        ) : null}
-        <Button variant="ghost" icon="arrow-back" label="Düello merkezine dön" onPress={leave} />
-      </ScrollView>
+            ) : null}
+            {reward ? (
+              <Animated.View entering={ZoomIn.springify()} style={s.xpPill}>
+                <Text style={s.xpText}>+{reward.xpGained} XP</Text>
+              </Animated.View>
+            ) : null}
+          </Animated.View>
+          <View style={s.glass}>
+            <Podium rows={ranking.slice(0, 3)} myUid={myUid} players={room.players} />
+          </View>
+          {ranking.length > 3 ? (
+            <View style={s.glass}>
+              {ranking.slice(3).map((r) => (
+                <View key={r.uid} style={s.inviteRow}>
+                  <Text style={s.rankNo}>{r.place}.</Text>
+                  <Text style={[s.inviteName, { flex: 1 }]}>
+                    {r.name}
+                    {r.uid === myUid ? ' (sen)' : ''}
+                  </Text>
+                  <Text style={s.rankScore}>{r.score}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {badges.length ? (
+            <Animated.View entering={FadeInDown.delay(700)} style={s.glass}>
+              <Text style={s.kicker}>YENİ ROZET</Text>
+              {badges.map((b) => (
+                <Text key={b!.id} style={s.msg}>
+                  {b!.emoji} {b!.title}
+                </Text>
+              ))}
+            </Animated.View>
+          ) : null}
+          {phase === 'finished' && isHost ? (
+            <ArenaButton label="Rövanş!" icon="refresh" big onPress={() => conn?.send({ t: 'rematch' })} />
+          ) : phase === 'finished' ? (
+            <Text style={s.waitText}>Rövanş için oda sahibini bekle ya da ona meydan oku! 🔁</Text>
+          ) : null}
+          <ArenaButton label="Düello merkezine dön" icon="arrow-back" tone="ghost" onPress={leave} />
+        </ScrollView>
+        {won ? <Confetti /> : null}
+      </ArenaBackdrop>
     );
   }
 
   // ---- soru ve açıklama
   const q = room.question;
-  const optStyle = (i: number) => {
-    const right = !!reveal && i === reveal.correctIndex;
-    const picked = (mine?.choice ?? myReveal?.choice) === i;
-    const wrong = !!reveal && picked && !right;
-    if (right) return { backgroundColor: t.c.successSoft, borderColor: t.c.success };
-    if (wrong) return { backgroundColor: t.c.dangerSoft, borderColor: t.c.danger };
-    if (picked) return { backgroundColor: t.c.primarySoft, borderColor: t.c.primary };
-    if (reveal || mine) return { opacity: 0.55 };
-    return null;
+  const optState = (i: number): OptionState => {
+    const picked = (mine?.choice ?? myReveal?.choice ?? pending?.choice) === i;
+    if (reveal) {
+      if (i === reveal.correctIndex) return 'right';
+      if (picked) return 'wrong';
+      return 'dim';
+    }
+    if (pending && pending.choice === i) return 'pending';
+    if (picked) return 'picked';
+    if (mine || pending || !canAnswer) return mine || pending ? 'dim' : 'idle';
+    return 'idle';
   };
+  const lead = players[0];
+  const revealBadge = (() => {
+    if (phase !== 'reveal' || !reveal) return null;
+    if (room.config.mode === 'kapis') {
+      if (!winner) return <RevealBadge emoji="🤷" title="Kimse alamadı" tone="info" />;
+      const sec = `${((reveal.winnerMs ?? 0) / 1000).toFixed(1).replace('.', ',')} saniyede`;
+      return winner.uid === myUid ? (
+        <RevealBadge
+          emoji="⚡"
+          title={`Soruyu sen aldın! +${myReveal?.points ?? 0}`}
+          sub={`${sec} bildin`}
+          tone="win"
+        />
+      ) : (
+        <RevealBadge emoji="💨" title={`${winner.name} aldı`} sub={`${sec} bildi`} tone={amPlayer ? 'lose' : 'info'} />
+      );
+    }
+    if (myReveal?.correct) return <RevealBadge emoji="✅" title={`Doğru! +${myReveal.points}`} tone="win" />;
+    if (myReveal) return <RevealBadge emoji="❌" title="Yanlış" tone="lose" />;
+    return <RevealBadge emoji="⏰" title="Süre doldu" tone="info" />;
+  })();
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.c.background }}>
+    <ArenaBackdrop dark={dark}>
       {header}
       <ScrollView contentContainerStyle={s.content}>
         {linkBanner}
-        {scoreStrip}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {players.map((p) => {
+            const tag = playerState(p);
+            return (
+              <View
+                key={p.uid}
+                style={[
+                  s.pChip,
+                  p.uid === myUid && { borderColor: '#fde047' },
+                  (p.left || !p.connected) && { opacity: 0.5 },
+                ]}>
+                <PlayerAvatar player={p} size={30} />
+                <View>
+                  <Text style={s.pName} numberOfLines={1}>
+                    {p.uid === myUid ? 'Sen' : p.name}
+                    {lead && lead.uid === p.uid && lead.score > 0 ? ' 👑' : ''}
+                  </Text>
+                  <Animated.Text key={p.score} entering={ZoomIn.springify()} style={s.pScore}>
+                    {p.score} p{tag ? ` · ${tag}` : ''}
+                  </Animated.Text>
+                </View>
+              </View>
+            );
+          })}
+        </ScrollView>
+
         <View style={s.qHead}>
-          <Text style={s.qIndex}>{q?.golden ? '⭐ Altın soru' : `Soru ${room.qIndex + 1}/${room.total}`}</Text>
-          {phase === 'question' && showing ? (
-            <Text style={[s.timer, timeLeft <= 5 && { color: t.c.danger }]}>{timeLeft} sn</Text>
-          ) : null}
+          <View style={[s.qPill, q?.golden && { backgroundColor: '#f59e0b' }]}>
+            <Text style={s.qPillText}>{q?.golden ? '⭐ ALTIN SORU' : `SORU ${room.qIndex + 1}/${room.total}`}</Text>
+          </View>
+          {phase === 'question' && showing ? <TimerRing left={timeLeft} total={room.config.secPerQ} /> : null}
         </View>
-        {phase === 'question' && showing ? (
-          <ProgressBar
-            pct={Math.round((timeLeft / room.config.secPerQ) * 100)}
-            color={timeLeft <= 5 ? t.c.danger : t.c.primary}
-            height={8}
-          />
-        ) : null}
 
         {phase === 'question' && !showing ? (
-          <View style={s.countBox}>
-            <Text style={s.countNum}>{countdown || '…'}</Text>
-            <Muted>Hazır ol!</Muted>
-          </View>
+          <Countdown n={countdown} />
         ) : q ? (
           <>
-            <Card>
+            <Animated.View key={`q${room.qIndex}`} entering={ZoomIn.springify().damping(14)} style={s.promptCard}>
               <Text style={s.prompt}>{q.prompt}</Text>
-            </Card>
-            {q.options.map((o, i) => (
-              <PressableScale
-                key={i}
-                accessibilityRole="button"
-                accessibilityLabel={`${LETTERS[i]} şıkkı: ${o}`}
-                disabled={!canAnswer}
-                onPress={() => choose(i)}
-                style={[s.option, optStyle(i)]}>
-                <View style={s.letter}>
-                  <Text style={s.letterText}>{LETTERS[i]}</Text>
-                </View>
-                <Text style={s.optionText}>{o}</Text>
-              </PressableScale>
-            ))}
+            </Animated.View>
+            <View key={`o${room.qIndex}`} style={{ gap: 10 }}>
+              {q.options.map((o, i) => (
+                <OptionTile
+                  key={i}
+                  index={i}
+                  text={o}
+                  state={optState(i)}
+                  disabled={!canAnswer}
+                  onPress={() => choose(i)}
+                />
+              ))}
+            </View>
           </>
         ) : null}
 
+        {phase === 'question' && pending ? <Text style={s.waitText}>Gönderiliyor…</Text> : null}
         {phase === 'question' && mine ? (
-          <Muted>
+          <Animated.Text entering={FadeIn} style={s.waitText}>
             {room.config.mode === 'kapis' && !mine.correct
-              ? '🔒 Yanlış, bu soruda kilitlendin.'
-              : 'Cevabın alındı, diğerleri bekleniyor…'}
-          </Muted>
+              ? '🔒 Yanlış! Bu soruda kilitlendin.'
+              : 'Cevabın alındı ✓ Diğerleri bekleniyor…'}
+          </Animated.Text>
         ) : null}
-        {phase === 'question' && showing && !amPlayer ? <Muted>Oyuncular cevaplıyor…</Muted> : null}
+        {phase === 'question' && showing && !amPlayer ? <Text style={s.waitText}>Oyuncular cevaplıyor…</Text> : null}
 
-        {phase === 'reveal' && reveal ? (
-          <Card>
-            <Text style={s.pNameBig}>
-              {room.config.mode === 'kapis'
-                ? winner
-                  ? winner.uid === myUid
-                    ? `⚡ Soruyu sen aldın! (${((reveal.winnerMs ?? 0) / 1000).toFixed(1)} sn)`
-                    : `${winner.name} aldı (${((reveal.winnerMs ?? 0) / 1000).toFixed(1)} sn)`
-                  : 'Kimse alamadı'
-                : myReveal?.correct
-                  ? `✓ Doğru! +${myReveal.points}`
-                  : myReveal
-                    ? '✗ Yanlış'
-                    : 'Süre doldu'}
-            </Text>
-            {reveal.explanation ? <Muted>{reveal.explanation}</Muted> : null}
-          </Card>
+        {revealBadge}
+        {phase === 'reveal' && reveal?.explanation ? (
+          <Animated.View entering={FadeInDown.delay(250)} style={s.glass}>
+            <Text style={s.kicker}>AÇIKLAMA</Text>
+            <Text style={s.explain}>{reveal.explanation}</Text>
+          </Animated.View>
         ) : null}
-        {errorText ? <Text style={s.error}>{errorText}</Text> : null}
+        {errorBox}
       </ScrollView>
 
-      <View style={s.reactBar}>
+      <View style={[s.reactBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {DUEL_REACTIONS.map((e, i) => (
           <PressableScale
             key={e}
@@ -540,22 +601,22 @@ export default function DuelRoomScreen() {
             accessibilityLabel={`Tepki ${e}`}
             onPress={() => conn?.send({ t: 'react', e: i })}
             style={s.reactBtn}>
-            <Text style={{ fontSize: 22 }}>{e}</Text>
+            <Text style={{ fontSize: 24 }}>{e}</Text>
           </PressableScale>
         ))}
         {isHost ? null : (
           <PressableScale accessibilityRole="button" accessibilityLabel="Odadan çık" onPress={leave} style={s.reactBtn}>
-            <Ionicons name="exit-outline" size={22} color={t.c.textMuted} />
+            <Ionicons name="exit-outline" size={22} color="#fff" />
           </PressableScale>
         )}
       </View>
       {state.reactions.length ? (
-        <View pointerEvents="none" style={s.floating}>
+        <View pointerEvents="none" style={[s.floating, { bottom: 70 + insets.bottom }]}>
           {state.reactions.map((r) => (
             <Appear key={r.id}>
               <Text style={s.floatText}>
                 {DUEL_REACTIONS[r.e] ?? ''}{' '}
-                <Text style={s.small}>
+                <Text style={s.floatName}>
                   {r.uid === myUid ? 'sen' : (room.players.find((p) => p.uid === r.uid)?.name ?? '')}
                 </Text>
               </Text>
@@ -563,139 +624,158 @@ export default function DuelRoomScreen() {
           ))}
         </View>
       ) : null}
-    </View>
+    </ArenaBackdrop>
   );
 }
 
-const useStyles = makeStyles((t) => ({
+/** Arenaya özgü 3B düğme: sarı (ana), beyaz (ikincil), saydam (vazgeç). */
+function ArenaButton({
+  label,
+  icon,
+  onPress,
+  tone = 'gold',
+  big,
+  disabled,
+}: {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+  tone?: 'gold' | 'light' | 'ghost';
+  big?: boolean;
+  disabled?: boolean;
+}) {
+  const s = useStyles();
+  const look =
+    tone === 'gold'
+      ? { bg: '#fde047', edge: '#ca8a04', fg: '#1f2937' }
+      : tone === 'light'
+        ? { bg: '#ffffff', edge: '#c7d2fe', fg: '#4338ca' }
+        : { bg: 'rgba(255,255,255,0.14)', edge: 'rgba(255,255,255,0.08)', fg: '#fff' };
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        s.aBtn,
+        { backgroundColor: look.bg, borderBottomColor: look.edge },
+        big && { paddingVertical: 18 },
+        disabled && { opacity: 0.55 },
+      ]}>
+      <Ionicons name={icon} size={big ? 24 : 20} color={look.fg} />
+      <Text style={[s.aBtnText, { color: look.fg }, big && { fontSize: 20 }]}>{label}</Text>
+    </PressableScale>
+  );
+}
+
+const GLASS = 'rgba(255,255,255,0.13)';
+const useStyles = makeStyles(() => ({
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  center: {
-    flex: 1,
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl },
+  msg: { fontSize: font.body, color: '#fff', textAlign: 'center', fontWeight: '700' },
+  glass: {
+    backgroundColor: GLASS,
+    borderRadius: 24,
+    padding: space.lg,
+    gap: space.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  kicker: { color: 'rgba(255,255,255,0.75)', fontWeight: '900', fontSize: 12, letterSpacing: 1.5 },
+  meta: { color: 'rgba(255,255,255,0.9)', fontWeight: '700', fontSize: font.small, textAlign: 'center' },
+  codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  codeCell: {
+    width: 44,
+    height: 54,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    borderBottomWidth: 4,
+    borderBottomColor: '#c7d2fe',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.lg,
-    padding: space.xl,
-    backgroundColor: t.c.background,
   },
-  msg: {
-    fontSize: font.body,
-    color: t.c.text,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  small: { fontSize: 12, color: t.c.textMuted, fontWeight: '600' },
-  error: { color: t.c.danger, fontWeight: '700' },
+  codeChar: { fontSize: 28, fontWeight: '900', color: '#4338ca' },
+  kickText: { color: 'rgba(255,255,255,0.75)', fontWeight: '800', fontSize: 12, textDecorationLine: 'underline' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  gridCell: { width: 76, alignItems: 'center', gap: 4 },
+  gridName: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  waitText: { color: '#fff', fontWeight: '800', fontSize: font.body, textAlign: 'center' },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     padding: space.sm,
-    borderRadius: radius.md,
+    borderRadius: 14,
+    backgroundColor: 'rgba(245,158,11,0.9)',
   },
-  bannerText: { fontWeight: '800', fontSize: font.small },
-  code: {
-    fontSize: 40,
-    fontWeight: '900',
-    letterSpacing: 6,
-    color: t.c.primary,
-  },
-  headline: { fontSize: font.title, fontWeight: '900', color: t.c.text },
-  playerRow: {
+  bannerText: { flex: 1, color: '#fff', fontWeight: '800', fontSize: font.small },
+  errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
+    gap: 8,
     padding: space.md,
-    backgroundColor: t.c.surface,
-    borderRadius: radius.lg,
-    borderWidth: t.mode === 'dark' ? 1 : 0,
-    borderColor: t.c.border,
+    borderRadius: 14,
+    backgroundColor: 'rgba(225,29,72,0.9)',
   },
-  pNameBig: { fontSize: font.body, fontWeight: '800', color: t.c.text },
-  medal: {
-    width: 34,
-    fontSize: 22,
-    fontWeight: '900',
-    color: t.c.text,
-    textAlign: 'center',
-  },
-  points: { fontSize: font.h2, fontWeight: '900', color: t.c.primary },
-  inviteBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.pill,
-    backgroundColor: t.c.primarySoft,
-  },
-  inviteText: { fontWeight: '800', fontSize: font.small, color: t.c.primary },
+  errorText: { flex: 1, color: '#fff', fontWeight: '800' },
+  inviteRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  inviteName: { color: '#fff', fontWeight: '800', fontSize: font.body },
+  inviteNote: { color: 'rgba(255,255,255,0.7)', fontWeight: '600', fontSize: 12 },
+  inviteBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#fde047' },
+  inviteBtnText: { fontWeight: '900', fontSize: font.small, color: '#1f2937' },
+  finishHead: { alignItems: 'center', gap: 6, paddingTop: space.md },
+  headline: { fontSize: 34, fontWeight: '900', color: '#fff' },
+  xpPill: { backgroundColor: '#fde047', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999, marginTop: 4 },
+  xpText: { fontWeight: '900', color: '#1f2937', fontSize: 16 },
+  rankNo: { color: '#fff', fontWeight: '900', width: 28 },
+  rankScore: { color: '#fde047', fontWeight: '900', fontSize: font.h3 },
   pChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 6,
+    paddingVertical: 5,
     paddingHorizontal: 10,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: t.c.border,
-    backgroundColor: t.c.surface,
-    maxWidth: 220,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: GLASS,
+    maxWidth: 230,
   },
-  pName: { fontSize: 12, fontWeight: '800', color: t.c.text },
-  pScore: { fontSize: 11, fontWeight: '700', color: t.c.textMuted },
-  qHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  pName: { fontSize: 12, fontWeight: '900', color: '#fff' },
+  pScore: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  qHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 58 },
+  qPill: { backgroundColor: 'rgba(0,0,0,0.25)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
+  qPillText: { color: '#fff', fontWeight: '900', fontSize: 13, letterSpacing: 1 },
+  promptCard: {
+    backgroundColor: '#fff',
+    borderRadius: 22,
+    padding: space.lg,
+    borderBottomWidth: 5,
+    borderBottomColor: 'rgba(0,0,0,0.15)',
   },
-  qIndex: { fontSize: font.small, fontWeight: '900', color: t.c.textMuted },
-  timer: { fontSize: font.h3, fontWeight: '900', color: t.c.primary },
-  countBox: { alignItems: 'center', paddingVertical: space.xxl, gap: space.sm },
-  countNum: { fontSize: 72, fontWeight: '900', color: t.c.primary },
-  prompt: {
-    fontSize: font.h3,
-    fontWeight: '700',
-    color: t.c.text,
-    lineHeight: 25,
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: t.c.border,
-    backgroundColor: t.c.surface,
-  },
-  letter: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: t.c.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letterText: { fontWeight: '900', color: t.c.primary },
-  optionText: {
-    flex: 1,
-    fontSize: font.body,
-    fontWeight: '600',
-    color: t.c.text,
-  },
+  prompt: { fontSize: font.h3, fontWeight: '800', color: '#111827', lineHeight: 26 },
+  explain: { color: '#fff', fontWeight: '600', fontSize: font.body, lineHeight: 22 },
   reactBar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingVertical: space.sm,
+    paddingTop: space.sm,
     paddingHorizontal: space.md,
-    borderTopWidth: 1,
-    borderTopColor: t.c.border,
-    backgroundColor: t.c.surface,
+    backgroundColor: 'rgba(0,0,0,0.22)',
   },
   reactBtn: { padding: 6 },
-  floating: {
-    position: 'absolute',
-    right: space.lg,
-    bottom: 70,
-    gap: 4,
-    alignItems: 'flex-end',
+  floating: { position: 'absolute', right: space.lg, gap: 4, alignItems: 'flex-end' },
+  floatText: { fontSize: 30 },
+  floatName: { fontSize: 12, color: '#fff', fontWeight: '800' },
+  aBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    borderBottomWidth: 5,
   },
-  floatText: { fontSize: 26 },
+  aBtnText: { fontWeight: '900', fontSize: font.body },
 }));

@@ -6,6 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useGuestQuota } from '@/lib/guest';
 import { font, radius, space, tint } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
+import { DuelHomeCard } from '@/features/duel/home-card';
 import { Appear, Button, Card, Hero, IconBadge, Muted, Overlap, PressableScale, ProgressBar, SectionTitle } from '@/ui';
 import { cellWidth, useLayout } from '@/ui/layout';
 
@@ -39,6 +40,7 @@ export function GuestHome() {
         subtitle="Üye olmadan deneyebilirsin. İlerlemeni saklamak için ücretsiz üye ol."
       />
       <Overlap>
+        <DuelHomeCard guest />
         <Card index={0}>
           <View style={s.head}>
             <IconBadge name="ticket" fg={t.c.accent} bg={t.c.accentSoft} />

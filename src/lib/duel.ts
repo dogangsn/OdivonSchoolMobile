@@ -82,13 +82,19 @@ export type LinkStatus = 'connecting' | 'open' | 'reconnecting' | 'closed';
 /** Saat farkı: en düşük gecikmeli örnek en güvenilir olanıdır. */
 export class ClockSync {
   private samples: { rtt: number; offset: number }[] = [];
+  private roughOffset: number | null = null;
+  /** Gecikmesi bilinmeyen kaba örnek (state.now): ping gelene kadar kullanılır. */
+  rough(serverAt: number, got: number): void {
+    if (Number.isFinite(serverAt) && serverAt > 0) this.roughOffset = serverAt - got;
+  }
   add(sent: number, serverAt: number, got: number): void {
     const rtt = Math.max(0, got - sent);
     this.samples.push({ rtt, offset: serverAt - (sent + rtt / 2) });
     if (this.samples.length > 10) this.samples.shift();
   }
   get offset(): number {
-    return this.samples.length ? [...this.samples].sort((a, b) => a.rtt - b.rtt)[0].offset : 0;
+    if (this.samples.length) return [...this.samples].sort((a, b) => a.rtt - b.rtt)[0].offset;
+    return this.roughOffset ?? 0;
   }
   get rtt(): number {
     return this.samples.at(-1)?.rtt ?? 0;
@@ -103,6 +109,8 @@ export interface DuelState {
   error: { code: DuelErrorCode; message: string } | null;
   rtt: number;
   reactions: { id: number; uid: string; e: number }[];
+  /** Gönderilen ama sunucunun henüz onaylamadığı cevap (çift dokunmayı önler). */
+  pending: { q: number; choice: number } | null;
 }
 
 const INITIAL: DuelState = {
@@ -113,7 +121,13 @@ const INITIAL: DuelState = {
   error: null,
   rtt: 0,
   reactions: [],
+  pending: null,
 };
+
+/** Bu kadar süre hiç mesaj gelmezse bağlantı ölü sayılır (ping 2 sn'de bir). */
+export const SILENCE_MS = 7000;
+/** Gönderilen cevap bu sürede onaylanmazsa yeniden dokunmaya izin verilir. */
+export const ANSWER_TIMEOUT_MS = 2000;
 
 export class DuelConnection {
   state: DuelState = INITIAL;
@@ -125,13 +139,24 @@ export class DuelConnection {
   private attempts = 0;
   private closedByUs = false;
   private reactionId = 0;
+  private lastMsgAt = 0;
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   private appSub: { remove: () => void };
 
   constructor(readonly code: string) {
     this.connect();
     this.appSub = AppState.addEventListener('change', (s) => {
       if (s === 'active') {
-        if (!this.ws && !this.closedByUs && this.state.status !== 'closed') this.connect();
+        if (this.closedByUs || this.state.status === 'closed') return;
+        if (!this.ws) {
+          // Arka plandan dönüş: bekleme süresini atla, hemen bağlan.
+          this.attempts = Math.min(this.attempts, 1);
+          this.connect();
+        } else {
+          // Bağlantı sessizce ölmüş olabilir: hemen ping at, bekçi gerisini halleder.
+          this.lastMsgAt = Math.min(this.lastMsgAt, Date.now() - SILENCE_MS + 2500);
+          this.ping();
+        }
       } else if (this.state.room?.phase === 'question') this.raw({ t: 'away' });
     });
   }
@@ -183,16 +208,25 @@ export class DuelConnection {
         this.close();
         return;
       }
+      this.lastMsgAt = Date.now();
       this.raw({ t: 'hello', token });
+      // Geri sayımdan önce saat farkını iyi ölçmek için kısa ping serisi.
       this.ping();
+      setTimeout(() => this.ping(), 250);
+      setTimeout(() => this.ping(), 600);
       if (this.pingTimer) clearInterval(this.pingTimer);
-      this.pingTimer = setInterval(() => this.ping(), 2000);
+      this.pingTimer = setInterval(() => this.tick(), 2000);
     };
-    ws.onmessage = (ev) => this.onMessage(String(ev.data));
+    ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
+      this.lastMsgAt = Date.now();
+      this.onMessage(String(ev.data));
+    };
     ws.onclose = (ev) => {
+      if (this.ws !== ws) return; // bekçinin bıraktığı eski bağlantı
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
-      if (this.ws === ws) this.ws = null;
+      this.ws = null;
       const final = this.closedByUs || ev.code === 4004 || ev.code === 4001 || this.state.room?.phase === 'closed';
       if (final) this.set({ status: 'closed' });
       else this.scheduleRetry();
@@ -203,7 +237,8 @@ export class DuelConnection {
     if (this.closedByUs) return;
     this.set({ status: 'reconnecting' });
     this.attempts++;
-    const wait = Math.min(15_000, 500 * 2 ** Math.min(this.attempts, 5));
+    // Canlı oyunda uzun bekleme olmaz: 1, 2, 4, 5, 5… sn.
+    const wait = Math.min(5000, 500 * 2 ** Math.min(this.attempts, 4));
     this.retryTimer = setTimeout(() => this.connect(), wait);
   }
 
@@ -219,9 +254,14 @@ export class DuelConnection {
         this.attempts = 0;
         this.set({ uid: msg.uid, error: null, status: 'open' });
         break;
-      case 'state':
-        this.set({ room: msg.room, mine: msg.mine });
+      case 'state': {
+        this.clock.rough(msg.now, Date.now());
+        const p = this.state.pending;
+        const settled = !!p && (!!msg.mine || msg.room.phase !== 'question' || msg.room.qIndex !== p.q);
+        if (settled) this.clearPending();
+        this.set({ room: msg.room, mine: msg.mine, ...(settled ? { pending: null } : {}) });
         break;
+      }
       case 'pong':
         this.clock.add(msg.c, msg.s, Date.now());
         this.set({ rtt: this.clock.rtt });
@@ -246,6 +286,24 @@ export class DuelConnection {
     }
   }
 
+  /** Ping + bekçi: uzun sessizlik = ölü bağlantı (mobil ağ değişimi), yeniden bağlan. */
+  private tick(): void {
+    const ws = this.ws;
+    if (ws && Date.now() - this.lastMsgAt > SILENCE_MS) {
+      this.ws = null;
+      if (this.pingTimer) clearInterval(this.pingTimer);
+      this.pingTimer = null;
+      try {
+        ws.close(4900);
+      } catch {
+        /* */
+      }
+      this.scheduleRetry();
+      return;
+    }
+    this.ping();
+  }
+
   private ping(): void {
     this.raw({ t: 'ping', c: Date.now(), rtt: this.clock.rtt });
   }
@@ -254,9 +312,44 @@ export class DuelConnection {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
   }
 
-  send(msg: Exclude<ClientMsg, { t: 'hello' } | { t: 'ping' }>): void {
+  send(msg: Exclude<ClientMsg, { t: 'hello' } | { t: 'ping' } | { t: 'answer' }>): void {
     this.set({ error: null });
     this.raw(msg);
+  }
+
+  get online(): boolean {
+    return this.ws?.readyState === WebSocket.OPEN && this.state.status === 'open';
+  }
+
+  /**
+   * Cevap gönderir. Onay (state.mine) gelene kadar ikinci dokunuş yok sayılır;
+   * onay gelmezse (erken basış, kopukluk) kısa süre sonra yeniden denenebilir.
+   */
+  answer(q: number, choice: number): boolean {
+    if (this.state.pending || this.state.mine) return false;
+    if (!this.online) {
+      this.set({
+        error: { code: 'bad', message: 'Bağlantı yok, cevabın gönderilemedi. Yeniden bağlanınca tekrar dokun.' },
+      });
+      return false;
+    }
+    this.raw({ t: 'answer', q, choice });
+    this.set({ error: null, pending: { q, choice } });
+    this.clearPending();
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = null;
+      if (!this.state.pending || this.state.mine) return;
+      this.set({
+        pending: null,
+        error: { code: 'bad', message: 'Cevabın ulaşmadı, tekrar dokun.' },
+      });
+    }, ANSWER_TIMEOUT_MS);
+    return true;
+  }
+
+  private clearPending(): void {
+    if (this.pendingTimer) clearTimeout(this.pendingTimer);
+    this.pendingTimer = null;
   }
 
   close(): void {
@@ -264,6 +357,7 @@ export class DuelConnection {
     this.appSub.remove();
     if (this.pingTimer) clearInterval(this.pingTimer);
     if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.clearPending();
     try {
       this.ws?.close(1000);
     } catch {
@@ -274,25 +368,34 @@ export class DuelConnection {
   }
 }
 
-/** Ekran açıkken odaya bağlı kalır; ekran kapanınca bağlantıyı kapatır. */
+/**
+ * Ekran açıkken odaya bağlı kalır; ekran kapanınca bağlantıyı kapatır.
+ * `serverNow` sunucu saatidir ve 10 Hz yenilenir. Render içinde
+ * conn.serverNow() çağırmayın: React Compiler bu çağrıyı önbelleğe alır ve
+ * geri sayım donar; saat burada, zamanlayıcı geri çağrısında okunur.
+ */
 export function useDuelRoom(code: string): {
   conn: DuelConnection | null;
   state: DuelState;
+  serverNow: number;
 } {
   const ref = useRef<DuelConnection | null>(null);
   const [state, setState] = useState<DuelState>(INITIAL);
+  const [serverNow, setServerNow] = useState(() => Date.now());
   useEffect(() => {
     if (!code) return;
     const c = new DuelConnection(code);
     ref.current = c;
     const off = c.subscribe(setState);
+    const tick = setInterval(() => setServerNow(c.serverNow()), 100);
     return () => {
+      clearInterval(tick);
       off();
       c.close();
       ref.current = null;
     };
   }, [code]);
-  return { conn: ref.current, state };
+  return { conn: ref.current, state, serverNow };
 }
 
 // ---------------------------------------------------------------- arkadaşlar, davetler, geçmiş

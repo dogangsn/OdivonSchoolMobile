@@ -8,6 +8,13 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.33.0
+- Düello öne çıktı: ana sayfanın en üstünde Düello Arenası kartı (oda kur, kodla katıl, gelen davete tek dokunuşla katıl, galibiyet/seri); misafire de üyelik çağrısıyla gösteriliyor.
+- Düello odası yenilendi: renk geçişli arena, VS lobi, karo karo oda kodu, zıplayan geri sayım, süre halkası, renkli ve şekilli şık kutucukları, "soruyu sen aldın" rozeti, kürsü ve kazanınca konfeti.
+- Senkron düzeltmesi: React Compiler sunucu saati çağrısını önbelleğe aldığı için geri sayım ve süre donabiliyordu; saat artık zamanlayıcıda okunuyor.
+- Bağlantı: sessizce ölen bağlantıyı 7 sn içinde fark edip yeniden bağlanma, en çok 5 sn bekleme, arka plandan dönünce hemen bağlanma, açılışta ping serisiyle daha iyi saat eşitleme.
+- Cevap: çift dokunma tek cevap gönderir, cevap sunucuya ulaşmazsa 2 sn sonra "tekrar dokun" uyarısı, bağlantı yokken açık uyarı.
+
 ## 0.32.0
 - Yeni alt menü: her sekme kendi renginde oyunsu 3B kutucuk (seçilen zıplar, eğilir, parlar); ortada kavisli
   oyukta dönen renk geçişli "sihirli" Keşfet düğmesi. Dokununca titreşim. Yatay tablette yan menü aynı kalır.

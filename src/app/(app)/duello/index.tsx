@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { ArenaBackdrop } from '@/features/duel/arena';
 import { useAuth } from '@/lib/auth';
 import {
   createDuel,
@@ -74,12 +75,22 @@ function Chips<T extends string | number>({
   );
 }
 
+function ArenaStat({ value, label }: { value: number; label: string }) {
+  const s = useStyles();
+  return (
+    <View style={s.arenaStat}>
+      <Text style={s.arenaStatValue}>{value}</Text>
+      <Text style={s.arenaStatLabel}>{label}</Text>
+    </View>
+  );
+}
+
 /** Düello merkezi (web /duello): kodla katıl, davetler, oda kur, geçmiş, arkadaş ligi. */
 export default function DuelHub() {
   const { profile: user } = useAuth();
   const t = useTheme();
   const s = useStyles();
-  const params = useLocalSearchParams<{ kod?: string; sinif?: string }>();
+  const params = useLocalSearchParams<{ kod?: string; sinif?: string; katil?: string }>();
   const teacher = isTeacher(user);
   const uid = user?.uid;
 
@@ -305,32 +316,43 @@ export default function DuelHub() {
       contentContainerStyle={s.content}
       keyboardShouldPersistTaps="handled">
       {/* Kodla katıl */}
-      <Card>
-        <Text style={s.cardTitle}>Kodla katıl</Text>
-        <View style={s.joinRow}>
-          <TextInput
-            value={joinCode}
-            onChangeText={(v) => setJoinCode(v.toUpperCase())}
-            placeholder="K7M4PX"
-            placeholderTextColor={t.c.textFaint}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={8}
-            onSubmitEditing={() => join()}
-            style={s.codeInput}
-            accessibilityLabel="Oda kodu"
-          />
-          <View style={{ width: 110 }}>
-            <Button label="Katıl" icon="enter-outline" onPress={() => join()} />
+      <View style={s.arenaWrap}>
+        <ArenaBackdrop dark={t.mode === 'dark'} fill={false} style={s.arena}>
+          <Text style={s.arenaKicker}>DÜELLO ARENASI</Text>
+          <Text style={s.arenaTitle}>⚔️ Kodla arenaya gir</Text>
+          <View style={s.joinRow}>
+            <TextInput
+              value={joinCode}
+              onChangeText={(v) => setJoinCode(v.toUpperCase())}
+              placeholder="K7M4PX"
+              placeholderTextColor={t.c.textFaint}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={8}
+              onSubmitEditing={() => join()}
+              autoFocus={params.katil === '1'}
+              style={s.codeInput}
+              accessibilityLabel="Oda kodu"
+            />
+            <View style={{ width: 110 }}>
+              <Button label="Katıl" icon="enter-outline" onPress={() => join()} />
+            </View>
           </View>
-        </View>
-        {joinError ? <Text style={s.error}>{joinError}</Text> : null}
-        {dailyLeft != null ? (
-          <Muted>
-            Bugün {dailyLeft}/{FREE_DAILY_DUELS} ücretsiz düello hakkın kaldı.
-          </Muted>
-        ) : null}
-      </Card>
+          {joinError ? <Text style={[s.error, { color: '#fff' }]}>⚠️ {joinError}</Text> : null}
+          {myStats?.played ? (
+            <View style={s.arenaStats}>
+              <ArenaStat value={myStats.wins} label="galibiyet" />
+              <ArenaStat value={myStats.played} label="düello" />
+              <ArenaStat value={myStats.bestStreak} label="en iyi seri" />
+            </View>
+          ) : null}
+          {dailyLeft != null ? (
+            <Text style={s.arenaNote}>
+              Bugün {dailyLeft}/{FREE_DAILY_DUELS} ücretsiz düello hakkın kaldı.
+            </Text>
+          ) : null}
+        </ArenaBackdrop>
+      </View>
 
       {liveInvites.length ? (
         <>
@@ -567,6 +589,21 @@ export default function DuelHub() {
 }
 
 const useStyles = makeStyles((t) => ({
+  arenaWrap: { borderRadius: 24, overflow: 'hidden' },
+  arena: { padding: space.lg, gap: space.md },
+  arenaKicker: { color: '#fde047', fontWeight: '900', fontSize: 12, letterSpacing: 1.5 },
+  arenaTitle: { color: '#fff', fontWeight: '900', fontSize: font.h2 },
+  arenaNote: { color: 'rgba(255,255,255,0.88)', fontWeight: '700', fontSize: font.small },
+  arenaStats: { flexDirection: 'row', gap: space.sm },
+  arenaStat: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
+  arenaStatValue: { color: '#fff', fontWeight: '900', fontSize: font.h2 },
+  arenaStatLabel: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 11 },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
   cardTitle: { fontSize: font.h3, fontWeight: '800', color: t.c.text },
   label: {
@@ -590,16 +627,17 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
     minWidth: 0,
     width: 0,
-    borderWidth: 1.5,
-    borderColor: t.c.border,
+    borderWidth: 0,
+    borderBottomWidth: 4,
+    borderBottomColor: '#c7d2fe',
+    backgroundColor: '#fff',
     borderRadius: radius.md,
     paddingHorizontal: space.md,
     paddingVertical: 12,
     fontSize: 22,
     fontWeight: '900',
     letterSpacing: 4,
-    color: t.c.text,
-    backgroundColor: t.c.surface,
+    color: '#312e81',
   },
   error: { color: t.c.danger, fontWeight: '700' },
   leagueRow: {
