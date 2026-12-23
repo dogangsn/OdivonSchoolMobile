@@ -112,15 +112,20 @@ function ArenaAction({
   gold?: boolean;
   onPress: () => void;
 }) {
+  // PressableScale stili içteki görünüme uygular: genişliği dış sarmalayıcı verir.
   return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={[st.action, gold ? st.actionGold : st.actionGlass]}>
-      <Ionicons name={icon} size={18} color={gold ? '#1f2937' : '#fff'} />
-      <Text style={[st.actionText, { color: gold ? '#1f2937' : '#fff' }]}>{label}</Text>
-    </PressableScale>
+    <View style={{ flex: 1 }}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={[st.action, gold ? st.actionGold : st.actionGlass]}>
+        <Ionicons name={icon} size={18} color={gold ? '#1f2937' : '#fff'} />
+        <Text numberOfLines={1} style={[st.actionText, { color: gold ? '#1f2937' : '#fff' }]}>
+          {label}
+        </Text>
+      </PressableScale>
+    </View>
   );
 }
 
@@ -167,7 +172,6 @@ const st = StyleSheet.create({
   goldText: { fontWeight: '900', color: '#1f2937' },
   row: { flexDirection: 'row', gap: 10 },
   action: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
