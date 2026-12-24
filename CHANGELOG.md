@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.36.0
+- Öğretmen: Ders sunumlarım uygulamanın içinde. Anlatım, soru, anket, açık cevap ve çizim slaytları hazırlanır; "Sınıfta sun" ile telefon kumanda olur, öğrencilerin cevapları ve çizimleri canlı görünür, doğru cevap gösterilir.
+- Evrak paketi: zümre, veli toplantısı, ŞÖK tutanakları, rehberlik planı ve BEP; sınıf seçince öğrenci listesi, başarı ve devamsızlık özeti gelir. Yazdır / PDF ya da Word olarak paylaş.
+- Öğretmen asistanı: ders planı, yazılı soruları, sunum, veli mesajı, rubrik ve etkinlik fikri; üretilen sunum tek dokunuşla sunumlara kaydedilir.
+
 ## 0.35.0
 - Öğretmen: Sınav oluştur (soru bankası, ortak havuz ya da otomatik deneme; sınıflara gönderme) uygulamanın içinde.
 - Yazılı kağıdı: A/B gruplu sınav kağıdı ve cevap anahtarı, telefondan yazdır / PDF.

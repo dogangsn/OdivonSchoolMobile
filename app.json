@@ -2,7 +2,7 @@
   "expo": {
     "name": "Odivon School",
     "slug": "odivon-school",
-    "version": "0.35.0",
+    "version": "0.36.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "odivonschool",
@@ -89,7 +89,8 @@
           "photosPermission": "Optik form okuma, galerideki form fotoğraflarını seçmek için kullanılır.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

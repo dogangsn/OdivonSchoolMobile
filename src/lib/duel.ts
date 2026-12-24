@@ -53,9 +53,16 @@ export async function callApi<O>(name: string, data: unknown): Promise<O> {
   });
   const json = (await res.json().catch(() => null)) as {
     result?: O;
-    error?: { message?: string };
+    error?: { message?: string; status?: string };
   } | null;
-  if (!res.ok || json?.error) throw new Error(json?.error?.message || 'Bir sorun oldu, biraz sonra tekrar dene.');
+  if (!res.ok || json?.error) {
+    const err = new Error(json?.error?.message || 'Bir sorun oldu, biraz sonra tekrar dene.') as Error & {
+      code?: string;
+    };
+    // Callable durumları (RESOURCE_EXHAUSTED …) → "resource-exhausted" (aiErrorMessage bunu bekler).
+    if (json?.error?.status) err.code = json.error.status.toLowerCase().replace(/_/g, '-');
+    throw err;
+  }
   return json?.result as O;
 }
 

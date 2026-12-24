@@ -1,5 +1,7 @@
 import { collection, doc, getDocs, onSnapshot, orderBy, query, setDoc, where } from 'firebase/firestore';
 
+import type { AttendanceDay } from '@/shared/core/attendance';
+import type { ManualColumn } from '@/shared/core/gradebook';
 import { buildTracking, type ClassTracking } from '@/shared/core/tracking';
 import type { ClassMember, ClassProgress, Classroom } from '@/shared/models/classroom';
 
@@ -55,4 +57,16 @@ export async function addGradeColumn(
   const ref = doc(collection(db, `classes/${classId}/grades`));
   await setDoc(ref, { id: ref.id, title: title.trim().slice(0, 60), kind, scores, createdAt: Date.now() });
   return ref.id;
+}
+
+/** Not defteri sütunları (web GradebookService.columns). */
+export async function gradeColumns(classId: string): Promise<ManualColumn[]> {
+  const s = await getDocs(collection(db, `classes/${classId}/grades`));
+  return s.docs.map((d) => d.data() as ManualColumn).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** Yoklama günleri (web AttendanceService.days). */
+export async function attendanceDays(classId: string): Promise<AttendanceDay[]> {
+  const s = await getDocs(collection(db, `classes/${classId}/attendance`));
+  return s.docs.map((d) => d.data() as AttendanceDay).sort((a, b) => b.date.localeCompare(a.date));
 }

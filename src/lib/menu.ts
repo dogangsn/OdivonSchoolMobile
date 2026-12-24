@@ -68,6 +68,9 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/ogretmen/optik': '/ogretmen/optik',
   '/ogretmen/sinav-analizi': '/ogretmen/sinav-analizi',
   '/okul': '/okul',
+  '/ogretmen/sunumlar': '/ogretmen/sunumlar',
+  '/ogretmen/evrak-paketi': '/ogretmen/evrak-paketi',
+  '/ogretmen/asistan': '/ogretmen/asistan',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
@@ -187,6 +190,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (reading && (reading[1] === 'gunun-okumasi' || readingTextById(reading[1]))) return `/okuma/${reading[1]}`;
   const tq = /^\/ogretmen\/sorular\/([\w-]+)$/.exec(clean);
   if (tq && tq[1] !== 'uret') return `/ogretmen/sorular/${tq[1]}`;
+  const deck = /^\/ogretmen\/sunum\/([\w-]+)$/.exec(clean);
+  if (deck) return `/ogretmen/sunum/${deck[1]}`;
   const content = /^\/ogretmen\/icerik\/([\w-]+)$/.exec(clean);
   if (content) return `/ogretmen/icerik/${content[1]}`;
   const minik = /^\/minik\/([\w-]+)$/.exec(clean);
@@ -201,7 +206,9 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (!native || native === '/' || native === '/profil') return null;
   // ?sinif=<id>: sınav oluşturucu ve optik form sınıfı önceden seçer.
   const sinif = /(^|&)sinif=([\w-]+)/.exec(qs);
-  return sinif && (native === '/ogretmen/sinav/yeni' || native === '/ogretmen/optik') ? `${native}?sinif=${sinif[2]}` : native;
+  return sinif && (native === '/ogretmen/sinav/yeni' || native === '/ogretmen/optik')
+    ? `${native}?sinif=${sinif[2]}`
+    : native;
 }
 
 /** Testler ve kapsam kontrolü için: kullanıcının uygulamada ulaşabildiği tüm web yolları. */
