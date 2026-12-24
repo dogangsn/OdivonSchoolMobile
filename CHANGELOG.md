@@ -8,6 +8,9 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.40.1
+- Uygulamadan giriş yapan ya da uygulamayı açan kullanıcının "son görülme" bilgisi yönetim paneline yazılıyor (web ile aynı kural: en fazla 6 saatte bir).
+
 ## 0.40.0
 - Açılış ekranı yenilendi: animasyonlu, ışıklı halka ve yörüngelerle modern yükleme.
 - Öğretmenin sınıf sayfası tamamen uygulamada: ödevler, öğrenciler (şifre sıfırlama, veliye gönderme), mesajlar, not defteri (ölçekli puanlama, e-Okul CSV), yoklama ve oturma planı, takvim ve toplu duyuru, davranış puanı ve veliyle yazışma.

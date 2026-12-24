@@ -1,5 +1,6 @@
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { AppState } from 'react-native';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { loginIdToEmail } from '@/shared/core/student-accounts';
@@ -24,6 +25,19 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+/** Web AuthService.stampLastSeen ile aynı: yönetim panelindeki "son görülme" için en fazla 6 saatte bir. */
+const LAST_SEEN_EVERY_MS = 6 * 60 * 60 * 1000;
+let lastSeenStamped: { uid: string; at: number } | null = null;
+function stampLastSeen(u: AppUser) {
+  const now = Date.now();
+  if (lastSeenStamped?.uid === u.uid && now - lastSeenStamped.at < LAST_SEEN_EVERY_MS) return;
+  if (u.lastSeenAt && now - u.lastSeenAt < LAST_SEEN_EVERY_MS) return;
+  lastSeenStamped = { uid: u.uid, at: now };
+  updateDoc(doc(db, `users/${u.uid}`), { lastSeenAt: now }).catch(() => {
+    // Yalnız ölçüm için; kullanıcıyı rahatsız etme.
+  });
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -47,7 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onSnapshot(
       doc(db, `users/${firebaseUser.uid}`),
       (snap) => {
-        setProfile(snap.exists() ? { ...(snap.data() as AppUser), uid: snap.id } : null);
+        const u = snap.exists() ? ({ ...(snap.data() as AppUser), uid: snap.id } as AppUser) : null;
+        if (u) stampLastSeen(u);
+        setProfile(u);
         setLoading(false);
       },
       (err) => {
@@ -56,6 +72,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
   }, [firebaseUser]);
+
+  // Uygulama arka plandan dönünce de (açık kalan oturumlarda) son görülme tazelenir.
+  useEffect(() => {
+    if (!profile) return;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') stampLastSeen(profile);
+    });
+    return () => sub.remove();
+  }, [profile]);
 
   const value = useMemo<AuthState>(
     () => ({
