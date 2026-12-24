@@ -106,6 +106,8 @@ export default function AppLayout() {
       <Stack.Screen name="osmanli-tarihi/index" options={{ title: 'Osmanlı Tarihi' }} />
       <Stack.Screen name="osmanli-tarihi/[slug]" options={{ title: 'Padişah' }} />
       <Stack.Screen name="simulasyon/[slug]" options={{ title: 'Simülasyon' }} />
+      <Stack.Screen name="canlandirmalar" options={{ title: '3B Canlandırmalar' }} />
+      <Stack.Screen name="canlandirma/[slug]" options={{ title: 'Canlandırma' }} />
       <Stack.Screen name="soru-coz" options={{ title: 'Soru Çöz' }} />
       <Stack.Screen name="evraklar" options={{ title: 'Yıllık plan' }} />
       <Stack.Screen name="program" options={{ title: 'Çalışma programım' }} />

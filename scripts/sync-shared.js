@@ -16,7 +16,16 @@ const WEB = path.resolve(process.env.ODIVON_WEB_DIR || path.join(__dirname, '..'
 const OUT = path.join(__dirname, '..', 'src', 'shared');
 const DIRS = ['core', 'core/exams', 'core/nav', 'models', 'games', 'tools'];
 // Tek tek alınan, saf veri dosyaları (ör. araç kataloğu).
-const FILES = ['features/tools/tool-catalog.ts'];
+const FILES = [
+  'features/tools/tool-catalog.ts',
+  // 3B canlandırma sahneleri: saf three.js; tarayıcıya bağlı Stage yerine mobilde expo-gl Stage'i kullanılır.
+  'features/animations3d/scenes.ts',
+  'features/animations3d/scenes-extra.ts',
+  'features/animations3d/scenes-more.ts',
+  'features/animations3d/scenes-studio.ts',
+];
+// Kopyalanan dosyalarda değiştirilen importlar (web yolu -> mobil karşılığı).
+const REWRITES = [[/from '\.\/stage'/g, "from '@/features/anim3d/stage'"]];
 // Angular bileşeni olan ama tipi kullanılan dosyaların yerine yazılan küçük karşılıklar.
 const STUBS = {
   'core/nav/nav-icons.ts':
@@ -58,7 +67,8 @@ for (const dir of DIRS) {
   }
 }
 function copyOne(rel, text) {
-  const body = header(rel) + text;
+  let body = header(rel) + text;
+  for (const [re, to] of REWRITES) body = body.replace(re, to);
   const dest = path.join(OUT, rel);
   count++;
   if (check) {

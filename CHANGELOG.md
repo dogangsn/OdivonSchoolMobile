@@ -8,6 +8,9 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.37.0
+- 3B Canlandırmalar uygulamanın içinde: Güneş Sistemi, mevsimler, hücre, atom, DNA, dalgalar, fonksiyon yüzeyi, manyetik alan, moleküller, Dünya'nın katmanları, fraktal, kalp, elektrik devresi, prizma ve Ay evreleri. Tek parmakla döndür, iki parmakla yakınlaş, nesneye dokun; sahneler web ile aynı kodu kullanır (expo-gl + three.js).
+
 ## 0.36.0
 - Öğretmen: Ders sunumlarım uygulamanın içinde. Anlatım, soru, anket, açık cevap ve çizim slaytları hazırlanır; "Sınıfta sun" ile telefon kumanda olur, öğrencilerin cevapları ve çizimleri canlı görünür, doğru cevap gösterilir.
 - Evrak paketi: zümre, veli toplantısı, ŞÖK tutanakları, rehberlik planı ve BEP; sınıf seçince öğrenci listesi, başarı ve devamsızlık özeti gelir. Yazdır / PDF ya da Word olarak paylaş.

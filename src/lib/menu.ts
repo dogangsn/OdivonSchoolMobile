@@ -2,6 +2,7 @@ import { getSultanBySlug } from '@/shared/core/ottoman-history';
 import { buildAccountLinks, buildNav, type NavGroup, type NavItem } from '@/shared/core/nav/nav-config';
 import { minikActivity } from '@/shared/core/minik';
 import { SIMULATIONS } from '@/shared/core/simulations';
+import { ANIMATIONS_3D } from '@/shared/core/animations3d';
 import { TOOLS, TOOL_CATEGORIES } from '@/shared/features/tools/tool-catalog';
 import { readingTextById } from '@/shared/games/reading-texts';
 import { isTeacher, type AppUser } from '@/shared/models/user';
@@ -56,6 +57,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/okuma-kurdu': '/okuma-kurdu',
   '/soru-coz': '/soru-coz',
   '/simulasyonlar': '/simulasyonlar',
+  '/canlandirmalar': '/canlandirmalar',
   '/osmanli-tarihi': '/osmanli-tarihi',
   '/minik': '/minik',
   '/ogretmen/icerik': '/ogretmen/icerik',
@@ -198,6 +200,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (minik && minikActivity(minik[1])) return `/minik/${minik[1]}`;
   const sim = /^\/simulasyon\/([\w-]+)$/.exec(clean);
   if (sim && SIMULATIONS.some((x) => x.slug === sim[1])) return `/simulasyon/${sim[1]}`;
+  const anim = /^\/canlandirma\/([\w-]+)$/.exec(clean);
+  if (anim && ANIMATIONS_3D.some((x) => x.slug === anim[1])) return `/canlandirma/${anim[1]}`;
   const sultan = /^\/osmanli-tarihi\/([\w-]+)$/.exec(clean);
   if (sultan && getSultanBySlug(sultan[1])) return `/osmanli-tarihi/${sultan[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
