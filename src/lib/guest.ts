@@ -86,6 +86,7 @@ const MEMBER_ONLY = [
   'oyun/',
   'konu/',
   'duello',
+  'canli',
   'arkadaslar',
   'deneme',
   'yazili',

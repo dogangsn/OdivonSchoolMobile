@@ -7,7 +7,6 @@
   "core/youtube-player.ts",
   "core/youtube-player.spec.ts",
   "games/sound.ts",
-  "core/answer-cards.ts",
   "core/answer-cards.spec.ts",
   "core/xlsx-reader.spec.ts",
   "core/a11y.spec.ts",

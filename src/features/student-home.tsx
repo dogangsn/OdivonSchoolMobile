@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { DuelHomeCard } from '@/features/duel/home-card';
+import { LiveJoinBanner } from '@/features/live/join-banner';
 import { useAuth } from '@/lib/auth';
 import { dueReviewCount } from '@/lib/review';
 import { currentStreak, goalProgress } from '@/shared/core/daily-goal';
@@ -83,6 +84,7 @@ export function StudentHome() {
         }
       />
       <Overlap>
+        {student && profile?.classIds?.length ? <LiveJoinBanner classIds={profile.classIds} /> : null}
         {student ? <DuelHomeCard uid={uid} /> : null}
         {student ? (
           <View style={s.row}>

@@ -42,7 +42,26 @@ export default function AppLayout() {
       />
       <Stack.Screen name="web" options={{ title: '' }} />
       <Stack.Screen name="bildirimler" options={{ title: 'Bildirimler' }} />
-      <Stack.Screen name="sinif/[id]" options={{ title: 'Sınıf' }} />
+      <Stack.Screen name="sinif/[id]/index" options={{ title: 'Sınıf' }} />
+      <Stack.Screen name="sinif/[id]/odev-ver" options={{ title: 'Ödev ver' }} />
+      <Stack.Screen name="sinif/[id]/hesap-ac" options={{ title: 'Öğrenci hesabı aç' }} />
+      <Stack.Screen name="sinif/[id]/kartlar" options={{ title: 'Giriş kartları' }} />
+      <Stack.Screen name="sinif/[id]/rapor" options={{ title: 'Veli raporu' }} />
+      <Stack.Screen name="sinif/[id]/karne-gorusu" options={{ title: 'Karne görüşü' }} />
+      <Stack.Screen name="sinif/[id]/kart-tara" options={{ title: 'Kartla cevap' }} />
+      <Stack.Screen name="sinif/[id]/cevap-kartlari" options={{ title: 'Cevap kartları' }} />
+      <Stack.Screen name="sinif/[id]/canli" options={{ title: 'Canlı yarışma' }} />
+      <Stack.Screen name="sinif/[id]/yazili/[aid]" options={{ title: 'Yazılı değerlendirme' }} />
+      <Stack.Screen name="sinif/[id]/sinav/[aid]" options={{ title: 'Sınav raporu' }} />
+      <Stack.Screen name="sinif/[id]/analiz/index" options={{ title: 'Bireysel analiz' }} />
+      <Stack.Screen name="sinif/[id]/analiz/kayit/[rid]" options={{ title: 'Sonuç girişi' }} />
+      <Stack.Screen name="sinif/[id]/analiz/rapor/[rid]" options={{ title: 'Analiz raporu' }} />
+      <Stack.Screen name="ogretmen/analiz-sablonlari" options={{ title: 'Analiz şablonları' }} />
+      <Stack.Screen name="ogretmen/odev/yeni" options={{ title: 'Ödev oluştur' }} />
+      <Stack.Screen name="fiyatlandirma" options={{ title: 'Paketler' }} />
+      <Stack.Screen name="yasal/[doc]" options={{ title: 'Yasal metinler' }} />
+      <Stack.Screen name="ogretmen/canli/[classId]/[sessionId]" options={{ headerShown: false }} />
+      <Stack.Screen name="canli/[classId]/[sessionId]" options={{ headerShown: false }} />
       <Stack.Screen name="cocuk/[uid]" options={{ title: 'Çocuğum' }} />
       <Stack.Screen name="test/index" options={{ title: 'Konu testleri' }} />
       <Stack.Screen name="test/[id]" options={{ title: 'Test' }} />

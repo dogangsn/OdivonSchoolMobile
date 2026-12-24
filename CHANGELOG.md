@@ -8,6 +8,15 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.40.0
+- Açılış ekranı yenilendi: animasyonlu, ışıklı halka ve yörüngelerle modern yükleme.
+- Öğretmenin sınıf sayfası tamamen uygulamada: ödevler, öğrenciler (şifre sıfırlama, veliye gönderme), mesajlar, not defteri (ölçekli puanlama, e-Okul CSV), yoklama ve oturma planı, takvim ve toplu duyuru, davranış puanı ve veliyle yazışma.
+- Ödev ver ve ödev oluştur (yazılı/video), yazılı değerlendirme, sınav raporu ve telafi, öğrenci hesabı açma, giriş kartları, veli raporu, karne görüşü, cevap kartları ve fotoğrafla kartla cevap, canlı yarışma (öğretmen ekranı ve öğrencinin katılımı).
+- Bireysel Analiz Formu: şablonlar, öğrenci öğrenci sonuç girişi, görüş taslakları ve tek A4 rapor yazdırma.
+- Veli paneli ayrıntılı rapor: zorlandığı kazanımlar, denemeler, son testler, Minik özeti, okul kartı ve öğretmenle yazışma, arkadaşlar ve düellolar.
+- Paketler (fiyatlandırma), KVKK, gizlilik, çerez ve hesap silme metinleri uygulamada.
+- Okulum: e-Okul Excel listesinden toplu öğrenci yükleme ve proforma yazdırma uygulamada.
+
 ## 0.39.0
 - Dinle ve Uygula oyunu uygulamanın içinde: komut sesli okunur, şekillere söylenen sırayla dokunulur.
 - Uygulamada karşılığı olan bir sayfaya giden bağlantı (ör. öğretmen kütüphanesinden sunum) artık web görünümü yerine uygulama ekranını açar.

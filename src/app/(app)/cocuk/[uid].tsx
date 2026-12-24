@@ -2,13 +2,17 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { loadChildOverview, type ChildOverview } from '@/lib/parent';
+import { router } from 'expo-router';
+
+import { ChildFriends } from '@/features/parent/child-friends';
+import { ChildSchool } from '@/features/parent/child-school';
+import { loadChildDetails, loadChildOverview, type ChildDetails, type ChildOverview } from '@/lib/parent';
 import { levelForXp } from '@/shared/games/scoring';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, ProgressBar, StatTile } from '@/ui';
-import { openWeb } from '@/ui/section-list';
 
+const dateLabel = (at: number) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 const DAY_NAMES = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
 
 /** Son 7 günün kısa adları, en eski önce (weekSummary.activeDays ile aynı sıra). */
@@ -23,6 +27,7 @@ function lastSevenDays(now = new Date()): string[] {
 export default function ChildScreen() {
   const { uid, name } = useLocalSearchParams<{ uid: string; name?: string }>();
   const [data, setData] = useState<ChildOverview | null>(null);
+  const [more, setMore] = useState<ChildDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme();
@@ -31,7 +36,9 @@ export default function ChildScreen() {
   const load = useCallback(async () => {
     try {
       setError(null);
-      setData(await loadChildOverview(uid));
+      const o = await loadChildOverview(uid);
+      setData(o);
+      setMore(await loadChildDetails(uid, o.user, o.weak));
     } catch (err) {
       console.warn('[child] overview', err);
       setError('Bilgiler yüklenemedi.');
@@ -65,7 +72,69 @@ export default function ChildScreen() {
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!data && !error ? <ActivityIndicator color={t.c.primary} /> : null}
 
-      {data && w ? (
+      {data && more ? (
+        <Muted>
+          {more.minik ? 'Okul öncesi (Minik)' : data.user?.gradeLevel ? `${data.user.gradeLevel}. sınıf` : 'Öğrenci'} ·{' '}
+          {more.premium ? 'Pro üye' : 'Ücretsiz paket'}
+        </Muted>
+      ) : null}
+
+      {more?.minik ? (
+        <>
+          <View style={styles.stats}>
+            <StatTile
+              index={1}
+              value={more.minik.stars}
+              label="yıldız"
+              icon="star"
+              fg={t.c.warning}
+              bg={t.c.warningSoft}
+            />
+            <StatTile
+              index={2}
+              value={more.minik.minutes}
+              label="dakika (7 gün)"
+              icon="time"
+              fg={t.c.primary}
+              bg={t.c.primarySoft}
+            />
+            <StatTile
+              index={3}
+              value={more.minik.activeDays}
+              label="gün oynadı"
+              icon="calendar"
+              fg={t.c.success}
+              bg={t.c.successSoft}
+            />
+          </View>
+          <Card>
+            <Text style={styles.cardTitle}>Minik etkinlikleri</Text>
+            {more.minik.acts.map((x) => (
+              <View key={x.a.id} style={styles.rowBetween}>
+                <Text style={styles.subject}>
+                  {x.a.emoji} {x.a.title} <Text style={styles.faint}>{x.a.area}</Text>
+                </Text>
+                <Muted>
+                  {x.played} kez · {'★'.repeat(Math.min(3, x.best))}
+                  {'☆'.repeat(Math.max(0, 3 - x.best))}
+                </Muted>
+              </View>
+            ))}
+          </Card>
+          <Card>
+            <Text style={styles.cardTitle}>
+              💡 Bu hafta evde: {more.minik.suggest.emoji} {more.minik.suggest.title}
+            </Text>
+            <Text style={styles.tip}>{more.minik.suggest.home}</Text>
+            <Muted>
+              Günlük oyun süresini ve sesi, çocuğunuzun cihazında Minik ekranındaki “Veli köşesi”nden
+              ayarlayabilirsiniz.
+            </Muted>
+          </Card>
+        </>
+      ) : null}
+
+      {data && w && !more?.minik ? (
         <>
           <Card>
             <Text style={styles.cardTitle}>Bu hafta {activeCount} gün çalıştı</Text>
@@ -80,7 +149,14 @@ export default function ChildScreen() {
           </Card>
 
           <View style={styles.stats}>
-            <StatTile index={1} value={w.tests} label={`test · ${w.questions} soru`} icon="document-text" fg={t.c.primary} bg={t.c.primarySoft} />
+            <StatTile
+              index={1}
+              value={w.tests}
+              label={`test · ${w.questions} soru`}
+              icon="document-text"
+              fg={t.c.primary}
+              bg={t.c.primarySoft}
+            />
             <StatTile
               index={2}
               value={w.pct === null ? '–' : `%${w.pct}`}
@@ -127,12 +203,130 @@ export default function ChildScreen() {
             </Card>
           ) : null}
 
+          {more ? (
+            <Card>
+              <Text style={styles.cardTitle}>Zorlandığı kazanımlar</Text>
+              {more.premium ? (
+                more.weak.length ? (
+                  more.weak.map((k) => (
+                    <View key={k.code} style={styles.weak}>
+                      <Text style={[styles.weakPct, { color: pctColor(t, k.pct) }]}>%{k.pct}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.subject}>{k.text}</Text>
+                        <Text style={styles.faint}>
+                          {k.topic ? `${k.topic} · ` : ''}
+                          {k.code}
+                        </Text>
+                      </View>
+                    </View>
+                  ))
+                ) : (
+                  <Muted>Şu an zayıf kazanım görünmüyor. 🎉</Muted>
+                )
+              ) : (
+                <>
+                  <Muted>
+                    🔒 {more.weak.length ? `${more.weak.length} kazanımda zorlanıyor.` : 'Kazanım bazında analiz'}{' '}
+                    Ayrıntılar Pro pakette. Paketi çocuğunuzun hesabıyla giriş yaparak alabilirsiniz.
+                  </Muted>
+                  <Button
+                    label="Pro'yu incele"
+                    icon="sparkles-outline"
+                    variant="ghost"
+                    onPress={() => router.push('/fiyatlandirma')}
+                  />
+                </>
+              )}
+            </Card>
+          ) : null}
+
           <Card>
             <Text style={styles.cardTitle}>Akıllı tekrar</Text>
-            <Muted>{data.due ? `${data.due} soru tekrar bekliyor.` : 'Bekleyen tekrar yok.'}</Muted>
+            <Muted>{data.due ? `🧠 ${data.due} soru tekrar bekliyor.` : 'Bekleyen tekrar yok.'}</Muted>
           </Card>
 
-          <Button variant="ghost" icon="open-outline" label="Ayrıntılı rapor" onPress={() => openWeb('/veli', 'Veli paneli')} />
+          {more && (more.denemeler.length || more.weekly.length) ? (
+            <Card>
+              <Text style={styles.cardTitle}>
+                📝 Deneme sonuçları
+                {more.denemeler.some((d) => d.isNew) ? `  · ${more.denemeler.filter((d) => d.isNew).length} yeni` : ''}
+              </Text>
+              {more.denemeler.map((d) => (
+                <View key={d.id} style={[styles.deneme, d.isNew && { borderColor: t.c.primary }]}>
+                  <View style={styles.rowBetween}>
+                    <Text style={[styles.subject, { flex: 1 }]} numberOfLines={1}>
+                      {d.icon} {d.title}
+                    </Text>
+                    <Text style={styles.faint}>{dateLabel(d.finishedAt)}</Text>
+                  </View>
+                  <Text style={styles.subject}>
+                    <Text style={{ color: t.c.primary, fontWeight: '900' }}>{d.net} net</Text>{' '}
+                    <Text style={styles.faint}>
+                      {d.correct}D {d.wrong}Y {d.empty}B / {d.total}
+                      {d.score
+                        ? ` · ${d.scoreKind === 'lgs' ? 'LGS puanı' : d.scoreKind === 'kpss' ? 'KPSS P3' : 'TYT puanı'} ${d.score}`
+                        : ''}
+                    </Text>
+                    {d.delta !== null ? (
+                      <Text
+                        style={{
+                          color: d.delta > 0 ? t.c.success : d.delta < 0 ? t.c.danger : t.c.textMuted,
+                          fontWeight: '800',
+                        }}>
+                        {'  '}
+                        {d.delta > 0 ? '▲ +' : d.delta < 0 ? '▼ ' : ''}
+                        {d.delta} net
+                      </Text>
+                    ) : null}
+                  </Text>
+                  {d.weak.length ? <Text style={styles.faint}>Çalışması gereken: {d.weak.join(', ')}</Text> : null}
+                  {d.rushed >= 3 ? (
+                    <Text style={styles.faint}>
+                      ⚡ {d.rushed} soruyu acele edip yanlış yapmış; soruyu sonuna kadar okumasını hatırlatabilirsiniz.
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+              {more.weekly.map((m) => (
+                <View key={m.examId} style={styles.deneme}>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.subject}>🏆 Haftalık deneme · {m.week}</Text>
+                    <Text style={styles.faint}>{dateLabel(m.createdAt)}</Text>
+                  </View>
+                  <Text style={styles.subject}>
+                    <Text style={{ color: t.c.primary, fontWeight: '900' }}>{m.net} net</Text>{' '}
+                    <Text style={styles.faint}>
+                      {m.correct}D {m.wrong}Y {m.empty}B
+                    </Text>
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
+          <ChildSchool
+            childUid={uid}
+            childName={data.user?.displayName ?? name ?? ''}
+            classIds={data.user?.classIds ?? []}
+          />
+          <ChildFriends childUid={uid} childName={data.user?.displayName ?? name ?? ''} />
+
+          {more?.lastTests.length ? (
+            <Card>
+              <Text style={styles.cardTitle}>Son testler</Text>
+              {more.lastTests.map((a) => (
+                <View key={a.id} style={styles.rowBetween}>
+                  <Text style={styles.faint}>{dateLabel(a.startedAt)}</Text>
+                  <Text style={[styles.subject, { flex: 1 }]} numberOfLines={1}>
+                    {a.subject}
+                  </Text>
+                  <Text style={{ fontWeight: '900', color: pctColor(t, a.successRate) }}>
+                    {a.correctCount}/{a.totalCount}
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          ) : null}
         </>
       ) : null}
     </ScrollView>
@@ -154,4 +348,8 @@ const useStyles = makeStyles((t) => ({
   tip: { fontSize: font.body, color: t.c.text, lineHeight: 22 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
   subject: { fontSize: font.body, fontWeight: '600', color: t.c.text },
+  faint: { fontSize: font.small, color: t.c.textMuted, fontWeight: '600' },
+  weak: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 4 },
+  weakPct: { fontSize: font.h3, fontWeight: '900', width: 52 },
+  deneme: { gap: 2, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: t.c.border },
 }));

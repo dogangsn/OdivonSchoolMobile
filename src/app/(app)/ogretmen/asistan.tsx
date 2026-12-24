@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/features/tools/kit';
 import { useAuth } from '@/lib/auth';
+import { setWrittenDraft } from '@/lib/drafts';
 import { callApi } from '@/lib/duel';
 import { saveDeck } from '@/lib/presentation';
 import { aiErrorMessage } from '@/shared/core/ai-errors';
@@ -13,7 +14,6 @@ import type { Slide } from '@/shared/models/presentation';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, PressableScale } from '@/ui';
-import { openWeb } from '@/ui/section-list';
 
 type Task = 'plan' | 'written' | 'deck' | 'parent' | 'rubric' | 'activity' | 'chat';
 interface Reply {
@@ -270,9 +270,16 @@ export default function TeacherAssistantScreen() {
           ))}
           <Button
             variant="ghost"
-            label="Yazılı ödev olarak ver (web)"
-            icon="open-outline"
-            onPress={() => openWeb('/ogretmen/odev/yeni?tur=yazili', 'Yazılı ödev')}
+            label="Yazılı ödev olarak ver"
+            icon="send-outline"
+            onPress={() => {
+              setWrittenDraft({
+                title: topic,
+                subject,
+                prompts: (reply.written ?? []).map((q) => ({ prompt: q.prompt, points: q.points })),
+              });
+              router.push({ pathname: '/ogretmen/odev/yeni', params: { tur: 'yazili', taslak: '1' } });
+            }}
           />
         </Card>
       ) : null}

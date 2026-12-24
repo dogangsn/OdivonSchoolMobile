@@ -212,6 +212,31 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const sultan = /^\/osmanli-tarihi\/([\w-]+)$/.exec(clean);
   if (sultan && getSultanBySlug(sultan[1])) return `/osmanli-tarihi/${sultan[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
+  // Öğretmen sınıf sayfası ve alt sayfaları (web /ogretmen/sinif/:id/...) → native /sinif/:id/...
+  const cls = /^\/ogretmen\/sinif\/([\w-]+)(\/.*)?$/.exec(clean);
+  if (cls) {
+    const sub = cls[2] ?? '';
+    if (
+      /^(\/(karne-gorusu|analiz|kart-tara|cevap-kartlari|kartlar|rapor|hesap-ac|odev-ver|canli))?$/.test(sub) ||
+      /^\/(sinav|yazili)\/[\w-]+$/.test(sub) ||
+      /^\/analiz\/(kayit|rapor)\/[\w-]+$/.test(sub)
+    ) {
+      const ogr = /(^|&)ogrenci=([\w-]+)/.exec(qs);
+      return `/sinif/${cls[1]}${sub}${sub === '/rapor' && ogr ? `?ogrenci=${ogr[2]}` : ''}`;
+    }
+  }
+  if (clean === '/ogretmen/odev/yeni') return qs ? `/ogretmen/odev/yeni?${qs}` : '/ogretmen/odev/yeni';
+  if (clean === '/ogretmen/analiz-sablonlari') return '/ogretmen/analiz-sablonlari';
+  const legal: Record<string, string> = {
+    '/kvkk': 'kvkk',
+    '/gizlilik': 'gizlilik',
+    '/cerez-politikasi': 'cerez',
+    '/hesap-silme': 'hesap-silme',
+  };
+  if (legal[clean]) return `/yasal/${legal[clean]}`;
+  if (clean === '/fiyatlandirma') return '/fiyatlandirma';
+  const live = /^\/(ogretmen\/)?canli\/([\w-]+)\/([\w-]+)$/.exec(clean);
+  if (live) return `/${live[1] ?? ''}canli/${live[2]}/${live[3]}`;
   // Ana sayfa karşılığı web'deki öğretmen panelidir; o WebView'da kalır.
   const native = NATIVE_ROUTES[clean];
   if (!native || native === '/' || native === '/profil') return null;

@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip } from '@/features/tools/kit';
+import { SchoolUpload } from '@/features/school-upload';
+import { Chip, esc, printSheet } from '@/features/tools/kit';
 import { useAuth } from '@/lib/auth';
 import {
   applySchool,
@@ -28,6 +29,7 @@ import type { Classroom } from '@/shared/models/classroom';
 import {
   SCHOOL_STATUS_LABEL,
   schoolActive,
+  proformaTotals,
   type School,
   type SchoolInvoice,
   type SchoolStaff,
@@ -36,7 +38,6 @@ import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, Card, Muted, ProgressBar, PressableScale } from '@/ui';
 import { showDialog } from '@/ui/dialog';
-import { openWeb } from '@/ui/section-list';
 
 type Tab = 'genel' | 'siniflar' | 'yukle' | 'fatura';
 const fmtDate = (ms: number) =>
@@ -462,21 +463,16 @@ export default function SchoolScreen() {
             {tab === 'yukle' ? (
               <Card>
                 <Text style={s.h3}>Toplu öğrenci yükleme</Text>
-                <Muted>
-                  e-Okul’dan indirilen Excel sınıf listesiyle tüm öğrencilerin hesabı tek seferde açılır. Dosya seçme ve
-                  giriş kartı yazdırma bilgisayarda daha rahat olduğu için bu adım web sayfasında; buradan da
-                  açabilirsiniz.
-                </Muted>
-                <Text style={s.bold}>
-                  1. e-Okul → Öğrenci İşlemleri → Sınıf Listesi’ni Excel (.xlsx) olarak indirin.{'\n'}2. Sütunlar: Adı,
-                  Soyadı (ya da Adı Soyadı), Sınıfı/Şubesi.{'\n'}3. “Toplu öğrenci yükleme” sekmesinde dosyayı seçip
-                  hesapları oluşturun.
-                </Text>
-                <Button
-                  label="Yükleme sayfasını aç"
-                  icon="cloud-upload-outline"
-                  onPress={() => openWeb('/okul?web=1', 'Toplu öğrenci yükleme')}
-                />
+                {user ? (
+                  <SchoolUpload
+                    user={user}
+                    school={school ?? null}
+                    active={active}
+                    classes={classes}
+                    seatUids={new Set(seats.map((x) => x.uid))}
+                    freeSeats={freeSeats}
+                  />
+                ) : null}
               </Card>
             ) : null}
 
@@ -509,12 +505,20 @@ export default function SchoolScreen() {
                     ) : null}
                   </View>
                 ))}
-                <Button
-                  variant="ghost"
-                  label="Proforma fatura (web)"
-                  icon="document-text-outline"
-                  onPress={() => openWeb('/okul?web=1', 'Okulum')}
-                />
+                <Text style={s.h3}>Proforma fatura</Text>
+                {school.unitPrice ? (
+                  <>
+                    <Muted>Satın alma onayı için yazdırın ya da PDF olarak kaydedin.</Muted>
+                    <Button
+                      label="Proforma yazdır"
+                      icon="print-outline"
+                      variant="ghost"
+                      onPress={() => printProforma(school)}
+                    />
+                  </>
+                ) : (
+                  <Muted>Öğrenci başı fiyat lisans onayında belirlenir; sonra proforma buradan yazdırılır.</Muted>
+                )}
               </Card>
             ) : null}
           </>
@@ -656,3 +660,31 @@ const useStyles = makeStyles((t) => ({
   small: { borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   smallText: { fontWeight: '800', fontSize: 12 },
 }));
+
+const money = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Web SchoolPage proforma bölümünün yazdırma karşılığı. */
+function printProforma(school: School) {
+  const seats = school.seats || school.studentCount || 0;
+  const p = proformaTotals(seats, school.unitPrice ?? 0);
+  const b = school.billing;
+  const body = `<h1>PROFORMA FATURA</h1><p class="name">Tarih: ${esc(
+    new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+  )}</p>
+<div class="grid"><div><h3>Satıcı</h3><p>OdivonSchool<br/>odivonschool.com</p></div><div><h3>Alıcı</h3><p>${esc(
+    b.title || school.name
+  )}<br/>${esc(b.address)}<br/>V.D.: ${esc(b.taxOffice)} · VKN/TCKN: ${esc(b.taxNo)}</p></div></div>
+<table><thead><tr><th>Açıklama</th><th>Miktar</th><th>Birim fiyat</th><th>Tutar</th></tr></thead><tbody>
+<tr><td>OdivonSchool Okul Lisansı (Pro), 12 ay</td><td>${seats} öğrenci</td><td>${money(school.unitPrice ?? 0)} ₺</td><td>${money(p.net)} ₺</td></tr></tbody>
+<tfoot><tr><td colspan="3">KDV (%20)</td><td>${money(p.vat)} ₺</td></tr><tr><td colspan="3"><b>Genel toplam</b></td><td><b>${money(
+    p.total
+  )} ₺</b></td></tr></tfoot></table>
+<p class="small">Bu belge bilgi amaçlıdır, mali değeri yoktur. Resmî fatura ödeme sonrası e-Arşiv/e-Fatura olarak düzenlenir.</p>`;
+  return printSheet(
+    'Proforma fatura',
+    body,
+    `.grid{display:flex;gap:24px;margin:16px 0}.grid div{flex:1}h3{margin:0 0 4px;font-size:13px;color:#475569}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}
+tfoot td{font-weight:600}.small{font-size:11px;color:#64748b;margin-top:16px}`
+  );
+}

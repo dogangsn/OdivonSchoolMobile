@@ -1,14 +1,11 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { FLAG_LABELS, loadTracking, watchClass } from '@/lib/teacher';
+import { FLAG_LABELS, loadTracking } from '@/lib/teacher';
 import type { ClassTracking, StudentRow } from '@/shared/core/tracking';
-import type { Classroom } from '@/shared/models/classroom';
 import { font, pctColor, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, Card, Muted, ProgressBar, StatTile } from '@/ui';
-import { openWeb } from '@/ui/section-list';
+import { Card, Muted, ProgressBar, StatTile } from '@/ui';
 
 function lastSeen(r: StudentRow): string {
   if (r.daysInactive === null) return 'Hiç girmedi';
@@ -17,17 +14,13 @@ function lastSeen(r: StudentRow): string {
   return `${r.daysInactive} gün önce`;
 }
 
-export default function ClassScreen() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
-  const [cls, setCls] = useState<Classroom | null>(null);
+/** Sınıf sayfasının Takip sekmesi: özet, zorlanılan konular, öğrenci satırları. */
+export function TrackingTab({ id, reload }: { id: string; reload: number }) {
   const [tracking, setTracking] = useState<ClassTracking | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const t = useTheme();
   const styles = useStyles();
   const pc = (p: number | null) => pctColor(t, p);
-
-  useEffect(() => watchClass(id, setCls), [id]);
 
   const load = useCallback(async () => {
     try {
@@ -40,44 +33,14 @@ export default function ClassScreen() {
   }, [id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void load();
+  }, [load, reload]);
 
   const s = tracking?.summary;
   const rows = tracking ? [...tracking.rows].sort((a, b) => b.flags.length - a.flags.length || a.name.localeCompare(b.name, 'tr')) : [];
 
   return (
-    <ScrollView
-      style={{ backgroundColor: t.c.background }}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          tintColor={t.c.primary}
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await load();
-            setRefreshing(false);
-          }}
-        />
-      }>
-      <Stack.Screen options={{ title: cls?.name ?? name ?? 'Sınıf' }} />
-
-      {cls ? (
-        <Card index={0}>
-          <Text style={styles.cardTitle}>Sınıf kodu: {cls.joinCode}</Text>
-          <Muted>Öğrenciler uygulamada ya da sitede bu kodla sınıfa katılır.</Muted>
-          <Button
-            variant="ghost"
-            icon="share-outline"
-            label="Kodu paylaş"
-            onPress={() =>
-              Share.share({ message: `${cls.name} sınıfına katılmak için Odivon School'da bu kodu gir: ${cls.joinCode}` })
-            }
-          />
-        </Card>
-      ) : null}
-
+    <View style={{ gap: space.md }}>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!tracking && !error ? <ActivityIndicator color={t.c.primary} /> : null}
 
@@ -146,8 +109,7 @@ export default function ClassScreen() {
         </Card>
       ) : null}
 
-      <Button variant="ghost" icon="open-outline" label="Ödevler, mesajlar ve raporlar" onPress={() => openWeb(`/ogretmen/sinif/${id}`, cls?.name ?? 'Sınıf')} />
-    </ScrollView>
+    </View>
   );
 }
 

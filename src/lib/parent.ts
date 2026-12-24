@@ -11,7 +11,20 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
-import { dueCards, weakestOutcomes } from '@/shared/core/learning';
+import { categoryById } from '@/lib/study';
+import { denemeSummaries, type DenemeDoc, type DenemeSummaryRow } from '@/shared/core/deneme';
+import { dueCards, outcomeKey, weakestOutcomes } from '@/shared/core/learning';
+import {
+  MINIK_ACTIVITIES,
+  emptyProgress,
+  weeklySummary as minikWeekly,
+  type MinikActivity,
+  type MinikProgress,
+} from '@/shared/core/minik';
+import type { MockResult } from '@/shared/core/mock-exam';
+import { localDay } from '@/shared/games/scoring';
+import type { ClassInfo } from '@/shared/models/family';
+import { hasPremium } from '@/shared/models/subscription';
 import {
   normalizeParentCode,
   parentTips,
@@ -143,4 +156,119 @@ export function radarSummary(cards: ReviewCard[]): { notYet: number; root: strin
   }
   const root = [...roots.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   return { notYet, root };
+}
+
+// ---------------------------------------------------------------------------
+// Ayrıntılı rapor (web /veli parent-home): son testler, denemeler, kazanım metinleri, Minik.
+
+export interface ChildDetails {
+  lastTests: TestAttempt[];
+  denemeler: DenemeSummaryRow[];
+  weekly: MockResult[];
+  weak: { code: string; text: string; topic: string; pct: number }[];
+  premium: boolean;
+  minik: {
+    minutes: number;
+    activeDays: number;
+    stars: number;
+    suggest: MinikActivity;
+    acts: { a: MinikActivity; played: number; best: number }[];
+  } | null;
+}
+
+export async function loadChildDetails(
+  childUid: string,
+  user: AppUser | null,
+  weak: OutcomeStat[]
+): Promise<ChildDetails> {
+  const safe = async <T>(p: Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await p;
+    } catch (err) {
+      console.warn('[parent] details read failed', err);
+      return fallback;
+    }
+  };
+  const seat = await safe(
+    getDoc(doc(db, `schoolSeats/${childUid}`)).then((s) =>
+      s.exists() ? (s.data() as { schoolId: string; schoolName: string; expiresAt: number }) : null
+    ),
+    null
+  );
+  const premium = hasPremium(
+    user && seat
+      ? { ...user, schoolLicense: { schoolId: seat.schoolId, schoolName: seat.schoolName, expiresAt: seat.expiresAt } }
+      : user
+  );
+  if (user?.gradeLevel === 'okuloncesi') {
+    const p =
+      (await safe(
+        getDoc(doc(db, `users/${childUid}/minik/progress`)).then((s) =>
+          s.exists() ? (s.data() as MinikProgress) : null
+        ),
+        null
+      )) ?? emptyProgress();
+    const w = minikWeekly(p, localDay(new Date()));
+    return {
+      lastTests: [],
+      denemeler: [],
+      weekly: [],
+      weak: [],
+      premium,
+      minik: {
+        ...w,
+        stars: p.stars,
+        acts: MINIK_ACTIVITIES.map((a) => ({ a, played: p.acts[a.id]?.played ?? 0, best: p.acts[a.id]?.best ?? 0 })),
+      },
+    };
+  }
+  const [tests, denemeler, weekly] = await Promise.all([
+    safe(
+      getDocs(
+        query(collection(db, 'testAttempts'), where('userId', '==', childUid), orderBy('startedAt', 'desc'), limit(5))
+      ).then((s) => s.docs.map((d) => ({ ...(d.data() as TestAttempt), id: d.id }))),
+      [] as TestAttempt[]
+    ),
+    safe(
+      getDocs(query(collection(db, `users/${childUid}/denemeler`), orderBy('createdAt', 'desc'), limit(20))).then((s) =>
+        s.docs.map((d) => ({ ...(d.data() as DenemeDoc), id: d.id }))
+      ),
+      [] as (DenemeDoc & { id: string })[]
+    ),
+    safe(
+      getDocs(
+        query(collection(db, 'mockResults'), where('uid', '==', childUid), orderBy('createdAt', 'desc'), limit(5))
+      ).then((s) => s.docs.map((d) => d.data() as MockResult)),
+      [] as MockResult[]
+    ),
+  ]);
+  const cats = new Map<string, Awaited<ReturnType<typeof categoryById>>>();
+  for (const w of weak)
+    if (!cats.has(w.categoryId)) cats.set(w.categoryId, await safe(categoryById(w.categoryId), null));
+  return {
+    lastTests: tests,
+    denemeler: denemeSummaries(denemeler, Date.now()),
+    weekly,
+    premium,
+    minik: null,
+    weak: weak.map((w) => {
+      const cat = cats.get(w.categoryId);
+      const o = cat?.outcomes?.find((x) => outcomeKey(x.code) === outcomeKey(w.code));
+      return {
+        code: w.code,
+        text: o?.text ?? w.code,
+        topic: cat ? `${cat.subject} · ${cat.topic}` : '',
+        pct: Math.round((w.correct / Math.max(1, w.total)) * 100),
+      };
+    }),
+  };
+}
+
+/** classes/{id}/public/info: velinin okuyabildiği sınıf adı ve öğretmeni (web FamilyService.classInfo). */
+export function watchClassInfo(classId: string, cb: (i: ClassInfo | null) => void) {
+  return onSnapshot(
+    doc(db, `classes/${classId}/public/info`),
+    (s) => cb(s.exists() ? (s.data() as ClassInfo) : null),
+    () => cb(null)
+  );
 }
