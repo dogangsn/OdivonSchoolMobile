@@ -20,7 +20,7 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
-import { questionsForCategory } from '@/lib/study';
+import { allCategories, sampleQuestions } from '@/lib/read-cache';
 import {
   assemble,
   matchesSubjects,
@@ -45,13 +45,32 @@ export type DenemeRow = DenemeDoc & { id: string };
 /** Bir sınıfın denemesinin çektiği konular (lise: 9. sınıftan bu sınıfa kadar). */
 export function denemeCategories(all: TestCategory[], grade: number): TestCategory[] {
   if (grade === 0) return all.filter((c) => c.level === 'kpss');
-  if (grade >= 9) return all.filter((c) => c.level === 'lise' && (!c.grades?.length || c.grades.some((g) => g <= grade)));
+  if (grade >= 9)
+    return all.filter((c) => c.level === 'lise' && (!c.grades?.length || c.grades.some((g) => g <= grade)));
   return categoriesForGrade(all, grade);
 }
 
-async function allCategories(): Promise<TestCategory[]> {
-  const snap = await getDocs(collection(db, 'categories'));
-  return snap.docs.map((d) => ({ ...(d.data() as TestCategory), id: d.id }));
+/** En az bu kadar soru okunur; rotasyon görülmemiş soruyu bu pencereden seçer. */
+const SAMPLE_MIN = 6;
+
+/**
+ * Her konunun vermesi gerekebilecek soru sayısı (web sampleDemand ile aynı): içinde
+ * olduğu her bölümdeki payı, rotasyon ve ödünç alma için 3 katı.
+ */
+export function sampleDemand(sessions: SessionSpec[], cats: { id: string; subject: string }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of sessions)
+    for (const x of s.sections)
+      for (const p of x.parts) {
+        const inPart = cats.filter((c) =>
+          p.categoryIds ? p.categoryIds.includes(c.id) : matchesSubjects(c.subject, p.subjects)
+        );
+        if (!inPart.length) continue;
+        const share = Math.ceil(p.count / inPart.length);
+        for (const c of inPart) out.set(c.id, (out.get(c.id) ?? 0) + share);
+      }
+  for (const [id, n] of out) out.set(id, Math.max(SAMPLE_MIN, n * 3));
+  return out;
 }
 
 async function seenMap(uid: string, categoryId: string): Promise<SeenMap> {
@@ -68,10 +87,22 @@ async function pool(sessions: SessionSpec[], grade: number, uid: string): Promis
   const subjects = sessions.flatMap((s) => s.sections.flatMap((x) => x.parts.flatMap((p) => p.subjects)));
   const ids = new Set(sessions.flatMap((s) => s.sections.flatMap((x) => x.parts.flatMap((p) => p.categoryIds ?? []))));
   const cats = denemeCategories(all, grade).filter((c) => ids.has(c.id) || matchesSubjects(c.subject, subjects));
+  const demand = sampleDemand(sessions, cats);
   const list = await Promise.all(
     cats.map(async (c): Promise<PoolCategory> => {
-      const [qs, seen] = await Promise.all([questionsForCategory(c.id).catch(() => [] as Question[]), seenMap(uid, c.id)]);
-      return { id: c.id, subject: c.subject, topic: c.topic, order: c.order ?? 0, questions: qs.map((q) => ({ id: q.id })), seen };
+      // Konu başına gerekenin birkaç katı okunur (tam havuz değil): TYT denemesi ~115 konu.
+      const [qs, seen] = await Promise.all([
+        sampleQuestions(c.id, demand.get(c.id) ?? SAMPLE_MIN).catch(() => [] as Question[]),
+        seenMap(uid, c.id),
+      ]);
+      return {
+        id: c.id,
+        subject: c.subject,
+        topic: c.topic,
+        order: c.order ?? 0,
+        questions: qs.map((q) => ({ id: q.id })),
+        seen,
+      };
     })
   );
   return list.filter((c) => c.questions.length > 0);

@@ -9,6 +9,7 @@ import {
   addDoc,
   collection,
   doc,
+  documentId,
   getCountFromServer,
   getDoc,
   getDocs,
@@ -24,18 +25,33 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
+import { allCategories, approvedQuestions } from '@/lib/read-cache';
 import { applyStudy, FREE_MAX_FREEZES, PREMIUM_MAX_FREEZES, type DailyResult } from '@/shared/core/daily-goal';
 import { isUnlimited } from '@/shared/core/entitlements';
 import { nextCard, outcomeDeltas } from '@/shared/core/learning';
 import { isoWeekKey } from '@/shared/core/live-scoring';
-import { pickRotating, seenUpdates, type RotationPick, type SeenAnswer, type SeenMap } from '@/shared/core/question-rotation';
+import {
+  pickRotating,
+  seenUpdates,
+  type RotationPick,
+  type SeenAnswer,
+  type SeenMap,
+} from '@/shared/core/question-rotation';
 import { entryFromOutcome } from '@/shared/core/tracking';
 
 type ProgressEntry = ReturnType<typeof entryFromOutcome>;
 import { isoWeekId, tierForTotalXp, type WeeklyLeagueEntry } from '@/shared/core/weekly-league';
 import type { GameOutcome, GameResultDoc, GameReward } from '@/shared/games/game-models';
 import { levelForXp, levelProgress, newBadges, xpForOutcome } from '@/shared/games/scoring';
-import type { AnsweredPoolQuestion, OutcomeStat, OutcomeStatsDoc, RadarStatus, ReviewCard, WrongReason, WrongSource } from '@/shared/models/learning';
+import type {
+  AnsweredPoolQuestion,
+  OutcomeStat,
+  OutcomeStatsDoc,
+  RadarStatus,
+  ReviewCard,
+  WrongReason,
+  WrongSource,
+} from '@/shared/models/learning';
 import type { Question } from '@/shared/models/question';
 import type { TestAttempt } from '@/shared/models/test-attempt';
 import type { TestCategory } from '@/shared/models/test-category';
@@ -46,16 +62,13 @@ const MAX_SAVED_MISTAKES = 20;
 
 // ---------------------------------------------------------------- kategoriler
 
+/** Kategoriler tek belgelik katalogdan, 12 saat önbellekli (bkz. read-cache.ts). */
 export async function categoriesByLevel(level: string): Promise<TestCategory[]> {
-  const snap = await getDocs(query(collection(db, 'categories'), where('level', '==', level)));
-  return snap.docs
-    .map((d) => ({ ...(d.data() as TestCategory), id: d.id }))
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return (await allCategories()).filter((c) => c.level === level).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 export async function categoryById(id: string): Promise<TestCategory | null> {
-  const snap = await getDoc(doc(db, `categories/${id}`));
-  return snap.exists() ? { ...(snap.data() as TestCategory), id: snap.id } : null;
+  return (await allCategories()).find((c) => c.id === id) ?? null;
 }
 
 // ---------------------------------------------------------------- sorular
@@ -69,11 +82,9 @@ export function shuffle<T>(list: T[]): T[] {
   return copy;
 }
 
+/** Konudan rastgele `count` soru; havuz 6 saat telefonda tutulur. */
 export async function questionsForCategory(categoryId: string, count = Number.MAX_SAFE_INTEGER): Promise<Question[]> {
-  const snap = await getDocs(
-    query(collection(db, 'questions'), where('categoryId', '==', categoryId), where('reviewStatus', '==', 'approved'))
-  );
-  return shuffle(snap.docs.map((d) => ({ ...(d.data() as Question), id: d.id }))).slice(0, count);
+  return shuffle(await approvedQuestions(categoryId)).slice(0, count);
 }
 
 export async function questionsByIds(ids: string[]): Promise<Question[]> {
@@ -94,7 +105,11 @@ export async function loadSeen(uid: string, categoryId: string): Promise<SeenMap
 }
 
 /** Önce çözülmemiş sorular; havuz bittiyse yanlışlar ve en eski görülenler. */
-export async function pickQuestions(uid: string, categoryId: string, count = QUESTIONS_PER_TEST): Promise<RotationPick<Question>> {
+export async function pickQuestions(
+  uid: string,
+  categoryId: string,
+  count = QUESTIONS_PER_TEST
+): Promise<RotationPick<Question>> {
   const [pool, seen] = await Promise.all([questionsForCategory(categoryId), loadSeen(uid, categoryId)]);
   return pickRotating(pool, seen, count);
 }
@@ -104,7 +119,9 @@ async function recordSeen(uid: string, answers: SeenAnswer[]): Promise<void> {
   const updates = seenUpdates(answers, now);
   await Promise.all(
     [...updates].map(([cat, q]) =>
-      setDoc(doc(db, `users/${uid}/seenQuestions/${cat}`), { q, updatedAt: now }, { merge: true }).catch(() => undefined)
+      setDoc(doc(db, `users/${uid}/seenQuestions/${cat}`), { q, updatedAt: now }, { merge: true }).catch(
+        () => undefined
+      )
     )
   );
 }
@@ -113,7 +130,12 @@ async function recordSeen(uid: string, answers: SeenAnswer[]): Promise<void> {
 
 export async function attemptsCountSince(userId: string, since: number): Promise<number> {
   const snap = await getCountFromServer(
-    query(collection(db, 'testAttempts'), where('userId', '==', userId), where('startedAt', '>=', since), orderBy('startedAt', 'desc'))
+    query(
+      collection(db, 'testAttempts'),
+      where('userId', '==', userId),
+      where('startedAt', '>=', since),
+      orderBy('startedAt', 'desc')
+    )
   );
   return snap.data().count;
 }
@@ -163,7 +185,9 @@ export async function recordProgress(user: AppUser, entry: ProgressEntry, streak
     },
   };
   await Promise.all(
-    classIds.map((classId) => setDoc(doc(db, `classes/${classId}/progress/${user.uid}`), data, { merge: true }).catch(() => undefined))
+    classIds.map((classId) =>
+      setDoc(doc(db, `classes/${classId}/progress/${user.uid}`), data, { merge: true }).catch(() => undefined)
+    )
   );
 }
 
@@ -209,7 +233,11 @@ async function recordWeeklyXp(user: AppUser, deltaXp: number, newTotalXp: number
 }
 
 /** Bitmiş konu testi: XP, seri ve günlük hedef. */
-export async function recordStudy(user: AppUser, answered: number, correct: number): Promise<{ daily: DailyResult; xpGained: number } | null> {
+export async function recordStudy(
+  user: AppUser,
+  answered: number,
+  correct: number
+): Promise<{ daily: DailyResult; xpGained: number } | null> {
   const daily = applyStudy(user, answered, new Date(), maxFreezesFor(user));
   const xpGained = xpForTest(correct);
   try {
@@ -253,7 +281,11 @@ export async function completeGame(user: AppUser, outcome: GameOutcome): Promise
   if (result.categoryId === undefined) delete result.categoryId;
   try {
     await addDoc(collection(db, 'gameResults'), result);
-    await updateDoc(doc(db, `users/${user.uid}`), { xp: xpTotal, ...daily.update, badges: [...owned, ...earned.map((b) => b.id)] });
+    await updateDoc(doc(db, `users/${user.uid}`), {
+      xp: xpTotal,
+      ...daily.update,
+      badges: [...owned, ...earned.map((b) => b.id)],
+    });
     reward.saved = true;
   } catch (err) {
     console.warn('[study] completeGame', err);
@@ -296,13 +328,28 @@ export function answeredPool(q: Question, correct: boolean, chosen?: string | nu
 }
 
 /** Test/tekrar sonrası: tekrar kartları, kazanım toplamları, öğretmen kazanım sütunları. Hata fırlatmaz. */
-export async function recordLearning(user: AppUser, answers: AnsweredPoolQuestion[], source?: WrongSource): Promise<void> {
+export async function recordLearning(
+  user: AppUser,
+  answers: AnsweredPoolQuestion[],
+  source?: WrongSource
+): Promise<void> {
   if (answers.length === 0) return;
-  void recordSeen(user.uid, answers.filter((a) => !a.noCard));
+  void recordSeen(
+    user.uid,
+    answers.filter((a) => !a.noCard)
+  );
   try {
     const now = Date.now();
-    const deck = await getDocs(collection(db, `users/${user.uid}/reviewCards`));
-    const byId = new Map(deck.docs.map((d) => [d.id, d.data() as ReviewCard]));
+    // Yalnızca cevaplanan soruların kartları okunur (tüm deste değil: her testte yüzlerce okuma).
+    const ids = [...new Set(answers.filter((a) => !a.noCard).map((a) => a.questionId))];
+    const byId = new Map<string, ReviewCard>();
+    for (let i = 0; i < ids.length; i += 30) {
+      const part = ids.slice(i, i + 30);
+      const snap = await getDocs(
+        query(collection(db, `users/${user.uid}/reviewCards`), where(documentId(), 'in', part))
+      );
+      for (const d of snap.docs) byId.set(d.id, d.data() as ReviewCard);
+    }
     const batch = writeBatch(db);
     let writes = 0;
     for (const a of answers) {
@@ -322,16 +369,24 @@ export async function recordLearning(user: AppUser, answers: AnsweredPoolQuestio
       const outcomes: Record<string, unknown> = {};
       const classOutcomes: Record<string, unknown> = {};
       for (const [key, d] of deltas) {
-        outcomes[key] = { code: d.code, categoryId: d.categoryId, correct: increment(d.correct), total: increment(d.total), lastAt: now };
+        outcomes[key] = {
+          code: d.code,
+          categoryId: d.categoryId,
+          correct: increment(d.correct),
+          total: increment(d.total),
+          lastAt: now,
+        };
         classOutcomes[key] = { code: d.code, correct: increment(d.correct), total: increment(d.total) };
       }
       batch.set(doc(db, `users/${user.uid}/learning/outcomes`), { outcomes, updatedAt: now }, { merge: true });
       await batch.commit();
       await Promise.all(
         (user.classIds ?? []).map((classId) =>
-          setDoc(doc(db, `classes/${classId}/progress/${user.uid}`), { outcomes: classOutcomes, lastActiveAt: now }, { merge: true }).catch(
-            () => undefined
-          )
+          setDoc(
+            doc(db, `classes/${classId}/progress/${user.uid}`),
+            { outcomes: classOutcomes, lastActiveAt: now },
+            { merge: true }
+          ).catch(() => undefined)
         )
       );
       return;
@@ -349,12 +404,18 @@ export async function markCard(
   patch: { status?: RadarStatus; reason?: WrongReason; root?: string | null; rootText?: string | null }
 ): Promise<void> {
   const clean: Record<string, unknown> = { updatedAt: Date.now() };
-  for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = typeof v === 'string' ? v.slice(0, 200) : v;
+  for (const [k, v] of Object.entries(patch))
+    if (v !== undefined) clean[k] = typeof v === 'string' ? v.slice(0, 200) : v;
   await setDoc(doc(db, `users/${uid}/reviewCards/${questionId}`), clean, { merge: true });
 }
 
 /** Bir kazanım kodunun (yoksa konunun) havuzundan `n` soru; şıklar karışık. */
-export async function poolFor(categoryId: string, code: string | null, exclude: string[], n: number): Promise<Question[]> {
+export async function poolFor(
+  categoryId: string,
+  code: string | null,
+  exclude: string[],
+  n: number
+): Promise<Question[]> {
   const pool = await questionsForCategory(categoryId, 300);
   const fresh = pool.filter((q) => !exclude.includes(q.id));
   const exact = code ? fresh.filter((q) => q.outcomeCode?.trim() === code) : fresh;

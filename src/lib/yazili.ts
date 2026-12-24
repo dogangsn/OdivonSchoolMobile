@@ -17,6 +17,7 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
+import { allCategories } from '@/lib/read-cache';
 import { loadSeen, questionsForCategory } from '@/lib/study';
 import { categoriesForGrade } from '@/shared/core/question-criteria';
 import {
@@ -45,11 +46,7 @@ export function yaziliCategories(all: TestCategory[], grade: number): TestCatego
 }
 
 export async function loadYaziliCategories(grade: number): Promise<TestCategory[]> {
-  const snap = await getDocs(collection(db, 'categories'));
-  return yaziliCategories(
-    snap.docs.map((d) => ({ ...(d.data() as TestCategory), id: d.id })),
-    grade
-  );
+  return yaziliCategories(await allCategories(), grade);
 }
 
 /** Seçilen ünitelerin onaylı sorularından kağıt taslağı (kaydedilmez). */

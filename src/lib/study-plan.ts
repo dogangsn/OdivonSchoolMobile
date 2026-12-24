@@ -11,6 +11,7 @@ import type { TestCategory } from '@/shared/models/test-category';
 import type { AppUser } from '@/shared/models/user';
 
 import { db } from './firebase';
+import { allCategories } from './read-cache';
 import { noteIndex } from './notebook';
 
 export interface SavedPlan extends StudyPlan {
@@ -33,7 +34,7 @@ export async function generatePlan(user: AppUser): Promise<SavedPlan | null> {
   const grade = user.grade ?? 0;
   if (!grade) return null;
   const [all, outcomes, cards, attempts, index] = await Promise.all([
-    getDocs(collection(db, 'categories')).then((s) => s.docs.map((d) => ({ ...(d.data() as TestCategory), id: d.id }))),
+    allCategories(),
     getDoc(doc(db, `users/${user.uid}/learning/outcomes`))
       .then((s) => (s.data() as OutcomeStatsDoc | undefined) ?? null)
       .catch(() => null),

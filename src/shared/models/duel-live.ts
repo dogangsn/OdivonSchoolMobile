@@ -224,6 +224,9 @@ export interface DuelStats {
   week: string;
   weekWins: number;
   weekPoints: number;
+  /** Düello ELO puanı (varsayılan 1000). */
+  elo?: number;
+  bestElo?: number;
   updatedAt: number;
 }
 
@@ -272,6 +275,38 @@ export const DUEL_BADGES = {
   kapis8: 'duello-kapis-ustasi',
   wins25: 'duello-25-galibiyet',
 } as const;
+
+export const DEFAULT_DUEL_ELO = 1000;
+export const DUEL_XP = { win: 30, draw: 20, loss: 15 } as const;
+
+export interface DuelRank {
+  id: string;
+  label: string;
+  emoji: string;
+  minElo: number;
+}
+
+export const DUEL_RANKS: readonly DuelRank[] = [
+  { id: 'cirak', label: 'Çırak', emoji: '🌱', minElo: 0 },
+  { id: 'savasci', label: 'Savaşçı', emoji: '⚔️', minElo: 1050 },
+  { id: 'usta', label: 'Usta', emoji: '🛡️', minElo: 1200 },
+  { id: 'sampiyon', label: 'Şampiyon', emoji: '🏆', minElo: 1400 },
+  { id: 'efsane', label: 'Efsane', emoji: '👑', minElo: 1600 },
+];
+
+export function duelRankForElo(elo: number | undefined | null): DuelRank {
+  const val = typeof elo === 'number' && Number.isFinite(elo) ? elo : DEFAULT_DUEL_ELO;
+  let current = DUEL_RANKS[0];
+  for (const r of DUEL_RANKS) if (val >= r.minElo) current = r;
+  return current;
+}
+
+/** Standart Elo değişimi (K=32, taban puan 600). */
+export function computeEloDelta(myElo: number, oppAvgElo: number, outcome: 'win' | 'loss' | 'draw'): number {
+  const expected = 1 / (1 + Math.pow(10, (oppAvgElo - myElo) / 400));
+  const actual = outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0;
+  return Math.round(32 * (actual - expected));
+}
 
 /** İstanbul saatine göre gün (YYYY-MM-DD). */
 export function istanbulDay(now: number): string {

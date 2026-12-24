@@ -133,6 +133,7 @@ export function buildNav(user: Viewer): NavGroup[] {
   ];
   if (!parent) {
     explore.push(
+      { label: 'Osmanlı Tarihi', desc: '5 dönem, 36 padişah ve hayatları', path: '/osmanli-tarihi', icon: 'crown', badge: 'Yeni' },
       { label: 'Simülasyonlar', desc: 'Fen ve matematik deneyleri', path: '/simulasyonlar', icon: 'flask' },
       { label: '3B canlandırmalar', desc: 'Konuları üç boyutlu izle', path: '/canlandirmalar', icon: 'cube' },
     );
