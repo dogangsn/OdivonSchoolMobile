@@ -8,6 +8,13 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.35.0
+- Öğretmen: Sınav oluştur (soru bankası, ortak havuz ya da otomatik deneme; sınıflara gönderme) uygulamanın içinde.
+- Yazılı kağıdı: A/B gruplu sınav kağıdı ve cevap anahtarı, telefondan yazdır / PDF.
+- Optik form: formları yazdır, telefon kamerasıyla çekip oku, yanlış okunan cevabı düzelt, puanları not defterine aktar.
+- Sınav analizi: ortalama, puan dağılımı, soru güçlüğü ve ayırt ediciliği, kazanım başarısı; yazdırılabilir rapor.
+- Okulum: okul lisansı başvurusu, okul koduyla katılma, öğretmen kodu, sınıflara lisans tanımlama, faturalar. Excel ile toplu öğrenci yükleme web sayfasında kalır.
+
 ## 0.34.0
 - Osmanlı Tarihi uygulamanın içinde: padişahlar zaman çizelgesi, padişah ayrıntısı, olaylar, kültür, iki padişahı karşılaştırma ve bilgi yarışması.
 - Öğretmen: Ders programım (haftalık program, zil saatleri, günlük plan) ve Soru bankam (soru yazma, kazanım seçimi, havuza önerme ve geri çekme) artık uygulamanın içinde.

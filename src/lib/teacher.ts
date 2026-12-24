@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, orderBy, query, setDoc, where } from 'firebase/firestore';
 
 import { buildTracking, type ClassTracking } from '@/shared/core/tracking';
 import type { ClassMember, ClassProgress, Classroom } from '@/shared/models/classroom';
@@ -8,15 +8,13 @@ import { db } from './firebase';
 /** Öğretmenin sınıfları, canlı (web: ClassroomService.myClasses). */
 export function watchMyClasses(teacherId: string, cb: (list: Classroom[]) => void, onError: (e: unknown) => void) {
   const q = query(collection(db, 'classes'), where('teacherId', '==', teacherId), orderBy('createdAt', 'desc'));
-  return onSnapshot(
-    q,
-    (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as Classroom), id: d.id }))),
-    onError
-  );
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as Classroom), id: d.id }))), onError);
 }
 
 export function watchClass(classId: string, cb: (c: Classroom | null) => void) {
-  return onSnapshot(doc(db, `classes/${classId}`), (s) => cb(s.exists() ? { ...(s.data() as Classroom), id: s.id } : null));
+  return onSnapshot(doc(db, `classes/${classId}`), (s) =>
+    cb(s.exists() ? { ...(s.data() as Classroom), id: s.id } : null)
+  );
 }
 
 /**
@@ -40,3 +38,21 @@ export const FLAG_LABELS: Record<string, string> = {
   low: 'Başarı düşük',
   overdue: 'Ödev gecikti',
 };
+
+/** Sınıf üyeleri, ada göre (web ClassroomService.members). */
+export async function classMembers(classId: string): Promise<ClassMember[]> {
+  const s = await getDocs(query(collection(db, `classes/${classId}/members`), orderBy('displayName')));
+  return s.docs.map((d) => d.data() as ClassMember);
+}
+
+/** Not defterine sütun + puanlar (web GradebookService.addColumn + saveScores). */
+export async function addGradeColumn(
+  classId: string,
+  title: string,
+  kind: 'yazili',
+  scores: Record<string, number>
+): Promise<string> {
+  const ref = doc(collection(db, `classes/${classId}/grades`));
+  await setDoc(ref, { id: ref.id, title: title.trim().slice(0, 60), kind, scores, createdAt: Date.now() });
+  return ref.id;
+}

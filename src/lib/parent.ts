@@ -12,7 +12,13 @@ import {
 } from 'firebase/firestore';
 
 import { dueCards, weakestOutcomes } from '@/shared/core/learning';
-import { normalizeParentCode, parentTips, weekSummary, type GameLite, type WeekSummary } from '@/shared/core/parent-summary';
+import {
+  normalizeParentCode,
+  parentTips,
+  weekSummary,
+  type GameLite,
+  type WeekSummary,
+} from '@/shared/core/parent-summary';
 import type { OutcomeStat, OutcomeStatsDoc, ReviewCard } from '@/shared/models/learning';
 import type { ChildLink, ParentInvite, ParentLink } from '@/shared/models/parent';
 import type { TestAttempt } from '@/shared/models/test-attempt';
@@ -79,23 +85,39 @@ export async function loadChildOverview(childUid: string, now = Date.now()): Pro
   };
   const [user, attempts, games, outcomes, cards] = await Promise.all([
     safe(
-      getDoc(doc(db, `users/${childUid}`)).then((s) => (s.exists() ? ({ ...(s.data() as AppUser), uid: childUid }) : null)),
+      getDoc(doc(db, `users/${childUid}`)).then((s) =>
+        s.exists() ? { ...(s.data() as AppUser), uid: childUid } : null
+      ),
       null
     ),
     safe(
       getDocs(
-        query(collection(db, 'testAttempts'), where('userId', '==', childUid), where('startedAt', '>=', since), orderBy('startedAt', 'desc'), limit(200))
+        query(
+          collection(db, 'testAttempts'),
+          where('userId', '==', childUid),
+          where('startedAt', '>=', since),
+          orderBy('startedAt', 'desc'),
+          limit(200)
+        )
       ).then((s) => s.docs.map((d) => ({ ...(d.data() as TestAttempt), id: d.id }))),
       [] as TestAttempt[]
     ),
     safe(
       getDocs(
-        query(collection(db, 'gameResults'), where('userId', '==', childUid), where('createdAt', '>=', since), orderBy('createdAt', 'desc'), limit(200))
+        query(
+          collection(db, 'gameResults'),
+          where('userId', '==', childUid),
+          where('createdAt', '>=', since),
+          orderBy('createdAt', 'desc'),
+          limit(200)
+        )
       ).then((s) => s.docs.map((d) => d.data() as GameLite)),
       [] as GameLite[]
     ),
     safe(
-      getDoc(doc(db, `users/${childUid}/learning/outcomes`)).then((s) => (s.exists() ? (s.data() as OutcomeStatsDoc) : null)),
+      getDoc(doc(db, `users/${childUid}/learning/outcomes`)).then((s) =>
+        s.exists() ? (s.data() as OutcomeStatsDoc) : null
+      ),
       null
     ),
     safe(

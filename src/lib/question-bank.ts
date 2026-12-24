@@ -2,14 +2,28 @@
  * Öğretmen soru bankası (web core/services/question-bank.ts ile aynı yollar):
  * teacherQuestions/{id}, havuz kopyası questions/t_<id> (taslak, admin onaylar).
  */
-import { collection, deleteDoc, doc, getDoc, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
 import { approvedQuestions } from '@/lib/read-cache';
 import { toPoolQuestion } from '@/shared/core/question-criteria';
+import type { Assignment } from '@/shared/models/classroom';
 import type { Question } from '@/shared/models/question';
 import {
   poolIdFor,
+  type ExamKey,
+  type ExamQuestion,
   type PoolState,
   type TeacherQuestion,
   type TeacherQuestionDraft,
@@ -104,3 +118,95 @@ export async function deleteQuestion(q: TeacherQuestion, state: PoolState): Prom
 
 /** Benzer soru kontrolü için konunun onaylı soruları (önbellekli). */
 export const approvedForCategory = (categoryId: string) => approvedQuestions(categoryId);
+
+// ------------------------------------------------------------------ sınav
+
+export interface ExamItem {
+  question: ExamQuestion;
+  correct: number;
+  explanation: string;
+  /** Seçicideki anahtar: `b:<bankId>` ya da `p:<poolId>`. */
+  ref: string;
+}
+
+export interface NewExam {
+  title: string;
+  subject: string;
+  dueAt: number | null;
+  timeLimitMin: number;
+  showAnswers: boolean;
+  shuffle: boolean;
+  items: ExamItem[];
+}
+
+function clean<T extends object>(obj: T): T {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
+}
+
+export function bankItem(q: TeacherQuestion): ExamItem {
+  return {
+    ref: `b:${q.id}`,
+    correct: q.correctIndex,
+    explanation: q.explanation,
+    question: {
+      prompt: q.prompt,
+      options: [...q.options],
+      subject: q.subject,
+      categoryId: q.categoryId,
+      topic: q.topic,
+      outcomeCode: q.outcomeCode,
+      poolId: null,
+    },
+  };
+}
+
+export function poolItem(q: Question, topic: string | null): ExamItem {
+  const options = [...q.options].sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    ref: `p:${q.id}`,
+    correct: Math.max(
+      0,
+      options.findIndex((o) => o.id === q.correctOptionId)
+    ),
+    explanation: q.explanation ?? '',
+    question: {
+      prompt: q.prompt,
+      options: options.map((o) => o.text),
+      subject: q.subject ?? '',
+      categoryId: q.categoryId,
+      topic,
+      outcomeCode: q.outcomeCode ?? null,
+      poolId: q.id,
+    },
+  };
+}
+
+/** Web createExam ile aynı: her sınıfa assignments/{id} + examKey/key (tek batch). */
+export async function createExam(me: AppUser, classIds: string[], exam: NewExam): Promise<void> {
+  const now = Date.now();
+  for (const classId of classIds) {
+    const batch = writeBatch(db);
+    const ref = doc(collection(db, `classes/${classId}/assignments`));
+    const assignment: Omit<Assignment, 'id'> = clean({
+      classId,
+      teacherId: me.uid,
+      kind: 'exam' as const,
+      title: exam.title.slice(0, 120),
+      subject: exam.subject.slice(0, 60),
+      dueAt: exam.dueAt,
+      createdAt: now,
+      examQuestions: exam.items.map((i) => i.question),
+      questionCount: exam.items.length,
+      timeLimitMin: exam.timeLimitMin,
+      showAnswers: exam.showAnswers,
+      shuffle: exam.shuffle,
+    });
+    const key: ExamKey = {
+      correct: exam.items.map((i) => i.correct),
+      explanations: exam.items.map((i) => i.explanation.slice(0, 1000)),
+    };
+    batch.set(ref, assignment);
+    batch.set(doc(db, `classes/${classId}/assignments/${ref.id}/examKey/key`), key);
+    await batch.commit();
+  }
+}

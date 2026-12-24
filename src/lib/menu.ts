@@ -63,6 +63,11 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/ogretmen/rubrikler': '/ogretmen/rubrikler',
   '/ogretmen/ders-programi': '/ogretmen/ders-programi',
   '/ogretmen/sorular': '/ogretmen/sorular',
+  '/ogretmen/sinav/yeni': '/ogretmen/sinav/yeni',
+  '/ogretmen/yazili': '/ogretmen/yazili',
+  '/ogretmen/optik': '/ogretmen/optik',
+  '/ogretmen/sinav-analizi': '/ogretmen/sinav-analizi',
+  '/okul': '/okul',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
@@ -159,7 +164,9 @@ export function targetOf(path: string): { kind: 'native'; route: string } | { ki
  * (ör. davet linki /duello/K7M4PX → düello odası). Yoksa null: sayfa WebView'da kalır.
  */
 export function nativeRouteFor(pathWithQuery: string): string | null {
-  const [path] = pathWithQuery.split(/[?#]/);
+  const [path, qs = ''] = pathWithQuery.split(/[?#]/);
+  // ?web=1: native ekranı olan bir sayfanın yalnız web'de kalan bölümü (ör. okulda Excel yükleme).
+  if (/(^|&)web=1(&|$)/.test(qs)) return null;
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
   if (room) return `/duello/${room[1].toUpperCase()}`;
@@ -191,7 +198,10 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
   // Ana sayfa karşılığı web'deki öğretmen panelidir; o WebView'da kalır.
   const native = NATIVE_ROUTES[clean];
-  return native && native !== '/' && native !== '/profil' ? native : null;
+  if (!native || native === '/' || native === '/profil') return null;
+  // ?sinif=<id>: sınav oluşturucu ve optik form sınıfı önceden seçer.
+  const sinif = /(^|&)sinif=([\w-]+)/.exec(qs);
+  return sinif && (native === '/ogretmen/sinav/yeni' || native === '/ogretmen/optik') ? `${native}?sinif=${sinif[2]}` : native;
 }
 
 /** Testler ve kapsam kontrolü için: kullanıcının uygulamada ulaşabildiği tüm web yolları. */

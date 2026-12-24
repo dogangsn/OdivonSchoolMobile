@@ -2,7 +2,7 @@
   "expo": {
     "name": "Odivon School",
     "slug": "odivon-school",
-    "version": "0.34.0",
+    "version": "0.35.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "odivonschool",
@@ -80,6 +80,14 @@
         {
           "color": "#4F46E5",
           "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Optik form okuma, öğrencilerin cevap formlarının fotoğrafını çekmek için kamerayı kullanır.",
+          "photosPermission": "Optik form okuma, galerideki form fotoğraflarını seçmek için kullanılır.",
+          "microphonePermission": false
         }
       ]
     ],

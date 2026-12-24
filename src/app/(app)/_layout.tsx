@@ -87,6 +87,11 @@ export default function AppLayout() {
       <Stack.Screen name="ogretmen/ders-programi" options={{ title: 'Ders programım' }} />
       <Stack.Screen name="ogretmen/sorular/index" options={{ title: 'Soru bankam' }} />
       <Stack.Screen name="ogretmen/sorular/[id]" options={{ title: 'Soru' }} />
+      <Stack.Screen name="ogretmen/sinav/yeni" options={{ title: 'Sınav oluştur' }} />
+      <Stack.Screen name="ogretmen/yazili" options={{ title: 'Yazılı kağıdı' }} />
+      <Stack.Screen name="ogretmen/optik" options={{ title: 'Optik form' }} />
+      <Stack.Screen name="ogretmen/sinav-analizi" options={{ title: 'Sınav analizi' }} />
+      <Stack.Screen name="okul" options={{ title: 'Okulum' }} />
       <Stack.Screen name="ogretmen/icerik/index" options={{ title: 'İçeriklerim' }} />
       <Stack.Screen name="ogretmen/icerik/[id]" options={{ title: 'İçerik' }} />
       <Stack.Screen name="ogretmen/kutuphane" options={{ title: 'Öğretmen kütüphanesi' }} />
