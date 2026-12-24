@@ -6,9 +6,10 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Dimensions, Platform } from 'react-native';
 
+import { BootSplash } from '@/features/boot/splash';
 import { claimInviteIfReady, needsEmailVerification } from '@/lib/account';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme/provider';
@@ -33,16 +34,25 @@ function RootNavigator() {
     if (!verify) void claimInviteIfReady(profile, firebaseUser);
   }, [verify, profile, firebaseUser]);
 
-  useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
-  }, [loading]);
+  // Yerel splash'i açılış animasyonu (BootSplash) gizler; o da uygulama hazır olunca kaybolur.
+  const [booted, setBooted] = useState(false);
+  const onBooted = useCallback(() => setBooted(true), []);
 
   const t = useTheme();
-  if (loading) return null;
-
+  // Açılış animasyonu hep ilk çocuk: yükleme bitince yeniden başlamaz (zIndex ile üstte durur).
   return (
     <>
-      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+      {booted ? null : <BootSplash ready={!loading} onDone={onBooted} />}
+      {loading ? null : <AppStack mode={t.mode} verify={verify} guest={!firebaseUser} />}
+    </>
+  );
+}
+
+function AppStack({ mode, verify, guest }: { mode: string; verify: boolean; guest: boolean }) {
+  const t = useTheme();
+  return (
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: t.c.background } }}>
         {/* Misafir de uygulamaya girer (web'deki gibi); giriş/kayıt ekranları üstüne açılır. */}
@@ -52,7 +62,7 @@ function RootNavigator() {
         <Stack.Protected guard={verify}>
           <Stack.Screen name="dogrula" />
         </Stack.Protected>
-        <Stack.Protected guard={!firebaseUser}>
+        <Stack.Protected guard={guest}>
           <Stack.Screen name="(auth)" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
       </Stack>
