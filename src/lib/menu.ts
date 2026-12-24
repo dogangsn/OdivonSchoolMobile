@@ -1,3 +1,4 @@
+import { getSultanBySlug } from '@/shared/core/ottoman-history';
 import { buildAccountLinks, buildNav, type NavGroup, type NavItem } from '@/shared/core/nav/nav-config';
 import { minikActivity } from '@/shared/core/minik';
 import { SIMULATIONS } from '@/shared/core/simulations';
@@ -55,10 +56,13 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/okuma-kurdu': '/okuma-kurdu',
   '/soru-coz': '/soru-coz',
   '/simulasyonlar': '/simulasyonlar',
+  '/osmanli-tarihi': '/osmanli-tarihi',
   '/minik': '/minik',
   '/ogretmen/icerik': '/ogretmen/icerik',
   '/ogretmen/kutuphane': '/ogretmen/kutuphane',
   '/ogretmen/rubrikler': '/ogretmen/rubrikler',
+  '/ogretmen/ders-programi': '/ogretmen/ders-programi',
+  '/ogretmen/sorular': '/ogretmen/sorular',
   '/evraklar': '/evraklar',
   '/okuma': '/okuma',
   '/program': '/program',
@@ -174,12 +178,16 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   if (yazili) return `/yazili/${yazili[1]}`;
   const reading = /^\/okuma\/([\w-]+)$/.exec(clean);
   if (reading && (reading[1] === 'gunun-okumasi' || readingTextById(reading[1]))) return `/okuma/${reading[1]}`;
+  const tq = /^\/ogretmen\/sorular\/([\w-]+)$/.exec(clean);
+  if (tq && tq[1] !== 'uret') return `/ogretmen/sorular/${tq[1]}`;
   const content = /^\/ogretmen\/icerik\/([\w-]+)$/.exec(clean);
   if (content) return `/ogretmen/icerik/${content[1]}`;
   const minik = /^\/minik\/([\w-]+)$/.exec(clean);
   if (minik && minikActivity(minik[1])) return `/minik/${minik[1]}`;
   const sim = /^\/simulasyon\/([\w-]+)$/.exec(clean);
   if (sim && SIMULATIONS.some((x) => x.slug === sim[1])) return `/simulasyon/${sim[1]}`;
+  const sultan = /^\/osmanli-tarihi\/([\w-]+)$/.exec(clean);
+  if (sultan && getSultanBySlug(sultan[1])) return `/osmanli-tarihi/${sultan[1]}`;
   if (/^\/lgs\/\d{4}$/.test(clean)) return `/sinav/lgs/${clean.slice(5)}`;
   // Ana sayfa karşılığı web'deki öğretmen panelidir; o WebView'da kalır.
   const native = NATIVE_ROUTES[clean];

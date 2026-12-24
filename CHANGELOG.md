@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.34.0
+- Osmanlı Tarihi uygulamanın içinde: padişahlar zaman çizelgesi, padişah ayrıntısı, olaylar, kültür, iki padişahı karşılaştırma ve bilgi yarışması.
+- Öğretmen: Ders programım (haftalık program, zil saatleri, günlük plan) ve Soru bankam (soru yazma, kazanım seçimi, havuza önerme ve geri çekme) artık uygulamanın içinde.
+- Sorular ve konu listesi daha az okumayla önbellekten geliyor (web'deki kota iyileştirmesinin mobil karşılığı).
+
 ## 0.33.1
 - Keşfet, Dersler ve Araçlar sayfalarındaki kutucuklar artık hepsi aynı boyda (başlık ve açıklama uzunluğundan bağımsız).
 - Düello ana sayfa kartında düğmeler eşit genişlikte, yazı kesilmiyor.

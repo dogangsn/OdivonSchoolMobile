@@ -84,12 +84,17 @@ export default function AppLayout() {
       <Stack.Screen name="hesap/siniflarim" options={{ title: 'Sınıflarım' }} />
       <Stack.Screen name="hesap/sil" options={{ title: 'Hesap silme' }} />
       <Stack.Screen name="ogretmen/rubrikler" options={{ title: 'Dereceli puanlama' }} />
+      <Stack.Screen name="ogretmen/ders-programi" options={{ title: 'Ders programım' }} />
+      <Stack.Screen name="ogretmen/sorular/index" options={{ title: 'Soru bankam' }} />
+      <Stack.Screen name="ogretmen/sorular/[id]" options={{ title: 'Soru' }} />
       <Stack.Screen name="ogretmen/icerik/index" options={{ title: 'İçeriklerim' }} />
       <Stack.Screen name="ogretmen/icerik/[id]" options={{ title: 'İçerik' }} />
       <Stack.Screen name="ogretmen/kutuphane" options={{ title: 'Öğretmen kütüphanesi' }} />
       <Stack.Screen name="minik/index" options={{ title: 'Minik' }} />
       <Stack.Screen name="minik/[id]" options={{ title: 'Minik' }} />
       <Stack.Screen name="simulasyonlar" options={{ title: 'Simülasyonlar' }} />
+      <Stack.Screen name="osmanli-tarihi/index" options={{ title: 'Osmanlı Tarihi' }} />
+      <Stack.Screen name="osmanli-tarihi/[slug]" options={{ title: 'Padişah' }} />
       <Stack.Screen name="simulasyon/[slug]" options={{ title: 'Simülasyon' }} />
       <Stack.Screen name="soru-coz" options={{ title: 'Soru Çöz' }} />
       <Stack.Screen name="evraklar" options={{ title: 'Yıllık plan' }} />
