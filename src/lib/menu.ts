@@ -179,7 +179,7 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
   if (room) return `/duello/${room[1].toUpperCase()}`;
   const game =
-    /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma|saat|sayi-dogrusu|kesir|dikkat-radari)\/([\w-]+)$/.exec(
+    /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma|saat|sayi-dogrusu|kesir|dikkat-radari|dinle-uygula)\/([\w-]+)$/.exec(
       clean
     );
   if (game) return `/oyun/${game[1]}/${game[2]}`;

@@ -105,7 +105,11 @@ describe('nativeRouteFor', () => {
     expect(nativeRouteFor('/kutuphane/1234')).toBe('/kutuphane/1234');
     expect(nativeRouteFor('/oyun/hiz/toplama-1')).toBe('/oyun/hiz/toplama-1');
     expect(nativeRouteFor('/oyun/saat/tam')).toBe('/oyun/saat/tam');
-    expect(nativeRouteFor('/oyun/dinle-uygula/kolay')).toBeNull();
+    expect(nativeRouteFor('/oyun/dinle-uygula/kolay')).toBe('/oyun/dinle-uygula/kolay');
+    expect(nativeRouteFor('/oyun/macera/kosu/g3-bolme')).toBe('/oyun/macera/kosu/g3-bolme');
+    expect(nativeRouteFor('/oyun/macera/yok/x')).toBeNull();
+    expect(nativeRouteFor('/konu/kesir-yarim-ceyrek')).toBe('/konu/kesir-yarim-ceyrek');
+    expect(nativeRouteFor('/oyunlar/macera-adasi')).toBe('/oyunlar/macera-adasi');
     expect(nativeRouteFor('/oyunlar')).toBe('/oyunlar');
     expect(nativeRouteFor('/ogretmen')).toBeNull();
     expect(nativeRouteFor('/panel/profil')).toBe('/hesap');

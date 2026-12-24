@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 import { isMemberOnly } from '@/lib/guest';
-import { targetOf, type MenuItem, type MenuSection } from '@/lib/menu';
+import { nativeRouteFor, targetOf, type MenuItem, type MenuSection } from '@/lib/menu';
 import { font, radius, space, tint } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 
@@ -13,6 +13,9 @@ import { cellWidth, GRID_MAX, useLayout } from './layout';
 
 /** Web sitesindeki bir sayfayı uygulama içi WebView'da açar. */
 export function openWeb(path: string, title: string) {
+  // Uygulamada karşılığı olan sayfa web görünümünde açılmasın.
+  const native = nativeRouteFor(path);
+  if (native) return void router.push(native as Href);
   router.push({ pathname: '/web', params: { path, title } });
 }
 

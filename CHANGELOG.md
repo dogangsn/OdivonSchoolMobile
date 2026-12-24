@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.39.0
+- Dinle ve Uygula oyunu uygulamanın içinde: komut sesli okunur, şekillere söylenen sırayla dokunulur.
+- Uygulamada karşılığı olan bir sayfaya giden bağlantı (ör. öğretmen kütüphanesinden sunum) artık web görünümü yerine uygulama ekranını açar.
+
 ## 0.38.0
 - 3B Macera oyunları uygulamanın içinde: Macera Adası haritası (bölgeler yıldızla açılır) ve bütün macera dünyaları (Sayı Koşusu, Ada Atlama, Kule Ustası, Kesir Pastanesi, Labirent…). Kahraman ve kostüm seçimi, kapılara/adalara dokunarak cevap, yanlışta açıklama.
 - Kahramanla Ders uygulamanın içinde: kahraman konuyu altı bölümde (Merak → Hatırla) sesli anlatır; sahnede pastayı kes, saati kur gibi adımlar ve sorular.

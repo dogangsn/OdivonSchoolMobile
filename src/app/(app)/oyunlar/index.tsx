@@ -182,7 +182,7 @@ export default function GamesHub() {
           emoji: p.emoji,
           title: p.title,
           sub: 'Dinle ve Uygula',
-          web: `/oyun/dinle-uygula/${p.id}`,
+          route: { pathname: '/oyun/dinle-uygula/[id]', params: { id: p.id } },
         })),
       ],
     },
