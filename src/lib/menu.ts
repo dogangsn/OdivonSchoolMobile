@@ -3,6 +3,8 @@ import { buildAccountLinks, buildNav, type NavGroup, type NavItem } from '@/shar
 import { minikActivity } from '@/shared/core/minik';
 import { SIMULATIONS } from '@/shared/core/simulations';
 import { ANIMATIONS_3D } from '@/shared/core/animations3d';
+import { heroLessonBySlug } from '@/shared/core/hero-lessons';
+import { adventureById } from '@/shared/games/adventure3d';
 import { TOOLS, TOOL_CATEGORIES } from '@/shared/features/tools/tool-catalog';
 import { readingTextById } from '@/shared/games/reading-texts';
 import { isTeacher, type AppUser } from '@/shared/models/user';
@@ -51,6 +53,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/duello': '/duello',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',
+  '/oyunlar/macera-adasi': '/oyunlar/macera-adasi',
   '/lig': '/lig',
   '/panel/gecmis': '/gecmis',
   '/panel/favorilerim': '/favorilerim',
@@ -180,6 +183,10 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
       clean
     );
   if (game) return `/oyun/${game[1]}/${game[2]}`;
+  const adv = /^\/oyun\/macera\/([\w-]+)\/([\w-]+)$/.exec(clean);
+  if (adv && adventureById(adv[1])) return `/oyun/macera/${adv[1]}/${adv[2]}`;
+  const konu = /^\/konu\/([\w-]+)$/.exec(clean);
+  if (konu && heroLessonBySlug(konu[1])) return `/konu/${konu[1]}`;
   const exam = /^\/sinav\/(lgs|tyt|ayt|ydt|kpss)\/([\w-]+)$/.exec(clean);
   if (exam) return `/sinav/${exam[1]}/${exam[2]}`;
   const note = /^\/defter-notlari\/(notlarim\/)?([\w-]+)$/.exec(clean);

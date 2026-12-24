@@ -23,6 +23,13 @@ const FILES = [
   'features/animations3d/scenes-extra.ts',
   'features/animations3d/scenes-more.ts',
   'features/animations3d/scenes-studio.ts',
+  // 3B Macera ve Kahramanla Ders dünyaları: three.js; GameStage ve 2B tuval mobil karşılıklarına bağlanır (adaptWorld).
+  'features/games/adventure3d/heroes3d.ts',
+  'features/games/adventure3d/worlds3d.ts',
+  'features/games/adventure3d/island-map3d.ts',
+  'features/games/adventure3d/hero-home3d.ts',
+  'features/hero-lesson/lesson-fx.ts',
+  'features/hero-lesson/lesson-world3d.ts',
 ];
 // Kopyalanan dosyalarda değiştirilen importlar (web yolu -> mobil karşılığı).
 const REWRITES = [[/from '\.\/stage'/g, "from '@/features/anim3d/stage'"]];
@@ -66,8 +73,38 @@ for (const dir of DIRS) {
     fs.writeFileSync(dest, body);
   }
 }
+/**
+ * 3B dünya dosyaları: tarayıcıya bağlı GameStage sınıfı (worlds3d.ts) mobil
+ * src/features/adv3d/game-stage.ts ile, DOM tuvali ve CanvasTexture da
+ * src/features/adv3d/canvas2d ile değiştirilir. Kalıp bulunamazsa durur.
+ */
+function adaptWorld(rel, text) {
+  if (!/^features\/(games\/adventure3d|hero-lesson)\//.test(rel)) return text;
+  const imports = [];
+  if (rel.endsWith('/worlds3d.ts')) {
+    const start = text.indexOf('export class GameStage {');
+    const end = text.indexOf('\n}\n', start);
+    if (start < 0 || end < 0) throw new Error(`${rel}: GameStage sınıfı bulunamadı`);
+    text = text.slice(0, start) + 'export { GameStage };' + text.slice(end + 2);
+    imports.push("import { GameStage } from '@/features/adv3d/game-stage';");
+  }
+  if (text.includes("document.createElement('canvas')") || text.includes('THREE.CanvasTexture')) {
+    text = text
+      .replace(/document\.createElement\('canvas'\)/g, 'createCanvas()')
+      .replace(/new THREE\.CanvasTexture\(/g, 'canvasTexture(')
+      .replace(/THREE\.CanvasTexture\b/g, 'THREE.Texture');
+    imports.push("import { canvasTexture, createCanvas } from '@/features/adv3d/canvas2d';");
+  }
+  if (/document\.|window\.|ResizeObserver/.test(text)) throw new Error(`${rel}: tarayıcı API'si kaldı`);
+  if (!imports.length) return text;
+  const at = text.indexOf("import * as THREE from 'three';\n");
+  if (at < 0) throw new Error(`${rel}: three içe aktarımı bulunamadı`);
+  const cut = at + "import * as THREE from 'three';\n".length;
+  return text.slice(0, cut) + imports.join('\n') + '\n' + text.slice(cut);
+}
+
 function copyOne(rel, text) {
-  let body = header(rel) + text;
+  let body = header(rel) + adaptWorld(rel, text);
   for (const [re, to] of REWRITES) body = body.replace(re, to);
   const dest = path.join(OUT, rel);
   count++;

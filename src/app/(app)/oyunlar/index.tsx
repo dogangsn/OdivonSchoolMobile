@@ -188,18 +188,29 @@ export default function GamesHub() {
     },
     {
       title: '🏝️ 3B Macera',
-      tiles: ADVENTURES.filter((a) => !a.grades || (g >= a.grades[0] && g <= a.grades[1]))
-        .filter((a) => POOL_ADVENTURES.includes(a.id) || adventureSetsFor(a.id, g).length)
-        .map((a) => {
-          const first = POOL_ADVENTURES.includes(a.id) ? null : adventureSetsFor(a.id, g)[0];
-          return {
-            key: a.id,
-            emoji: a.emoji,
-            title: a.title,
-            sub: a.pitch,
-            web: first ? `/oyun/macera/${a.id}/${first.setId}` : '/oyunlar/macera-adasi',
-          };
-        }),
+      tiles: [
+        {
+          key: 'macera-adasi',
+          emoji: '🗺️',
+          title: 'Macera Adası',
+          sub: 'Bütün dünyalar tek haritada',
+          route: '/oyunlar/macera-adasi',
+        },
+        ...ADVENTURES.filter((a) => !a.grades || (g >= a.grades[0] && g <= a.grades[1]))
+          .filter((a) => POOL_ADVENTURES.includes(a.id) || adventureSetsFor(a.id, g).length)
+          .map((a) => {
+            const first = POOL_ADVENTURES.includes(a.id) ? null : adventureSetsFor(a.id, g)[0];
+            return {
+              key: a.id,
+              emoji: a.emoji,
+              title: a.title,
+              sub: a.pitch,
+              route: first
+                ? { pathname: '/oyun/macera/[game]/[setId]', params: { game: a.id, setId: first.setId } }
+                : '/oyunlar/macera-adasi',
+            };
+          }),
+      ],
     },
     {
       title: '🦸 Kahramanla Ders',
@@ -208,7 +219,7 @@ export default function GamesHub() {
         emoji: l.emoji,
         title: l.title,
         sub: l.subject,
-        web: `/konu/${l.slug}`,
+        route: { pathname: '/konu/[slug]', params: { slug: l.slug } },
       })),
     },
     {

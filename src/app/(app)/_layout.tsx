@@ -65,6 +65,9 @@ export default function AppLayout() {
       <Stack.Screen name="duello/[code]" options={{ title: 'Düello', gestureEnabled: false }} />
       <Stack.Screen name="arkadaslar" options={{ title: 'Arkadaşlarım' }} />
       <Stack.Screen name="oyunlar/index" options={{ title: 'Oyunlar' }} />
+      <Stack.Screen name="oyunlar/macera-adasi" options={{ title: 'Macera Adası' }} />
+      <Stack.Screen name="oyun/macera/[game]/[setId]" options={{ title: '3B Macera' }} />
+      <Stack.Screen name="konu/[slug]" options={{ title: 'Kahramanla Ders' }} />
       <Stack.Screen name="oyun/hiz/[id]" options={{ title: 'Hız Turu' }} />
       <Stack.Screen name="oyun/eslestir/[id]" options={{ title: 'Eşleştir' }} />
       <Stack.Screen name="oyun/dogru-yanlis/[id]" options={{ title: 'Doğru mu Yanlış mı' }} />

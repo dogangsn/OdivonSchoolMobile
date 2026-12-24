@@ -84,6 +84,7 @@ export function useGuestQuota(enabled = true) {
 const MEMBER_ONLY = [
   'oyunlar',
   'oyun/',
+  'konu/',
   'duello',
   'arkadaslar',
   'deneme',

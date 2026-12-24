@@ -114,7 +114,7 @@ export async function pickQuestions(
   return pickRotating(pool, seen, count);
 }
 
-async function recordSeen(uid: string, answers: SeenAnswer[]): Promise<void> {
+export async function recordSeen(uid: string, answers: SeenAnswer[]): Promise<void> {
   const now = Date.now();
   const updates = seenUpdates(answers, now);
   await Promise.all(
