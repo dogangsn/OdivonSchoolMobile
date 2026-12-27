@@ -10,6 +10,7 @@ her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/downlo
 
 ## 0.41.0
 - Teneffüs Oyunları uygulamada (native): XOX, SOS, Amiral Battı, İsim-Şehir-Hayvan, Tabu, Dörtlü Bağla, Adam Asmaca, Kelime Zinciri, Taş-Kağıt-Makas, Hafıza Kartları ve Çiz ve Bil. Hızlı eşleşme, bota karşı, kodla arkadaş odası; öğretmenler için sınıf (hakem) modu, QR ile katılım, takımlar, duraklat ve sırayı geç.
+- Animasyonlu tasarım: renkli kapak ve uçuşan balonlar, sallanan oyun simgeleri, eşleşmede radar halkaları, nabız gibi atan "Sıra sende" şeridi, düşen pullar (Dörtlü Bağla), dönen kartlar (Hafıza), kazanan karelerde parıltı, zıplayan puanlar ve kazanınca konfeti.
 - Web ile aynı odalar: web'deki arkadaşlarınla birlikte oynanır; teneffüs davet bağlantısı uygulamada açılır.
 - Menüde Teneffüs ve Bilim İnsanları (web) bağlantıları göründü.
 

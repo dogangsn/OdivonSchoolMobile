@@ -12,6 +12,7 @@ import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, PressableScale } from '@/ui';
 
+import { TurnBanner } from './fx';
 import { Chip, Hint, nameOf, PlayerPill, Row, SendRow, tapLight, type BoardProps } from './kit';
 
 // ---------------------------------------------------------------- Adam Asmaca
@@ -47,7 +48,11 @@ export function HangmanBoard({ view: v, myUid, players, act }: BoardProps<Hangma
       <Row style={{ gap: 6 }}>
         {v.masked.map((ch, i) => (
           <View key={i} style={s.slot}>
-            <Text style={s.slotText}>{ch === '_' ? '' : ch}</Text>
+            {ch === '_' ? null : (
+              <Animated.Text entering={ZoomIn.springify()} style={s.slotText}>
+                {ch}
+              </Animated.Text>
+            )}
           </View>
         ))}
       </Row>
@@ -59,9 +64,11 @@ export function HangmanBoard({ view: v, myUid, players, act }: BoardProps<Hangma
           </Text>
         </Animated.View>
       ) : (
-        <Hint strong={myTurn}>
-          {myTurn ? 'Sıra sende! Harf seç ya da kelimeyi tahmin et.' : `Sıra: ${nameOf(players, v.turnUid, myUid)}`}
-        </Hint>
+        <TurnBanner
+          mine={myTurn}
+          color="#ea580c"
+          text={myTurn ? '👉 Sıra sende! Harf seç ya da kelimeyi tahmin et.' : `⏳ Sıra: ${nameOf(players, v.turnUid, myUid)}`}
+        />
       )}
       <View style={s.kbd}>
         {TR_KEYS.map((k) => {

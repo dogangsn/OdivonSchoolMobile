@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Confetti } from '@/features/duel/arena';
 import { TeneffusBoard } from '@/features/teneffus/board';
+import { Bob, PlayBackdrop, RadarRings } from '@/features/teneffus/fx';
 import { Chip } from '@/features/teneffus/kit';
 import { secondsLeft, teneffusShareUrl, useTeneffusRoom } from '@/lib/teneffus';
 import { getTeneffusGame } from '@/shared/models/teneffus/catalog';
@@ -17,6 +18,15 @@ import { normalizeTeneffusCode, TENEFFUS_REACTIONS } from '@/shared/models/tenef
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Appear, Button, PressableScale } from '@/ui';
+
+const AVATAR_COLORS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6', '#ef4444', '#14b8a6'];
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toLocaleUpperCase('tr-TR'))
+    .join('') || '?';
 
 /** Teneffüs odası (web /teneffus/oda/:code): bekleme salonu, oyun, sonuç. Hakem sunucudur. */
 export default function TeneffusRoomScreen() {
@@ -57,7 +67,8 @@ export default function TeneffusRoomScreen() {
   if (!code || !room) {
     const failed = !code || !!error || status === 'closed';
     return (
-      <View style={[s.center, { backgroundColor: t.c.background }]}>
+      <PlayBackdrop accent={t.c.primary} dark={t.mode === 'dark'}>
+      <View style={s.center}>
         {header}
         {failed ? (
           <>
@@ -69,16 +80,16 @@ export default function TeneffusRoomScreen() {
           </>
         ) : (
           <>
-            <Animated.Text entering={ZoomIn} style={{ fontSize: 60 }}>
-              🎈
-            </Animated.Text>
-            <ActivityIndicator size="large" color={t.c.primary} />
+            <RadarRings color={t.c.primary}>
+              <Bob size={56}>🎈</Bob>
+            </RadarRings>
             <Text style={s.centerText}>
               {status === 'reconnecting' ? 'Yeniden bağlanıyor…' : `${code} odasına giriliyor…`}
             </Text>
           </>
         )}
       </View>
+      </PlayBackdrop>
     );
   }
 
@@ -111,8 +122,9 @@ export default function TeneffusRoomScreen() {
   }
 
   return (
+    <PlayBackdrop accent={meta?.accent ?? t.c.primary} dark={t.mode === 'dark'} floaters={meta ? [meta.emoji, '⭐', '🎈', '✨'] : undefined}>
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: t.c.background }}
+      style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
       {header}
@@ -172,6 +184,15 @@ export default function TeneffusRoomScreen() {
         {/* 1. Bekleme salonu */}
         {room.phase === 'lobby' ? (
           <>
+            {meta ? (
+              <Animated.View entering={ZoomIn.springify().damping(12)} style={s.gameHero}>
+                <Bob size={64} amp={8}>
+                  {meta.emoji}
+                </Bob>
+                <Text style={s.gameHeroTitle}>{meta.title}</Text>
+                <Text style={s.muted}>{meta.subtitle}</Text>
+              </Animated.View>
+            ) : null}
             <Appear style={s.card}>
               <Text style={s.kicker}>ODA KODU</Text>
               <View style={s.codeRow}>
@@ -211,13 +232,15 @@ export default function TeneffusRoomScreen() {
                 ) : null}
               </View>
               {active.length ? (
-                active.map((p) => (
-                  <Animated.View key={p.uid} entering={FadeInDown.springify()} style={s.playerRow}>
-                    <View style={[s.dot, { backgroundColor: p.connected ? t.c.success : t.c.textFaint }]} />
+                active.map((p, i) => (
+                  <Animated.View key={p.uid} entering={FadeInDown.delay(i * 70).springify()} style={s.playerRow}>
+                    <View style={[s.avatar, { backgroundColor: AVATAR_COLORS[i % AVATAR_COLORS.length] }]}>
+                      <Text style={s.avatarText}>{p.isBot ? '🤖' : initials(p.name)}</Text>
+                      <View style={[s.onlineDot, { backgroundColor: p.connected ? t.c.success : t.c.textFaint }]} />
+                    </View>
                     <Text style={s.playerName} numberOfLines={1}>
                       {p.uid === myUid ? 'Sen' : p.name}
                       {p.uid === room.hostUid ? ' 👑' : ''}
-                      {p.isBot ? ' 🤖' : ''}
                     </Text>
                     {room.gameId === 'tabu' ? (
                       <PressableScale
@@ -258,7 +281,7 @@ export default function TeneffusRoomScreen() {
             {isHost ? (
               <Button label="🚀 Oyunu başlat" onPress={() => conn?.send({ type: 'start' })} />
             ) : (
-              <Text style={s.muted}>
+              <Text style={[s.muted, { fontSize: font.body }]}>
                 {meta && active.length < meta.minPlayers
                   ? 'Rakip bekleniyor…'
                   : 'Herkes hazır olunca oyun başlar ya da kurucu başlatır.'}
@@ -290,22 +313,25 @@ export default function TeneffusRoomScreen() {
         {room.phase === 'finished' && room.result ? (
           <>
             <Animated.View entering={ZoomIn.springify().damping(10)} style={s.resultHead}>
-              <Text style={{ fontSize: 70 }}>
+              <Bob size={80} amp={10}>
                 {room.result.winnerUids.includes(myUid ?? '') ? '🏆' : room.result.winnerTeam === 'draw' ? '🤝' : '🏁'}
-              </Text>
+              </Bob>
               <Text style={s.headline}>{room.result.summary}</Text>
             </Animated.View>
             <View style={s.card}>
-              {room.result.rankings.map((r) => (
-                <View key={r.uid} style={s.playerRow}>
-                  <Text style={s.place}>#{r.place}</Text>
+              {room.result.rankings.map((r, i) => (
+                <Animated.View
+                  key={r.uid}
+                  entering={FadeInDown.delay(300 + i * 120).springify()}
+                  style={[s.playerRow, r.uid === myUid && s.meRow]}>
+                  <Text style={s.place}>{r.place <= 3 ? ['🥇', '🥈', '🥉'][r.place - 1] : `#${r.place}`}</Text>
                   <Text style={s.playerName} numberOfLines={1}>
                     {r.uid === myUid ? 'Sen' : r.name}
                     {r.isBot ? ' 🤖' : ''}
                   </Text>
                   {r.team ? <Chip label={`Takım ${r.team}`} /> : null}
                   <Text style={s.score}>{r.score} puan</Text>
-                </View>
+                </Animated.View>
               ))}
             </View>
             <Button label={`🔄 Rövanş (${room.rematchVotes.length} oy)`} onPress={() => conn?.send({ type: 'rematch' })} />
@@ -348,6 +374,7 @@ export default function TeneffusRoomScreen() {
       ) : null}
       {room.phase === 'finished' && room.result?.winnerUids.includes(myUid ?? '') ? <Confetti /> : null}
     </KeyboardAvoidingView>
+    </PlayBackdrop>
   );
 }
 
@@ -408,7 +435,7 @@ const useStyles = makeStyles((t) => ({
   },
   smallText: { color: t.c.text, fontWeight: '800', fontSize: font.small },
   card: {
-    backgroundColor: t.c.surface,
+    backgroundColor: t.mode === 'dark' ? 'rgba(30,41,59,0.92)' : 'rgba(255,255,255,0.94)',
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: t.c.border,
@@ -436,7 +463,7 @@ const useStyles = makeStyles((t) => ({
   readyText: { color: t.c.textMuted, fontWeight: '700', fontSize: font.small },
   team: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   stage: {
-    backgroundColor: t.c.surfaceRaised,
+    backgroundColor: t.mode === 'dark' ? 'rgba(30,41,59,0.9)' : 'rgba(255,255,255,0.92)',
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: t.c.border,
@@ -446,7 +473,22 @@ const useStyles = makeStyles((t) => ({
   pause: { color: t.c.warning, fontWeight: '900', textAlign: 'center' },
   resultHead: { alignItems: 'center', gap: 6, paddingTop: space.md },
   headline: { fontSize: font.title, fontWeight: '900', color: t.c.text, textAlign: 'center' },
-  place: { width: 34, color: t.c.textMuted, fontWeight: '900' },
+  place: { width: 34, color: t.c.textMuted, fontWeight: '900', fontSize: font.h3, textAlign: 'center' },
+  meRow: { backgroundColor: t.c.primarySoft, borderRadius: radius.md, padding: 6, marginHorizontal: -6 },
+  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#fff', fontWeight: '900', fontSize: font.small },
+  onlineDot: {
+    position: 'absolute',
+    right: -1,
+    bottom: -1,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: t.c.surface,
+  },
+  gameHero: { alignItems: 'center', gap: 4, paddingVertical: space.sm },
+  gameHeroTitle: { color: t.c.text, fontWeight: '900', fontSize: font.title },
   score: { color: t.c.primary, fontWeight: '900', fontSize: font.body },
   reactBar: {
     position: 'absolute',

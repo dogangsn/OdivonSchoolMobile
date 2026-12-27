@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Bob, Floaters, RadarRings, shade } from '@/features/teneffus/fx';
 import { useAuth } from '@/lib/auth';
 import { panelFor } from '@/lib/roles';
 import {
@@ -155,8 +157,14 @@ export default function TeneffusHubScreen() {
       style={{ backgroundColor: t.c.background }}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
-      <Appear style={s.hero}>
-        <Text style={s.heroEmoji}>🎈</Text>
+      <Appear>
+        <LinearGradient colors={['#6366f1', '#a855f7', '#ec4899']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
+        <Floaters count={12} opacity={0.45} />
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <Bob size={30} delay={0}>❌</Bob>
+          <Bob size={52} delay={300} amp={9}>🎈</Bob>
+          <Bob size={30} delay={600}>🎨</Bob>
+        </View>
         <Text style={s.heroTitle}>Teneffüs Oyunları</Text>
         <Text style={s.heroSub}>
           Arkadaşlarınla canlı oyna: XOX, SOS, Amiral Battı, Tabu, İsim-Şehir ve daha fazlası. Web'deki arkadaşlarınla
@@ -168,6 +176,7 @@ export default function TeneffusHubScreen() {
             <Text style={s.onlineText}>{liveStats.totalOnline} kişi şu an çevrim içi</Text>
           </View>
         ) : null}
+        </LinearGradient>
       </Appear>
 
       <Appear index={1} style={s.card}>
@@ -216,10 +225,19 @@ export default function TeneffusHubScreen() {
 
       <View style={s.grid}>
         {games.map((g, i) => (
-          <Appear key={g.id} index={i + 2} style={{ width: cellWidth(Math.min(cols, 2)), padding: 5 }}>
-            <View style={[s.game, { backgroundColor: t.mode === 'dark' ? t.c.surface : g.bgTint, borderColor: g.accent }]}>
+          <Appear key={g.id} index={i + 2} style={{ width: cellWidth(cols >= 3 ? 2 : 1), padding: 5 }}>
+            <LinearGradient
+              colors={t.mode === 'dark' ? [shade(g.accent, -0.7), t.c.surface] : [g.bgTint, '#ffffff']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.game, { borderColor: g.accent, shadowColor: g.accent }]}>
+              <View style={[s.gameStripe, { backgroundColor: g.accent }]} />
               <View style={s.gameTop}>
-                <Text style={{ fontSize: 34 }}>{g.emoji}</Text>
+                <View style={[s.emojiBubble, { backgroundColor: `${g.accent}22` }]}>
+                  <Bob size={30} delay={(i % 4) * 250} amp={4}>
+                    {g.emoji}
+                  </Bob>
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.gameTitle}>{g.title}</Text>
                   <Text style={s.gameMeta}>
@@ -251,7 +269,7 @@ export default function TeneffusHubScreen() {
                   />
                 ) : null}
               </View>
-            </View>
+            </LinearGradient>
           </Appear>
         ))}
       </View>
@@ -261,7 +279,11 @@ export default function TeneffusHubScreen() {
         <View style={s.modalBack}>
           {matching ? (
             <Animated.View entering={ZoomIn.springify()} style={s.modal}>
-              <Text style={{ fontSize: 54 }}>{matching.emoji}</Text>
+              <RadarRings color={matching.accent}>
+                <Bob size={50} amp={5}>
+                  {matching.emoji}
+                </Bob>
+              </RadarRings>
               <Text style={s.modalTitle}>{matching.title}</Text>
               <ActivityIndicator size="large" color={matching.accent} />
               <Text style={s.modalSub}>
@@ -336,13 +358,12 @@ function ActionBtn({
 const useStyles = makeStyles((t) => ({
   content: { padding: space.lg, gap: space.md },
   hero: {
-    backgroundColor: '#4f46e5',
     borderRadius: radius.xl,
     padding: space.xl,
     gap: 6,
     alignItems: 'center',
+    overflow: 'hidden',
   },
-  heroEmoji: { fontSize: 48 },
   heroTitle: { color: '#fff', fontSize: font.title, fontWeight: '900' },
   heroSub: { color: 'rgba(255,255,255,0.9)', fontSize: font.small, fontWeight: '600', textAlign: 'center' },
   online: {
@@ -368,6 +389,7 @@ const useStyles = makeStyles((t) => ({
   kicker: { color: t.c.textMuted, fontWeight: '900', fontSize: 12, letterSpacing: 1.5 },
   codeInput: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     borderRadius: radius.md,
     borderWidth: 2,
@@ -380,6 +402,8 @@ const useStyles = makeStyles((t) => ({
     letterSpacing: 4,
   },
   joinBtn: {
+    minHeight: 48,
+    alignItems: 'center',
     backgroundColor: t.c.primary,
     borderRadius: radius.md,
     paddingHorizontal: 20,
@@ -406,7 +430,20 @@ const useStyles = makeStyles((t) => ({
   },
   errorText: { flex: 1, color: '#fff', fontWeight: '800' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
-  game: { borderRadius: radius.lg, borderWidth: 2, padding: space.md, gap: 8 },
+  game: {
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    padding: space.md,
+    paddingTop: space.md + 4,
+    gap: 8,
+    overflow: 'hidden',
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  gameStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
+  emojiBubble: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   gameTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   gameTitle: { color: t.c.text, fontWeight: '900', fontSize: font.h3 },
   gameMeta: { color: t.c.textMuted, fontWeight: '700', fontSize: font.tiny },

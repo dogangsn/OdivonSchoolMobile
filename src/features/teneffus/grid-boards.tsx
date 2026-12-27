@@ -4,7 +4,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, { BounceIn } from 'react-native-reanimated';
 
 import type {
   BattleshipView,
@@ -19,6 +19,7 @@ import { font, radius } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Button, PressableScale } from '@/ui';
 
+import { DropIn, FlipCard, TurnBanner, WinGlow } from './fx';
 import { Chip, Hint, nameOf, PlayerPill, Row, tapLight, useBoardWidth, type BoardProps } from './kit';
 
 const X_COLOR = '#ef4444';
@@ -75,10 +76,12 @@ export function XoxBoard({ view: v, myUid, players, act }: BoardProps<XoxView>) 
                 s.cell,
                 { width: size, height: size },
                 win && { backgroundColor: t.c.successSoft, borderColor: t.c.success },
+                canPlay && cell === null && { borderColor: t.c.primary, borderStyle: 'dashed' },
               ]}>
+              {win ? <WinGlow radius={radius.md} /> : null}
               {cell !== null ? (
                 <Animated.Text
-                  entering={ZoomIn.springify()}
+                  entering={BounceIn.duration(450)}
                   style={{ fontSize: size * 0.55, fontWeight: '900', color: cell === 0 ? X_COLOR : O_COLOR }}>
                   {cell === 0 ? 'X' : 'O'}
                 </Animated.Text>
@@ -87,15 +90,19 @@ export function XoxBoard({ view: v, myUid, players, act }: BoardProps<XoxView>) 
           );
         })}
       </Grid>
-      <Hint strong={canPlay}>
-        {v.roundWinner !== null
-          ? v.roundWinner === 'draw'
-            ? 'Berabere!'
-            : `${nameOf(players, v.players[v.roundWinner], myUid)} turu kazandı!`
-          : canPlay
-            ? 'Sıra sende! Bir kare seç.'
-            : `Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
-      </Hint>
+      <TurnBanner
+        mine={canPlay || (v.roundWinner !== null && v.roundWinner !== 'draw' && v.players[v.roundWinner] === myUid)}
+        color={v.roundWinner !== null ? '#16a34a' : t.c.primary}
+        text={
+          v.roundWinner !== null
+            ? v.roundWinner === 'draw'
+              ? '🤝 Berabere!'
+              : `🎉 ${nameOf(players, v.players[v.roundWinner], myUid)} turu kazandı!`
+            : canPlay
+              ? '👉 Sıra sende! Bir kare seç.'
+              : `⏳ Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`
+        }
+      />
     </View>
   );
 }
@@ -164,17 +171,22 @@ export function SosBoard({ view: v, myUid, players, act }: BoardProps<SosView>) 
                 tint && { backgroundColor: tint.bg, borderColor: tint.border },
               ]}>
               {cell ? (
-                <Text style={{ fontSize: size * 0.5, fontWeight: '900', color: tint?.fg ?? t.c.text }}>{cell}</Text>
+                <Animated.Text
+                  entering={BounceIn.duration(400)}
+                  style={{ fontSize: size * 0.5, fontWeight: '900', color: tint?.fg ?? t.c.text }}>
+                  {cell}
+                </Animated.Text>
               ) : null}
             </PressableScale>
           );
         })}
       </Grid>
-      <Hint strong={canPlay}>
-        {canPlay
-          ? `Sıra sende! Seçili harf: ${letter} (SOS yapınca tekrar oynarsın)`
-          : `Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
-      </Hint>
+      <TurnBanner
+        mine={canPlay}
+        color="#f59e0b"
+        text={canPlay ? `👉 Sıra sende! Harf: ${letter}` : `⏳ Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
+      />
+      {canPlay ? <Hint>SOS yapınca bir hamle daha kazanırsın.</Hint> : null}
     </View>
   );
 }
@@ -214,17 +226,22 @@ export function Connect4Board({ view: v, myUid, players, act }: BoardProps<Conne
                     accessibilityLabel={`Sütun ${col + 1}`}
                     disabled={!canPlay}
                     onPress={() => drop(col)}
-                    style={[
-                      {
-                        width: size,
-                        height: size,
-                        borderRadius: size / 2,
-                        backgroundColor: cell === 0 ? X_COLOR : cell === 1 ? '#facc15' : '#eff6ff',
-                      },
-                      win && { borderWidth: 4, borderColor: '#22c55e' },
-                      v.lastCell === i && !win && { borderWidth: 2, borderColor: '#fff' },
-                    ]}>
-                    {null}
+                    style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#1e3a8a' }}>
+                    {cell !== null ? (
+                      <DropIn key={`${i}-${cell}`} from={(row + 1) * (size + gap)}>
+                        <View
+                          style={{
+                            width: size,
+                            height: size,
+                            borderRadius: size / 2,
+                            backgroundColor: cell === 0 ? X_COLOR : '#facc15',
+                            borderWidth: 4,
+                            borderColor: cell === 0 ? '#b91c1c' : '#ca8a04',
+                          }}
+                        />
+                      </DropIn>
+                    ) : null}
+                    {win ? <WinGlow radius={size / 2} color="#4ade80" /> : null}
                   </PressableScale>
                 );
               })}
@@ -232,9 +249,11 @@ export function Connect4Board({ view: v, myUid, players, act }: BoardProps<Conne
           ))}
         </View>
       </View>
-      <Hint strong={canPlay}>
-        {canPlay ? 'Sıra sende! Bir sütuna dokun, pul düşsün.' : `Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
-      </Hint>
+      <TurnBanner
+        mine={canPlay}
+        color={v.turnIdx === 0 ? X_COLOR : '#ca8a04'}
+        text={canPlay ? '👉 Sıra sende! Bir sütuna dokun.' : `⏳ Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
+      />
     </View>
   );
 }
@@ -274,26 +293,34 @@ export function MemoryVsBoard({ view: v, myUid, players, act }: BoardProps<Memor
             onPress={() => {
               tapLight();
               act({ kind: 'flip', index: card.index });
-            }}
-            style={[
-              s.cell,
-              { width: size, height: size, borderRadius: radius.md },
-              !card.revealed && { backgroundColor: '#a855f7', borderColor: '#ec4899' },
-              card.matched && { backgroundColor: t.c.successSoft, borderColor: t.c.success, opacity: 0.85 },
-            ]}>
-            {card.revealed ? (
-              <Animated.Text entering={ZoomIn} style={{ fontSize: size * 0.5 }}>
-                {card.emoji}
-              </Animated.Text>
-            ) : (
-              <Text style={{ fontSize: size * 0.4, color: '#fff', fontWeight: '900' }}>?</Text>
-            )}
+            }}>
+            <FlipCard
+              open={card.revealed}
+              size={size}
+              back={
+                <View style={[s.memFace, { width: size, height: size, backgroundColor: '#a855f7', borderColor: '#ec4899' }]}>
+                  <Text style={{ fontSize: size * 0.38, color: '#fff', fontWeight: '900' }}>?</Text>
+                </View>
+              }
+              front={
+                <View
+                  style={[
+                    s.memFace,
+                    { width: size, height: size, backgroundColor: t.c.surface, borderColor: '#ec4899' },
+                    card.matched && { backgroundColor: t.c.successSoft, borderColor: t.c.success },
+                  ]}>
+                  <Text style={{ fontSize: size * 0.5 }}>{card.emoji}</Text>
+                </View>
+              }
+            />
           </PressableScale>
         ))}
       </Grid>
-      <Hint strong={canFlip}>
-        {canFlip ? 'Sıra sende! 2 kart aç.' : `Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
-      </Hint>
+      <TurnBanner
+        mine={canFlip}
+        color="#ec4899"
+        text={canFlip ? '👉 Sıra sende! 2 kart aç.' : `⏳ Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`}
+      />
     </View>
   );
 }
@@ -358,7 +385,7 @@ export function RpsBoard({ view: v, myUid, players, act }: BoardProps<RpsView>) 
           </Hint>
         </>
       ) : v.lastRound ? (
-        <Animated.View entering={ZoomIn.springify()} style={s.reveal}>
+        <Animated.View key={v.lastRound.round} entering={BounceIn.duration(600)} style={s.reveal}>
           <Text style={s.revealText}>
             {nameOf(players, v.players[0], myUid)}: {rpsLabel(v.lastRound.choices[0])}
           </Text>
@@ -397,14 +424,15 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
         <PlayerPill label={`🚢 ${nameOf(players, v.players[0], myUid)}`} score={v.shipsLeft[0]} active={v.turnIdx === 0} />
         <PlayerPill label={`🚢 ${nameOf(players, v.players[1], myUid)}`} score={v.shipsLeft[1]} active={v.turnIdx === 1} />
       </Row>
-      <Chip
-        tone={canFire ? 'ok' : 'muted'}
-        label={
+      <TurnBanner
+        mine={canFire}
+        color="#0ea5e9"
+        text={
           v.phase === 'placement'
             ? '⚓ Filo yerleştirme'
             : canFire
               ? '🎯 Sıra sende, ateş et!'
-              : `Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`
+              : `⏳ Sıra: ${nameOf(players, v.players[v.turnIdx], myUid)}`
         }
       />
 
@@ -443,7 +471,11 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
                     shot === 'miss' && { backgroundColor: '#bfdbfe' },
                     sunk && { backgroundColor: '#475569' },
                   ]}>
-                  <Text style={{ fontSize: size * 0.5 }}>{sunk ? '☠️' : shot === 'hit' ? '🔥' : shot === 'miss' ? '•' : ''}</Text>
+                  {shot || sunk ? (
+                    <Animated.Text entering={BounceIn.duration(500)} style={{ fontSize: size * 0.5 }}>
+                      {sunk ? '☠️' : shot === 'hit' ? '🔥' : '•'}
+                    </Animated.Text>
+                  ) : null}
                 </PressableScale>
               );
             })}
@@ -492,7 +524,15 @@ const useStyles = makeStyles((t) => ({
   letterPicker: { flexDirection: 'row', gap: 6, backgroundColor: t.c.track, padding: 4, borderRadius: radius.md },
   letterBtn: { width: 56, height: 42, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   letterText: { fontWeight: '900', fontSize: font.h2, color: t.c.text },
-  c4Board: { backgroundColor: '#1d4ed8', padding: 10, borderRadius: radius.lg, alignItems: 'center' },
+  c4Board: {
+    backgroundColor: '#2563eb',
+    padding: 10,
+    borderRadius: radius.lg,
+    alignItems: 'center',
+    overflow: 'hidden',
+    borderBottomWidth: 8,
+    borderBottomColor: '#1e40af',
+  },
   rpsBtn: {
     width: 100,
     height: 108,
@@ -519,4 +559,5 @@ const useStyles = makeStyles((t) => ({
   panel: { gap: 10, alignSelf: 'stretch' },
   gridTitle: { fontWeight: '900', color: t.c.text, fontSize: font.body, alignSelf: 'flex-start' },
   sea: { alignItems: 'center', justifyContent: 'center', borderRadius: 3 },
+  memFace: { borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 }));

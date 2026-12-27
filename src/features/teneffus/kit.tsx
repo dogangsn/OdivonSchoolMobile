@@ -13,6 +13,8 @@ import { makeStyles, useTheme } from '@/theme/provider';
 import { PressableScale } from '@/ui';
 import { CONTENT_MAX } from '@/ui/layout';
 
+import { PopNumber } from './fx';
+
 /** Her tahtanın aldığı ortak girdiler (web bileşenlerinin input/output'ları). */
 export interface BoardProps<V> {
   view: V;
@@ -58,7 +60,7 @@ export function PlayerPill({
       <Text style={s.pillName} numberOfLines={1}>
         {label}
       </Text>
-      {score !== undefined ? <Text style={[s.pillScore, { color: c }]}>{score}</Text> : null}
+      {score !== undefined ? <PopNumber value={score} style={[s.pillScore, { color: c }]} /> : null}
     </View>
   );
 }
