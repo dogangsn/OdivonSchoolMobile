@@ -19,6 +19,7 @@ import { levelForXp, levelProgress } from '@/shared/games/scoring';
 import { SORT_SETS } from '@/shared/games/sort-sets';
 import { TRUEFALSE_SETS } from '@/shared/games/truefalse-sets';
 import { levelForGrade, type TestCategory } from '@/shared/models/test-category';
+import { TENEFFUS_GAMES } from '@/shared/models/teneffus/catalog';
 import { canPlayGames, GAMES_MAX_GRADE } from '@/shared/models/user';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
@@ -99,6 +100,20 @@ export default function GamesHub() {
   const xp = profile?.xp ?? 0;
   const g = grade;
   const sections: { title: string; desc?: string; tiles: Tile[] }[] = [
+    {
+      title: '🎈 Teneffüs Oyunları',
+      desc: 'Arkadaşlarınla canlı: XOX, SOS, Amiral Battı, Tabu, İsim-Şehir ve fazlası',
+      tiles: [
+        { key: 'teneffus', emoji: '🎈', title: 'Teneffüs', sub: '11 canlı çok oyunculu oyun', route: '/teneffus' },
+        ...TENEFFUS_GAMES.slice(0, 3).map((x) => ({
+          key: `teneffus-${x.id}`,
+          emoji: x.emoji,
+          title: x.title,
+          sub: 'Canlı oyna',
+          route: '/teneffus' as const,
+        })),
+      ],
+    },
     {
       title: '⚡ Hız Turu',
       desc: '60 saniyede işlem yarışı',

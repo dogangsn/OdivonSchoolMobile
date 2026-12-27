@@ -8,6 +8,11 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.41.0
+- Teneffüs Oyunları uygulamada (native): XOX, SOS, Amiral Battı, İsim-Şehir-Hayvan, Tabu, Dörtlü Bağla, Adam Asmaca, Kelime Zinciri, Taş-Kağıt-Makas, Hafıza Kartları ve Çiz ve Bil. Hızlı eşleşme, bota karşı, kodla arkadaş odası; öğretmenler için sınıf (hakem) modu, QR ile katılım, takımlar, duraklat ve sırayı geç.
+- Web ile aynı odalar: web'deki arkadaşlarınla birlikte oynanır; teneffüs davet bağlantısı uygulamada açılır.
+- Menüde Teneffüs ve Bilim İnsanları (web) bağlantıları göründü.
+
 ## 0.40.1
 - Uygulamadan giriş yapan ya da uygulamayı açan kullanıcının "son görülme" bilgisi yönetim paneline yazılıyor (web ile aynı kural: en fazla 6 saatte bir).
 

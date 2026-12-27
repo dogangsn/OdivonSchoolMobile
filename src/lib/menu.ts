@@ -51,6 +51,7 @@ export const NATIVE_ROUTES: Record<string, string> = {
   '/defter-notlari': '/defter',
   '/kutuphane': '/kutuphane',
   '/duello': '/duello',
+  '/teneffus': '/teneffus',
   '/arkadaslar': '/arkadaslar',
   '/oyunlar': '/oyunlar',
   '/oyunlar/macera-adasi': '/oyunlar/macera-adasi',
@@ -178,6 +179,8 @@ export function nativeRouteFor(pathWithQuery: string): string | null {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   const room = /^\/duello\/([A-Za-z0-9]{6})$/.exec(clean);
   if (room) return `/duello/${room[1].toUpperCase()}`;
+  const tRoom = /^\/teneffus\/oda\/([A-Za-z0-9]{6})$/.exec(clean);
+  if (tRoom) return `/teneffus/oda/${tRoom[1].toUpperCase()}`;
   const game =
     /^\/oyun\/(hiz|eslestir|dogru-yanlis|siniflandir|yarisma|saat|sayi-dogrusu|kesir|dikkat-radari|dinle-uygula)\/([\w-]+)$/.exec(
       clean
