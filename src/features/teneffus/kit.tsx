@@ -67,7 +67,17 @@ export function PlayerPill({
 
 export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return (
-    <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', alignItems: 'center' }, style]}>
+    <View
+      style={[
+        {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 8,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+        style,
+      ]}>
       {children}
     </View>
   );
@@ -92,6 +102,60 @@ export function Chip({ label, tone = 'muted' }: { label: string; tone?: 'muted' 
       <Text style={[s.chipText, { color: look[1] }]}>{label}</Text>
     </View>
   );
+}
+
+/**
+ * Oyunsu 3B düğme (alt kenarı kalın). Ortak Button'dan farklı olarak esnek
+ * (flex) boy almaz; ortalanmış pencerelerde de doğru yükseklikte kalır.
+ */
+export function GameButton({
+  label,
+  onPress,
+  color,
+  tone = 'solid',
+  disabled,
+  big,
+}: {
+  label: string;
+  onPress: () => void;
+  color?: string;
+  tone?: 'solid' | 'soft';
+  disabled?: boolean;
+  big?: boolean;
+}) {
+  const t = useTheme();
+  const s = useStyles();
+  const c = color ?? t.c.primary;
+  const solid = tone === 'solid';
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={() => {
+        tapLight();
+        onPress();
+      }}
+      style={[
+        s.gameBtn,
+        {
+          backgroundColor: solid ? c : t.mode === 'dark' ? 'rgba(148,163,184,0.16)' : t.c.track,
+          borderBottomColor: solid ? shadeHex(c, -0.3) : t.c.border,
+        },
+        big && { paddingVertical: 16 },
+        disabled && { opacity: 0.5 },
+      ]}>
+      <Text style={[s.gameBtnText, { color: solid ? '#fff' : t.c.text }, big && { fontSize: font.h2 }]}>{label}</Text>
+    </PressableScale>
+  );
+}
+
+function shadeHex(hex: string, amt: number): string {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  if (Number.isNaN(n)) return hex;
+  const ch = (v: number) => Math.round(amt >= 0 ? v + (255 - v) * amt : v * (1 + amt));
+  return `#${((1 << 24) | (ch((n >> 16) & 255) << 16) | (ch((n >> 8) & 255) << 8) | ch(n & 255)).toString(16).slice(1)}`;
 }
 
 /** Tek satır yazı + gönder düğmesi (tahmin, ipucu, kelime). */
@@ -155,11 +219,25 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.c.border,
     maxWidth: 170,
   },
-  pillName: { color: t.c.text, fontWeight: '700', fontSize: font.small, flexShrink: 1 },
+  pillName: {
+    color: t.c.text,
+    fontWeight: '700',
+    fontSize: font.small,
+    flexShrink: 1,
+  },
   pillScore: { fontWeight: '900', fontSize: font.h3 },
-  hint: { color: t.c.textMuted, fontWeight: '700', fontSize: font.body, textAlign: 'center' },
+  hint: {
+    color: t.c.textMuted,
+    fontWeight: '700',
+    fontSize: font.body,
+    textAlign: 'center',
+  },
   hintStrong: { color: t.c.text, fontWeight: '900' },
-  chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
   chipText: { fontWeight: '800', fontSize: font.small },
   sendRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   input: {
@@ -183,5 +261,15 @@ const useStyles = makeStyles((t) => ({
     minHeight: 46,
     borderRadius: radius.md,
   },
+  gameBtn: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: radius.md,
+    borderBottomWidth: 4,
+  },
+  gameBtnText: { fontWeight: '900', fontSize: font.body, textAlign: 'center' },
   sendText: { color: '#fff', fontWeight: '800', fontSize: font.small },
 }));

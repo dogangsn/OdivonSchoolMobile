@@ -17,17 +17,28 @@ import type {
 } from '@/shared/models/teneffus/games';
 import { font, radius } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, PressableScale } from '@/ui';
+import { PressableScale } from '@/ui';
 
 import { DropIn, FlipCard, TurnBanner, WinGlow } from './fx';
-import { Chip, Hint, nameOf, PlayerPill, Row, tapLight, useBoardWidth, type BoardProps } from './kit';
+import { Chip, GameButton, Hint, nameOf, PlayerPill, Row, tapLight, useBoardWidth, type BoardProps } from './kit';
 
 const X_COLOR = '#ef4444';
 const O_COLOR = '#2563eb';
 
 /** Kare ızgara: hücre genişliği tahta genişliğinden hesaplanır. */
 function Grid({ width, gap, children }: { width: number; gap: number; children: ReactNode }) {
-  return <View style={{ width, flexDirection: 'row', flexWrap: 'wrap', gap, alignSelf: 'center' }}>{children}</View>;
+  return (
+    <View
+      style={{
+        width,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap,
+        alignSelf: 'center',
+      }}>
+      {children}
+    </View>
+  );
 }
 const cellSize = (width: number, cols: number, gap: number) => Math.floor((width - gap * (cols - 1)) / cols);
 
@@ -75,14 +86,25 @@ export function XoxBoard({ view: v, myUid, players, act }: BoardProps<XoxView>) 
               style={[
                 s.cell,
                 { width: size, height: size },
-                win && { backgroundColor: t.c.successSoft, borderColor: t.c.success },
-                canPlay && cell === null && { borderColor: t.c.primary, borderStyle: 'dashed' },
+                win && {
+                  backgroundColor: t.c.successSoft,
+                  borderColor: t.c.success,
+                },
+                canPlay &&
+                  cell === null && {
+                    borderColor: t.c.primary,
+                    borderStyle: 'dashed',
+                  },
               ]}>
               {win ? <WinGlow radius={radius.md} /> : null}
               {cell !== null ? (
                 <Animated.Text
                   entering={BounceIn.duration(450)}
-                  style={{ fontSize: size * 0.55, fontWeight: '900', color: cell === 0 ? X_COLOR : O_COLOR }}>
+                  style={{
+                    fontSize: size * 0.55,
+                    fontWeight: '900',
+                    color: cell === 0 ? X_COLOR : O_COLOR,
+                  }}>
                   {cell === 0 ? 'X' : 'O'}
                 </Animated.Text>
               ) : null}
@@ -173,7 +195,11 @@ export function SosBoard({ view: v, myUid, players, act }: BoardProps<SosView>) 
               {cell ? (
                 <Animated.Text
                   entering={BounceIn.duration(400)}
-                  style={{ fontSize: size * 0.5, fontWeight: '900', color: tint?.fg ?? t.c.text }}>
+                  style={{
+                    fontSize: size * 0.5,
+                    fontWeight: '900',
+                    color: tint?.fg ?? t.c.text,
+                  }}>
                   {cell}
                 </Animated.Text>
               ) : null}
@@ -226,7 +252,12 @@ export function Connect4Board({ view: v, myUid, players, act }: BoardProps<Conne
                     accessibilityLabel={`Sütun ${col + 1}`}
                     disabled={!canPlay}
                     onPress={() => drop(col)}
-                    style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#1e3a8a' }}>
+                    style={{
+                      width: size,
+                      height: size,
+                      borderRadius: size / 2,
+                      backgroundColor: '#1e3a8a',
+                    }}>
                     {cell !== null ? (
                       <DropIn key={`${i}-${cell}`} from={(row + 1) * (size + gap)}>
                         <View
@@ -298,16 +329,40 @@ export function MemoryVsBoard({ view: v, myUid, players, act }: BoardProps<Memor
               open={card.revealed}
               size={size}
               back={
-                <View style={[s.memFace, { width: size, height: size, backgroundColor: '#a855f7', borderColor: '#ec4899' }]}>
-                  <Text style={{ fontSize: size * 0.38, color: '#fff', fontWeight: '900' }}>?</Text>
+                <View
+                  style={[
+                    s.memFace,
+                    {
+                      width: size,
+                      height: size,
+                      backgroundColor: '#a855f7',
+                      borderColor: '#ec4899',
+                    },
+                  ]}>
+                  <Text
+                    style={{
+                      fontSize: size * 0.38,
+                      color: '#fff',
+                      fontWeight: '900',
+                    }}>
+                    ?
+                  </Text>
                 </View>
               }
               front={
                 <View
                   style={[
                     s.memFace,
-                    { width: size, height: size, backgroundColor: t.c.surface, borderColor: '#ec4899' },
-                    card.matched && { backgroundColor: t.c.successSoft, borderColor: t.c.success },
+                    {
+                      width: size,
+                      height: size,
+                      backgroundColor: t.c.surface,
+                      borderColor: '#ec4899',
+                    },
+                    card.matched && {
+                      backgroundColor: t.c.successSoft,
+                      borderColor: t.c.success,
+                    },
                   ]}>
                   <Text style={{ fontSize: size * 0.5 }}>{card.emoji}</Text>
                 </View>
@@ -371,7 +426,11 @@ export function RpsBoard({ view: v, myUid, players, act }: BoardProps<RpsView>) 
                   }}
                   style={[
                     s.rpsBtn,
-                    picked && { borderColor: '#eab308', backgroundColor: t.c.warningSoft, transform: [{ scale: 1.05 }] },
+                    picked && {
+                      borderColor: '#eab308',
+                      backgroundColor: t.c.warningSoft,
+                      transform: [{ scale: 1.05 }],
+                    },
                     !canChoose && !picked && { opacity: 0.6 },
                   ]}>
                   <Text style={{ fontSize: 40 }}>{r.emoji}</Text>
@@ -417,12 +476,24 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
   const cells = Array.from({ length: v.size * v.size }, (_, i) => i);
   const myShip = (i: number) => v.myShips.some((sh) => sh.cells.includes(i));
   const enemySunk = (i: number) => v.enemySunkShips.some((sh) => sh.cells.includes(i));
-  const sea = '#dbeafe';
+  const dark = t.mode === 'dark';
+  const sea = dark ? '#1e3a5f' : '#dbeafe';
+  const missC = dark ? '#334e7a' : '#bfdbfe';
+  const hitC = dark ? '#7f1d1d' : '#fecaca';
+  const shipC = dark ? '#64748b' : '#94a3b8';
   return (
     <View style={s.wrap}>
       <Row>
-        <PlayerPill label={`🚢 ${nameOf(players, v.players[0], myUid)}`} score={v.shipsLeft[0]} active={v.turnIdx === 0} />
-        <PlayerPill label={`🚢 ${nameOf(players, v.players[1], myUid)}`} score={v.shipsLeft[1]} active={v.turnIdx === 1} />
+        <PlayerPill
+          label={`🚢 ${nameOf(players, v.players[0], myUid)}`}
+          score={v.shipsLeft[0]}
+          active={v.turnIdx === 0}
+        />
+        <PlayerPill
+          label={`🚢 ${nameOf(players, v.players[1], myUid)}`}
+          score={v.shipsLeft[1]}
+          active={v.turnIdx === 1}
+        />
       </Row>
       <TurnBanner
         mine={canFire}
@@ -442,7 +513,11 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
           {v.ready[myIndex] ? (
             <Hint strong>✅ Filon hazır, rakip bekleniyor…</Hint>
           ) : (
-            <Button label="🎲 Rastgele yerleştir ve hazırım" onPress={() => act({ kind: 'auto_place' })} />
+            <GameButton
+              color="#0ea5e9"
+              label="🎲 Rastgele yerleştir ve hazırım"
+              onPress={() => act({ kind: 'auto_place' })}
+            />
           )}
         </View>
       ) : null}
@@ -467,8 +542,8 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
                   style={[
                     s.sea,
                     { width: size, height: size, backgroundColor: sea },
-                    shot === 'hit' && { backgroundColor: '#fecaca' },
-                    shot === 'miss' && { backgroundColor: '#bfdbfe' },
+                    shot === 'hit' && { backgroundColor: hitC },
+                    shot === 'miss' && { backgroundColor: missC },
                     sunk && { backgroundColor: '#475569' },
                   ]}>
                   {shot || sunk ? (
@@ -495,9 +570,9 @@ export function BattleshipBoard({ view: v, myUid, players, act }: BoardProps<Bat
               style={[
                 s.sea,
                 { width: sz, height: sz, backgroundColor: sea },
-                own && { backgroundColor: '#94a3b8' },
-                shot === 'hit' && { backgroundColor: '#f87171' },
-                shot === 'miss' && { backgroundColor: '#bfdbfe' },
+                own && { backgroundColor: shipC },
+                shot === 'hit' && { backgroundColor: dark ? '#b91c1c' : '#f87171' },
+                shot === 'miss' && { backgroundColor: missC },
               ]}>
               <Text style={{ fontSize: sz * 0.45, color: t.c.text }}>
                 {shot === 'hit' ? '💥' : shot === 'miss' ? '•' : ''}
@@ -521,8 +596,20 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  letterPicker: { flexDirection: 'row', gap: 6, backgroundColor: t.c.track, padding: 4, borderRadius: radius.md },
-  letterBtn: { width: 56, height: 42, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  letterPicker: {
+    flexDirection: 'row',
+    gap: 6,
+    backgroundColor: t.c.track,
+    padding: 4,
+    borderRadius: radius.md,
+  },
+  letterBtn: {
+    width: 56,
+    height: 42,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   letterText: { fontWeight: '900', fontSize: font.h2, color: t.c.text },
   c4Board: {
     backgroundColor: '#2563eb',
@@ -557,7 +644,17 @@ const useStyles = makeStyles((t) => ({
   revealText: { fontWeight: '800', color: t.c.text, fontSize: font.h3 },
   vs: { fontWeight: '900', color: '#6366f1', fontSize: font.h2 },
   panel: { gap: 10, alignSelf: 'stretch' },
-  gridTitle: { fontWeight: '900', color: t.c.text, fontSize: font.body, alignSelf: 'flex-start' },
+  gridTitle: {
+    fontWeight: '900',
+    color: t.c.text,
+    fontSize: font.body,
+    alignSelf: 'flex-start',
+  },
   sea: { alignItems: 'center', justifyContent: 'center', borderRadius: 3 },
-  memFace: { borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  memFace: {
+    borderRadius: radius.md,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 }));

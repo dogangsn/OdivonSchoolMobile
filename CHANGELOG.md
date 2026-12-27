@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.41.1
+- Teneffüs: eşleşme penceresinde "bot ile oyna" düğmesinin ekranı kaplaması düzeltildi; Teneffüs düğmeleri oyunsu 3B düğmelerle değişti (ortalanmış pencerelerde de doğru boyda).
+- Koyu temada Amiral Battı tahtası koyu deniz renklerine geçti.
+
 ## 0.41.0
 - Teneffüs Oyunları uygulamada (native): XOX, SOS, Amiral Battı, İsim-Şehir-Hayvan, Tabu, Dörtlü Bağla, Adam Asmaca, Kelime Zinciri, Taş-Kağıt-Makas, Hafıza Kartları ve Çiz ve Bil. Hızlı eşleşme, bota karşı, kodla arkadaş odası; öğretmenler için sınıf (hakem) modu, QR ile katılım, takımlar, duraklat ve sırayı geç.
 - Animasyonlu tasarım: renkli kapak ve uçuşan balonlar, sallanan oyun simgeleri, eşleşmede radar halkaları, nabız gibi atan "Sıra sende" şeridi, düşen pullar (Dörtlü Bağla), dönen kartlar (Hafıza), kazanan karelerde parıltı, zıplayan puanlar ve kazanınca konfeti.

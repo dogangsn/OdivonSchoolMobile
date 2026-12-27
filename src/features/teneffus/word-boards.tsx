@@ -10,10 +10,10 @@ import Svg, { Circle, Line } from 'react-native-svg';
 import type { HangmanView, IsimSehirView, TabuView, WordChainView } from '@/shared/models/teneffus/games';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Button, PressableScale } from '@/ui';
+import { PressableScale } from '@/ui';
 
 import { TurnBanner } from './fx';
-import { Chip, Hint, nameOf, PlayerPill, Row, SendRow, tapLight, type BoardProps } from './kit';
+import { Chip, GameButton, Hint, nameOf, PlayerPill, Row, SendRow, tapLight, type BoardProps } from './kit';
 
 // ---------------------------------------------------------------- Adam Asmaca
 
@@ -67,7 +67,11 @@ export function HangmanBoard({ view: v, myUid, players, act }: BoardProps<Hangma
         <TurnBanner
           mine={myTurn}
           color="#ea580c"
-          text={myTurn ? '👉 Sıra sende! Harf seç ya da kelimeyi tahmin et.' : `⏳ Sıra: ${nameOf(players, v.turnUid, myUid)}`}
+          text={
+            myTurn
+              ? '👉 Sıra sende! Harf seç ya da kelimeyi tahmin et.'
+              : `⏳ Sıra: ${nameOf(players, v.turnUid, myUid)}`
+          }
         />
       )}
       <View style={s.kbd}>
@@ -86,8 +90,15 @@ export function HangmanBoard({ view: v, myUid, players, act }: BoardProps<Hangma
               }}
               style={[
                 s.key,
-                ok && { backgroundColor: t.c.successSoft, borderColor: t.c.success },
-                bad && { backgroundColor: t.c.dangerSoft, borderColor: t.c.danger, opacity: 0.6 },
+                ok && {
+                  backgroundColor: t.c.successSoft,
+                  borderColor: t.c.success,
+                },
+                bad && {
+                  backgroundColor: t.c.dangerSoft,
+                  borderColor: t.c.danger,
+                  opacity: 0.6,
+                },
                 !myTurn && !ok && !bad && { opacity: 0.55 },
               ]}>
               <Text style={s.keyText}>{k}</Text>
@@ -123,7 +134,9 @@ export function WordChainBoard({ view: v, myUid, players, act }: BoardProps<Word
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={s.heroTitle}>“{v.requiredLetter}” harfiyle başlayan kelime!</Text>
-          <Hint strong={myTurn}>{myTurn ? '⚡ Sıra SENDE! Hemen yaz!' : `Sıra: ${nameOf(players, v.turnUid, myUid)}`}</Hint>
+          <Hint strong={myTurn}>
+            {myTurn ? '⚡ Sıra SENDE! Hemen yaz!' : `Sıra: ${nameOf(players, v.turnUid, myUid)}`}
+          </Hint>
         </View>
       </View>
       <ScrollView
@@ -186,9 +199,12 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
       setDraft({ ...v.myAnswers });
     }
   }, [v.round, v.myAnswers]);
-  useEffect(() => () => {
-    if (sendTimer.current) clearTimeout(sendTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (sendTimer.current) clearTimeout(sendTimer.current);
+    },
+    [],
+  );
   const submitted = v.submittedUids.includes(myUid ?? '');
 
   const edit = (cat: string, val: string) => {
@@ -234,7 +250,7 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
               />
             </View>
           ))}
-          <Button
+          <GameButton
             label={submitted ? '✅ Gönderildi, diğerleri bekleniyor…' : "⚡ BİTTİ! (Süreyi 10 sn'ye indir)"}
             disabled={submitted}
             onPress={() => {
@@ -267,7 +283,13 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
                   <View key={cat} style={s.answerRow}>
                     <Text style={s.answerCat}>{cat}</Text>
                     <Text
-                      style={[s.answerWord, rej && { textDecorationLine: 'line-through', color: t.c.danger }]}
+                      style={[
+                        s.answerWord,
+                        rej && {
+                          textDecorationLine: 'line-through',
+                          color: t.c.danger,
+                        },
+                      ]}
                       numberOfLines={1}>
                       {ans || '—'}
                     </Text>
@@ -276,7 +298,14 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
                       <PressableScale
                         accessibilityRole="button"
                         accessibilityLabel={rej ? 'Onayla' : 'Reddet'}
-                        onPress={() => act({ kind: 'host_judge', targetUid: row.uid, category: cat, valid: !!rej })}
+                        onPress={() =>
+                          act({
+                            kind: 'host_judge',
+                            targetUid: row.uid,
+                            category: cat,
+                            valid: !!rej,
+                          })
+                        }
                         style={s.miniBtn}>
                         <Text style={s.miniText}>{rej ? 'Onayla' : 'Reddet'}</Text>
                       </PressableScale>
@@ -284,7 +313,13 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
                       <PressableScale
                         accessibilityRole="button"
                         accessibilityLabel="İtiraz et"
-                        onPress={() => act({ kind: 'vote_reject', targetUid: row.uid, category: cat })}
+                        onPress={() =>
+                          act({
+                            kind: 'vote_reject',
+                            targetUid: row.uid,
+                            category: cat,
+                          })
+                        }
                         style={s.miniBtn}>
                         <Text style={s.miniText}>İtiraz</Text>
                       </PressableScale>
@@ -325,7 +360,7 @@ export function TabuBoard({ view: v, myUid, players, isHost, act }: BoardProps<T
             Sıra Takım {v.activeTeam}: {nameOf(players, v.narratorUid, myUid)} anlatacak!
           </Text>
           {canNarrate ? (
-            <Button label="🎙️ Turu başlat" onPress={() => act({ kind: 'begin_turn' })} />
+            <GameButton label="🎙️ Turu başlat" onPress={() => act({ kind: 'begin_turn' })} />
           ) : (
             <Hint>Anlatıcının turu başlatması bekleniyor…</Hint>
           )}
@@ -353,14 +388,18 @@ export function TabuBoard({ view: v, myUid, players, isHost, act }: BoardProps<T
                     />
                   </>
                 ) : null}
-                {canControl ? <TabuBtn label="🚨 TABU! (-1)" bg="#dc2626" onPress={() => act({ kind: 'tabu' })} /> : null}
+                {canControl ? (
+                  <TabuBtn label="🚨 TABU! (-1)" bg="#dc2626" onPress={() => act({ kind: 'tabu' })} />
+                ) : null}
               </Row>
             </Animated.View>
           ) : (
             <View style={s.panel}>
               <Text style={{ fontSize: 44, textAlign: 'center' }}>🗣️</Text>
               <Hint strong>
-                {v.myRole === 'guesser' ? 'Anlatıcının ipuçlarından kelimeyi tahmin et!' : `Takım ${v.activeTeam} anlatıyor…`}
+                {v.myRole === 'guesser'
+                  ? 'Anlatıcının ipuçlarından kelimeyi tahmin et!'
+                  : `Takım ${v.activeTeam} anlatıyor…`}
               </Hint>
             </View>
           )}
@@ -397,7 +436,17 @@ export function TabuBoard({ view: v, myUid, players, isHost, act }: BoardProps<T
   );
 }
 
-function TabuBtn({ label, bg, onPress, disabled }: { label: string; bg: string; onPress: () => void; disabled?: boolean }) {
+function TabuBtn({
+  label,
+  bg,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  bg: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   return (
     <PressableScale
       accessibilityRole="button"
@@ -430,9 +479,18 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'flex-end',
   },
   slotText: { fontSize: 24, fontWeight: '900', color: t.c.text },
-  banner: { backgroundColor: t.c.warningSoft, padding: space.md, borderRadius: radius.md },
+  banner: {
+    backgroundColor: t.c.warningSoft,
+    padding: space.md,
+    borderRadius: radius.md,
+  },
   bannerText: { fontWeight: '800', color: t.c.text, textAlign: 'center' },
-  kbd: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
+  kbd: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    justifyContent: 'center',
+  },
   key: {
     width: 38,
     height: 44,
@@ -444,7 +502,12 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   keyText: { fontWeight: '900', color: t.c.text, fontSize: font.h3 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    alignSelf: 'stretch',
+  },
   bigLetter: {
     width: 68,
     height: 68,
@@ -485,14 +548,33 @@ const useStyles = makeStyles((t) => ({
     padding: space.md,
     gap: 6,
   },
-  resultHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  resultHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   resultName: { fontWeight: '900', color: t.c.text, fontSize: font.body },
   resultTotal: { fontWeight: '900', color: t.c.primary, fontSize: font.small },
   answerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  answerCat: { width: 70, color: t.c.textMuted, fontSize: font.small, fontWeight: '700' },
-  answerWord: { flex: 1, color: t.c.text, fontWeight: '800', fontSize: font.body },
+  answerCat: {
+    width: 70,
+    color: t.c.textMuted,
+    fontSize: font.small,
+    fontWeight: '700',
+  },
+  answerWord: {
+    flex: 1,
+    color: t.c.text,
+    fontWeight: '800',
+    fontSize: font.body,
+  },
   answerPts: { color: t.c.success, fontWeight: '900', fontSize: font.small },
-  miniBtn: { backgroundColor: t.c.track, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
+  miniBtn: {
+    backgroundColor: t.c.track,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.sm,
+  },
   miniText: { color: t.c.text, fontWeight: '800', fontSize: font.tiny },
   panel: {
     alignSelf: 'stretch',
@@ -514,9 +596,20 @@ const useStyles = makeStyles((t) => ({
     gap: 4,
   },
   tabuWord: { fontSize: 30, fontWeight: '900', color: '#9a3412' },
-  tabuSub: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 1.5, color: '#c2410c', marginBottom: 4 },
+  tabuSub: {
+    fontSize: font.tiny,
+    fontWeight: '900',
+    letterSpacing: 1.5,
+    color: '#c2410c',
+    marginBottom: 4,
+  },
   tabuForbidden: { fontSize: font.body, fontWeight: '800', color: '#7c2d12' },
-  bubble: { backgroundColor: t.c.primarySoft, borderRadius: radius.md, padding: 10, alignSelf: 'flex-start' },
+  bubble: {
+    backgroundColor: t.c.primarySoft,
+    borderRadius: radius.md,
+    padding: 10,
+    alignSelf: 'flex-start',
+  },
   bubbleText: { color: t.c.text, fontWeight: '700' },
   lastGuess: { color: t.c.textMuted, fontWeight: '800' },
 }));

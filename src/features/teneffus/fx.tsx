@@ -31,7 +31,15 @@ export function shade(hex: string, amt: number): string {
 const DEFAULT_FLOATERS = ['🎈', '⭐', '🎉', '✨', '🎲', '🧩'];
 
 /** Arka planda yavaşça yükselen, sallanan emojiler. */
-export function Floaters({ items = DEFAULT_FLOATERS, count = 10, opacity = 0.35 }: { items?: string[]; count?: number; opacity?: number }) {
+export function Floaters({
+  items = DEFAULT_FLOATERS,
+  count = 10,
+  opacity = 0.35,
+}: {
+  items?: string[];
+  count?: number;
+  opacity?: number;
+}) {
   const list = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -42,7 +50,7 @@ export function Floaters({ items = DEFAULT_FLOATERS, count = 10, opacity = 0.35 
         duration: 7000 + ((i * 1300) % 5000),
         sway: 10 + ((i * 7) % 18),
       })),
-    [items, count]
+    [items, count],
   );
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -83,7 +91,9 @@ function Floater({
     ],
   }));
   return (
-    <Animated.Text style={[{ position: 'absolute', bottom: 0, left: `${left}%`, fontSize: size }, st]}>{emoji}</Animated.Text>
+    <Animated.Text style={[{ position: 'absolute', bottom: 0, left: `${left}%`, fontSize: size }, st]}>
+      {emoji}
+    </Animated.Text>
   );
 }
 
@@ -113,12 +123,28 @@ export function PlayBackdrop({
 }
 
 /** Yavaşça inip çıkan, hafifçe sallanan emoji. */
-export function Bob({ children, size = 40, delay = 0, amp = 6 }: { children: string; size?: number; delay?: number; amp?: number }) {
+export function Bob({
+  children,
+  size = 40,
+  delay = 0,
+  amp = 6,
+}: {
+  children: string;
+  size?: number;
+  delay?: number;
+  amp?: number;
+}) {
   const v = useSharedValue(0);
   useEffect(() => {
     v.value = withDelay(
       delay,
-      withRepeat(withSequence(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.sin) })), -1)
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
+        ),
+        -1,
+      ),
     );
   }, [v, delay]);
   const st = useAnimatedStyle(() => ({
@@ -157,7 +183,15 @@ export function TurnBanner({ mine, text, color }: { mine: boolean; text: string;
         },
         st,
       ]}>
-      <Text style={{ color: mine ? '#fff' : '#475569', fontWeight: '900', fontSize: 15, textAlign: 'center' }}>{text}</Text>
+      <Text
+        style={{
+          color: mine ? '#fff' : '#475569',
+          fontWeight: '900',
+          fontSize: 15,
+          textAlign: 'center',
+        }}>
+        {text}
+      </Text>
     </Animated.View>
   );
 }
@@ -172,7 +206,16 @@ export function WinGlow({ radius = 12, color = '#22c55e' }: { radius?: number; c
   return (
     <Animated.View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 4, borderColor: color, backgroundColor: `${color}33` }, st]}
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          borderRadius: radius,
+          borderWidth: 4,
+          borderColor: color,
+          backgroundColor: `${color}33`,
+        },
+        st,
+      ]}
     />
   );
 }
@@ -201,7 +244,10 @@ export function FlipCard({
 }) {
   const r = useSharedValue(open ? 180 : 0);
   useEffect(() => {
-    r.value = withTiming(open ? 180 : 0, { duration: 380, easing: Easing.out(Easing.cubic) });
+    r.value = withTiming(open ? 180 : 0, {
+      duration: 380,
+      easing: Easing.out(Easing.cubic),
+    });
   }, [open, r]);
   const backSt = useAnimatedStyle(() => ({
     opacity: r.value < 90 ? 1 : 0,
@@ -221,7 +267,13 @@ export function FlipCard({
 }
 
 /** Değeri değişince zıplayan sayı (puan). */
-export function PopNumber({ value, style }: { value: number | string; style?: StyleProp<import('react-native').TextStyle> }) {
+export function PopNumber({
+  value,
+  style,
+}: {
+  value: number | string;
+  style?: StyleProp<import('react-native').TextStyle>;
+}) {
   const s = useSharedValue(1);
   useEffect(() => {
     s.value = withSequence(withTiming(1.35, { duration: 120 }), withSpring(1, { damping: 8 }));
@@ -233,7 +285,13 @@ export function PopNumber({ value, style }: { value: number | string; style?: St
 /** Hızlı eşleşmede yayılan radar halkaları. */
 export function RadarRings({ color, size = 140, children }: { color: string; size?: number; children: ReactNode }) {
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
       {[0, 1, 2].map((i) => (
         <Ring key={i} color={color} size={size} delay={i * 600} />
       ))}
@@ -254,7 +312,14 @@ function Ring({ color, size, delay }: { color: string; size: number; delay: numb
   return (
     <Animated.View
       style={[
-        { position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: color },
+        {
+          position: 'absolute',
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: 3,
+          borderColor: color,
+        },
         st,
       ]}
     />

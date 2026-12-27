@@ -7,6 +7,7 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bob, Floaters, RadarRings, shade } from '@/features/teneffus/fx';
+import { GameButton } from '@/features/teneffus/kit';
 import { useAuth } from '@/lib/auth';
 import { panelFor } from '@/lib/roles';
 import {
@@ -25,7 +26,7 @@ import {
 import { normalizeTeneffusCode, type LobbyStats } from '@/shared/models/teneffus/protocol';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
-import { Appear, Button, PressableScale } from '@/ui';
+import { Appear, PressableScale } from '@/ui';
 import { cellWidth, useLayout } from '@/ui/layout';
 
 type Filter = 'all' | TeneffusCategory | 'classroom';
@@ -158,24 +159,34 @@ export default function TeneffusHubScreen() {
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
       <Appear>
-        <LinearGradient colors={['#6366f1', '#a855f7', '#ec4899']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
-        <Floaters count={12} opacity={0.45} />
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <Bob size={30} delay={0}>❌</Bob>
-          <Bob size={52} delay={300} amp={9}>🎈</Bob>
-          <Bob size={30} delay={600}>🎨</Bob>
-        </View>
-        <Text style={s.heroTitle}>Teneffüs Oyunları</Text>
-        <Text style={s.heroSub}>
-          Arkadaşlarınla canlı oyna: XOX, SOS, Amiral Battı, Tabu, İsim-Şehir ve daha fazlası. Web'deki arkadaşlarınla
-          aynı odada buluşursun.
-        </Text>
-        {liveStats && liveStats.totalOnline > 0 ? (
-          <View style={s.online}>
-            <View style={s.onlineDot} />
-            <Text style={s.onlineText}>{liveStats.totalOnline} kişi şu an çevrim içi</Text>
+        <LinearGradient
+          colors={['#6366f1', '#a855f7', '#ec4899']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={s.hero}>
+          <Floaters count={12} opacity={0.45} />
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Bob size={30} delay={0}>
+              ❌
+            </Bob>
+            <Bob size={52} delay={300} amp={9}>
+              🎈
+            </Bob>
+            <Bob size={30} delay={600}>
+              🎨
+            </Bob>
           </View>
-        ) : null}
+          <Text style={s.heroTitle}>Teneffüs Oyunları</Text>
+          <Text style={s.heroSub}>
+            Arkadaşlarınla canlı oyna: XOX, SOS, Amiral Battı, Tabu, İsim-Şehir ve daha fazlası. Web'deki arkadaşlarınla
+            aynı odada buluşursun.
+          </Text>
+          {liveStats && liveStats.totalOnline > 0 ? (
+            <View style={s.online}>
+              <View style={s.onlineDot} />
+              <Text style={s.onlineText}>{liveStats.totalOnline} kişi şu an çevrim içi</Text>
+            </View>
+          ) : null}
         </LinearGradient>
       </Appear>
 
@@ -241,8 +252,8 @@ export default function TeneffusHubScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={s.gameTitle}>{g.title}</Text>
                   <Text style={s.gameMeta}>
-                    {g.minPlayers === g.maxPlayers ? `${g.maxPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`} · ~
-                    {g.avgDurationMin} dk
+                    {g.minPlayers === g.maxPlayers ? `${g.maxPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`} ·
+                    ~{g.avgDurationMin} dk
                   </Text>
                 </View>
                 {waitingFor(g) > 0 ? (
@@ -254,10 +265,21 @@ export default function TeneffusHubScreen() {
               <Text style={s.gameSub}>{g.subtitle}</Text>
               <View style={s.actions}>
                 {g.supportsQuickMatch ? (
-                  <ActionBtn label="⚡ Hızlı eşleş" color={g.accent} solid disabled={busy} onPress={() => quickMatch(g)} />
+                  <ActionBtn
+                    label="⚡ Hızlı eşleş"
+                    color={g.accent}
+                    solid
+                    disabled={busy}
+                    onPress={() => quickMatch(g)}
+                  />
                 ) : null}
                 {g.supportsBot ? (
-                  <ActionBtn label="🤖 Bota karşı" color={g.accent} disabled={busy} onPress={() => create(g, { vsBot: true })} />
+                  <ActionBtn
+                    label="🤖 Bota karşı"
+                    color={g.accent}
+                    disabled={busy}
+                    onPress={() => create(g, { vsBot: true })}
+                  />
                 ) : null}
                 <ActionBtn label="👥 Arkadaşlarla" color={g.accent} disabled={busy} onPress={() => create(g, {})} />
                 {teacher ? (
@@ -285,13 +307,13 @@ export default function TeneffusHubScreen() {
                 </Bob>
               </RadarRings>
               <Text style={s.modalTitle}>{matching.title}</Text>
-              <ActivityIndicator size="large" color={matching.accent} />
               <Text style={s.modalSub}>
                 Rakip aranıyor… {elapsed} sn
                 {lobby && lobby.waiting > 1 ? ` · kuyrukta ${lobby.waiting} kişi` : ''}
               </Text>
               {matching.supportsBot ? (
-                <Button
+                <GameButton
+                  color={matching.accent}
                   label="🤖 Bekleme, bot ile oyna"
                   onPress={() => {
                     const g = matching;
@@ -300,7 +322,7 @@ export default function TeneffusHubScreen() {
                   }}
                 />
               ) : null}
-              <Button label="İptal et" variant="ghost" onPress={cancelMatch} />
+              <GameButton color={matching.accent} label="İptal et" tone="soft" onPress={cancelMatch} />
             </Animated.View>
           ) : null}
         </View>
@@ -344,12 +366,7 @@ function ActionBtn({
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      style={[
-        s.action,
-        { borderColor: color },
-        solid && { backgroundColor: color },
-        disabled && { opacity: 0.5 },
-      ]}>
+      style={[s.action, { borderColor: color }, solid && { backgroundColor: color }, disabled && { opacity: 0.5 }]}>
       <Text style={[s.actionText, { color: solid ? '#fff' : color }]}>{label}</Text>
     </PressableScale>
   );
@@ -365,7 +382,12 @@ const useStyles = makeStyles((t) => ({
     overflow: 'hidden',
   },
   heroTitle: { color: '#fff', fontSize: font.title, fontWeight: '900' },
-  heroSub: { color: 'rgba(255,255,255,0.9)', fontSize: font.small, fontWeight: '600', textAlign: 'center' },
+  heroSub: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: font.small,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
   online: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -376,7 +398,12 @@ const useStyles = makeStyles((t) => ({
     borderRadius: radius.pill,
     marginTop: 4,
   },
-  onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#4ade80' },
+  onlineDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#4ade80',
+  },
   onlineText: { color: '#fff', fontWeight: '800', fontSize: font.small },
   card: {
     backgroundColor: t.c.surface,
@@ -386,7 +413,12 @@ const useStyles = makeStyles((t) => ({
     padding: space.lg,
     gap: space.sm,
   },
-  kicker: { color: t.c.textMuted, fontWeight: '900', fontSize: 12, letterSpacing: 1.5 },
+  kicker: {
+    color: t.c.textMuted,
+    fontWeight: '900',
+    fontSize: 12,
+    letterSpacing: 1.5,
+  },
   codeInput: {
     flex: 1,
     minWidth: 0,
@@ -443,17 +475,38 @@ const useStyles = makeStyles((t) => ({
     elevation: 3,
   },
   gameStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
-  emojiBubble: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  emojiBubble: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   gameTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   gameTitle: { color: t.c.text, fontWeight: '900', fontSize: font.h3 },
   gameMeta: { color: t.c.textMuted, fontWeight: '700', fontSize: font.tiny },
   gameSub: { color: t.c.textMuted, fontWeight: '600', fontSize: font.small },
-  waitBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
+  waitBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
   waitText: { color: '#fff', fontWeight: '900', fontSize: font.tiny },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  action: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 7 },
+  action: {
+    borderWidth: 2,
+    borderRadius: radius.md,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
   actionText: { fontWeight: '900', fontSize: font.small },
-  modalBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  modalBack: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: space.xl,
+  },
   modal: {
     width: '100%',
     maxWidth: 400,

@@ -83,7 +83,13 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
       {v.phase === 'picking' && v.wordChoices ? (
         <View style={s.panel}>
           <Text style={s.title}>Çizeceğin kelimeyi seç:</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 10,
+              justifyContent: 'center',
+            }}>
             {v.wordChoices.map((word, i) => (
               <PressableScale
                 key={i}
@@ -151,7 +157,10 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
                     style={[
                       s.swatch,
                       { backgroundColor: c },
-                      color === c && { borderColor: t.c.primary, transform: [{ scale: 1.15 }] },
+                      color === c && {
+                        borderColor: t.c.primary,
+                        transform: [{ scale: 1.15 }],
+                      },
                     ]}>
                     {c === '#ffffff' ? <Text style={{ fontSize: 12 }}>🧽</Text> : null}
                   </PressableScale>
@@ -166,7 +175,14 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
                     accessibilityLabel={`Kalınlık ${x}`}
                     onPress={() => setWidth(x)}
                     style={[s.widthBtn, width === x && { borderColor: t.c.primary }]}>
-                    <View style={{ width: x + 2, height: x + 2, borderRadius: 99, backgroundColor: t.c.text }} />
+                    <View
+                      style={{
+                        width: x + 2,
+                        height: x + 2,
+                        borderRadius: 99,
+                        backgroundColor: t.c.text,
+                      }}
+                    />
                   </PressableScale>
                 ))}
                 <PressableScale
@@ -185,10 +201,7 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
             <ScrollView style={{ maxHeight: 170 }} nestedScrollEnabled>
               {v.messages.length ? (
                 v.messages.map((m) => (
-                  <Animated.Text
-                    key={m.id}
-                    entering={ZoomIn}
-                    style={[s.msg, m.correct && { color: t.c.success }]}>
+                  <Animated.Text key={m.id} entering={ZoomIn} style={[s.msg, m.correct && { color: t.c.success }]}>
                     <Text style={{ fontWeight: '900' }}>{m.uid === myUid ? 'Sen' : m.name}:</Text> {m.text}
                   </Animated.Text>
                 ))
@@ -197,11 +210,7 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
               )}
             </ScrollView>
             {!isDrawer && !isBoard && v.phase === 'drawing' && !guessed ? (
-              <SendRow
-                placeholder="Tahminini yaz…"
-                maxLength={32}
-                onSend={(text) => act({ kind: 'guess', text })}
-              />
+              <SendRow placeholder="Tahminini yaz…" maxLength={32} onSend={(text) => act({ kind: 'guess', text })} />
             ) : guessed && v.phase === 'drawing' ? (
               <Hint strong>✅ Bildin! Diğerlerini bekle.</Hint>
             ) : null}
@@ -214,10 +223,32 @@ export function DrawGuessBoard({ view: v, myUid, players, isBoard, act }: BoardP
 
 const useStyles = makeStyles((t) => ({
   wrap: { alignItems: 'center', gap: 12 },
-  top: { flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch', justifyContent: 'space-between' },
-  drawer: { color: t.c.text, fontWeight: '800', fontSize: font.small, flexShrink: 1 },
-  word: { color: t.c.primary, fontWeight: '900', fontSize: font.h2, letterSpacing: 2, textAlign: 'center' },
-  canvas: { borderRadius: radius.md, overflow: 'hidden', borderWidth: 2, borderColor: t.c.border },
+  top: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    justifyContent: 'space-between',
+  },
+  drawer: {
+    color: t.c.text,
+    fontWeight: '800',
+    fontSize: font.small,
+    flexShrink: 1,
+  },
+  word: {
+    color: t.c.primary,
+    fontWeight: '900',
+    fontSize: font.h2,
+    letterSpacing: 2,
+    textAlign: 'center',
+  },
+  canvas: {
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: t.c.border,
+  },
   tools: { alignSelf: 'stretch', gap: 10 },
   swatch: {
     width: 30,
@@ -238,7 +269,13 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  clear: { marginLeft: 'auto', backgroundColor: t.c.dangerSoft, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.md },
+  clear: {
+    marginLeft: 'auto',
+    backgroundColor: t.c.dangerSoft,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: radius.md,
+  },
   clearText: { color: t.c.danger, fontWeight: '800', fontSize: font.small },
   panel: {
     alignSelf: 'stretch',
@@ -250,7 +287,12 @@ const useStyles = makeStyles((t) => ({
     padding: space.md,
   },
   title: { color: t.c.text, fontWeight: '900', fontSize: font.body },
-  pick: { backgroundColor: '#4f46e5', paddingHorizontal: 18, paddingVertical: 12, borderRadius: radius.md },
+  pick: {
+    backgroundColor: '#4f46e5',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+  },
   pickText: { color: '#fff', fontWeight: '900', fontSize: font.h3 },
   msg: { color: t.c.text, fontSize: font.body, paddingVertical: 2 },
 }));
