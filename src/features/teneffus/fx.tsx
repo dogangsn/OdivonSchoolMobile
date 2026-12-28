@@ -5,7 +5,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -50,7 +50,7 @@ export function Floaters({
         duration: 7000 + ((i * 1300) % 5000),
         sway: 10 + ((i * 7) % 18),
       })),
-    [items, count],
+    [items, count]
   );
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -141,10 +141,10 @@ export function Bob({
       withRepeat(
         withSequence(
           withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.sin) })
         ),
-        -1,
-      ),
+        -1
+      )
     );
   }, [v, delay]);
   const st = useAnimatedStyle(() => ({
@@ -238,7 +238,8 @@ export function FlipCard({
   back,
 }: {
   open: boolean;
-  size: number;
+  /** Kare kenarı ya da { width, height } (genişlik yüzde olabilir). */
+  size: number | { width: DimensionValue; height: number };
   front: ReactNode;
   back: ReactNode;
 }) {
@@ -257,9 +258,10 @@ export function FlipCard({
     opacity: r.value >= 90 ? 1 : 0,
     transform: [{ perspective: 600 }, { rotateY: `${r.value - 180}deg` }],
   }));
-  const face = { position: 'absolute' as const, width: size, height: size };
+  const box = typeof size === 'number' ? { width: size, height: size } : size;
+  const face = { position: 'absolute' as const, width: '100%' as const, height: box.height };
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={box}>
       <Animated.View style={[face, backSt]}>{back}</Animated.View>
       <Animated.View style={[face, frontSt]}>{front}</Animated.View>
     </View>

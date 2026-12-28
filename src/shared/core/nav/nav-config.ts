@@ -72,7 +72,7 @@ export function buildNav(user: Viewer): NavGroup[] {
         { label: 'Yazılılar', desc: 'Kâğıt sınavları ve okuma', path: '/ogretmen/yazili', icon: 'pen' },
         { label: 'Ders sunumları', desc: 'Tahtaya yansıt, canlı ders', path: '/ogretmen/sunumlar', icon: 'presentation' },
         { label: 'Canlı düello odası', desc: 'Sınıfına kodla katılınan yarış', path: '/duello', icon: 'trophy' },
-        { label: 'Teneffüs oyunları', desc: 'Sınıfça ve akıllı tahtada 11 canlı oyun', path: '/teneffus', icon: 'gamepad', badge: 'Yeni' },
+        { label: 'Teneffüs oyunları', desc: 'Sınıfça ve akıllı tahtada 25 canlı oyun', path: '/teneffus', icon: 'gamepad', badge: 'Yeni' },
         { label: 'İçeriklerim', desc: 'Kendi ders içeriklerin', path: '/ogretmen/icerik', icon: 'file' },
         { label: 'Sınav analizi', desc: 'Kazanım bazlı sonuçlar', path: '/ogretmen/sinav-analizi', icon: 'chart' },
         { label: 'Optik form', desc: 'Telefonla optik okut', path: '/ogretmen/optik', icon: 'scan' },
@@ -134,7 +134,7 @@ export function buildNav(user: Viewer): NavGroup[] {
   ];
   if (!parent) {
     explore.push(
-      { label: 'Teneffüs Oyunları', desc: 'XOX, SOS, Amiral Battı, Tabu, İsim-Şehir ve 11 canlı çok oyunculu oyun', path: '/teneffus', icon: 'gamepad', badge: 'Yeni' },
+      { label: 'Teneffüs Oyunları', desc: 'XOX, SOS, Amiral Battı, Mangala, Wordle, Tabu, Kod Adları ve 25 canlı oyun', path: '/teneffus', icon: 'gamepad', badge: 'Yeni' },
       { label: 'Bilim İnsanları', desc: '140’a yakın biyografi, eser/buluş, yol haritası ve karşılaştırma', path: '/bilim-insanlari', icon: 'atom', badge: 'Yeni' },
       { label: 'Osmanlı Tarihi', desc: '5 dönem, 36 padişah ve hayatları', path: '/osmanli-tarihi', icon: 'crown', badge: 'Yeni' },
       { label: 'Simülasyonlar', desc: 'Fen ve matematik deneyleri', path: '/simulasyonlar', icon: 'flask' },

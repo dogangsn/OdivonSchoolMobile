@@ -9,13 +9,7 @@ jest.mock('@/lib/firebase', () => ({
 jest.mock('@/lib/config', () => ({ API_URL: 'https://x.test/api', WEB_URL: 'https://x.test' }));
 
 import { nativeRouteFor } from './menu';
-import {
-  gradeBandFor,
-  secondsLeft,
-  splitStroke,
-  TeneffusLobbyConnection,
-  TeneffusRoomConnection,
-} from './teneffus';
+import { gradeBandFor, secondsLeft, splitStroke, TeneffusLobbyConnection, TeneffusRoomConnection } from './teneffus';
 
 type Sent = { type: string; [k: string]: unknown };
 
@@ -168,13 +162,16 @@ describe('TeneffusRoomConnection', () => {
 });
 
 describe('TeneffusLobbyConnection', () => {
-  it('açılmadan önce girilen kuyruğu bağlantı açılınca gönderir ve eşleşmeyi bildirir', async () => {
+  it('kuyruğu sunucu karşılamasından (welcome) sonra gönderir ve eşleşmeyi bildirir', async () => {
     const l = new TeneffusLobbyConnection();
     l.joinQueue('sos', 'ortaokul');
     const ws = last();
     expect(ws.url).toBe('wss://x.test/api/teneffus/lobby');
     ws.open();
     await flush();
+    expect(ws.of('auth').length).toBe(1);
+    expect(ws.of('queue_join').length).toBe(0);
+    ws.push({ type: 'welcome', uid: 'a', isGuest: false, stats: { online: 1 } });
     expect(ws.of('queue_join')[0]).toEqual({ type: 'queue_join', gameId: 'sos', gradeBand: 'ortaokul' });
     ws.push({ type: 'match_found', code: 'ABC234', gameId: 'sos' });
     expect(l.state.match).toEqual({ code: 'ABC234', gameId: 'sos' });

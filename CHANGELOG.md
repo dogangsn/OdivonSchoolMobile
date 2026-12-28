@@ -8,6 +8,10 @@ numarasından otomatik verilir; telefona yeni APK eskisinin üstüne kurulur.
 Her derleme `v<sürüm>-<derleme>` etiketli bir GitHub sürümü olur. En son APK
 her zaman: https://github.com/dogangsn/OdivonSchoolMobile/releases/latest/download/odivon-school.apk
 
+## 0.42.0
+- Teneffüs: web'e eklenen 14 yeni canlı oyun mobilde native: Mangala, Noktalar ve Kutular, Sayı Tahmin (4 basamak), Reversi, Wordle Düellosu, Kelime Izgarası (Boggle), Harf Çorbası, Kod Adları, Casus Kim?, Türkiye Haritası, Doğru mu Uydurma mı?, Reaksiyon Düellosu, Renk Tuzağı, Hedef Sayı. Toplam 25 oyun.
+- Teneffüs: Kod Adları için lobide takım seçimi; hızlı eşleşmede kuyruğa sunucu karşılamasından sonra girilir (web ile aynı).
+
 ## 0.41.1
 - Teneffüs: eşleşme penceresinde "bot ile oyna" düğmesinin ekranı kaplaması düzeltildi; Teneffüs düğmeleri oyunsu 3B düğmelerle değişti (ortalanmış pencerelerde de doğru boyda).
 - Koyu temada Amiral Battı tahtası koyu deniz renklerine geçti.

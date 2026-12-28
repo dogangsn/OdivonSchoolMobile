@@ -13,11 +13,14 @@ import { TeneffusBoard } from '@/features/teneffus/board';
 import { Bob, PlayBackdrop, RadarRings } from '@/features/teneffus/fx';
 import { Chip, GameButton } from '@/features/teneffus/kit';
 import { secondsLeft, teneffusShareUrl, useTeneffusRoom } from '@/lib/teneffus';
-import { getTeneffusGame } from '@/shared/models/teneffus/catalog';
+import { getTeneffusGame, type TeneffusGameId } from '@/shared/models/teneffus/catalog';
 import { normalizeTeneffusCode, TENEFFUS_REACTIONS } from '@/shared/models/teneffus/protocol';
 import { font, radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/provider';
 import { Appear, PressableScale } from '@/ui';
+
+/** Lobide takım seçilen oyunlar. */
+const TEAM_GAMES = new Set<TeneffusGameId>(['tabu', 'codenames']);
 
 const AVATAR_COLORS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6', '#ef4444', '#14b8a6'];
 const initials = (name: string) =>
@@ -248,7 +251,7 @@ export default function TeneffusRoomScreen() {
                   <Text style={s.kicker}>
                     OYUNCULAR {active.length}/{room.config.maxPlayers}
                   </Text>
-                  {isHost && room.gameId === 'tabu' ? (
+                  {isHost && TEAM_GAMES.has(room.gameId) ? (
                     <SmallBtn label="🔀 Takımları dengele" onPress={() => conn?.send({ type: 'auto_teams' })} />
                   ) : null}
                 </View>
@@ -276,7 +279,7 @@ export default function TeneffusRoomScreen() {
                         {p.uid === myUid ? 'Sen' : p.name}
                         {p.uid === room.hostUid ? ' 👑' : ''}
                       </Text>
-                      {room.gameId === 'tabu' ? (
+                      {TEAM_GAMES.has(room.gameId) ? (
                         <PressableScale
                           accessibilityRole="button"
                           accessibilityLabel={`${p.name} takımını değiştir`}

@@ -203,7 +203,7 @@ export function IsimSehirBoard({ view: v, myUid, isHost, isBoard, act }: BoardPr
     () => () => {
       if (sendTimer.current) clearTimeout(sendTimer.current);
     },
-    [],
+    []
   );
   const submitted = v.submittedUids.includes(myUid ?? '');
 

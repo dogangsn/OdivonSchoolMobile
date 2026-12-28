@@ -49,11 +49,9 @@ function displayName(): string | undefined {
 /** Worker yalnız Odivon kökenine izin verebilir; RN de aynı kökeni yollar (Düello ile aynı). */
 function openSocket(path: string): WebSocket {
   const url = `${API_URL}/${path}`.replace(/^http/, 'ws');
-  return new (WebSocket as unknown as new (
-    u: string,
-    p?: string[],
-    o?: { headers: Record<string, string> }
-  ) => WebSocket)(url, undefined, { headers: { Origin: WEB_URL } });
+  return new (
+    WebSocket as unknown as new (u: string, p?: string[], o?: { headers: Record<string, string> }) => WebSocket
+  )(url, undefined, { headers: { Origin: WEB_URL } });
 }
 
 export async function fetchTeneffusStats(): Promise<LobbyStats> {
@@ -366,6 +364,7 @@ export class TeneffusLobbyConnection {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private closedByUs = false;
   private pendingJoin: { gameId: TeneffusGameId; gradeBand: GradeBand } | null = null;
+  private welcomed = false;
 
   constructor() {
     this.connect();
@@ -396,10 +395,6 @@ export class TeneffusLobbyConnection {
       this.raw({ type: 'auth', token: token ?? undefined, name: displayName() });
       this.set({ status: 'open' });
       this.pingTimer = setInterval(() => this.raw({ type: 'ping', t: Date.now() }), 25_000);
-      if (this.pendingJoin) {
-        this.raw({ type: 'queue_join', ...this.pendingJoin });
-        this.pendingJoin = null;
-      }
     };
     ws.onmessage = (ev) => {
       let msg: LobbyServerMsg;
@@ -408,15 +403,25 @@ export class TeneffusLobbyConnection {
       } catch {
         return;
       }
-      if (msg.type === 'welcome' || msg.type === 'stats') this.set({ stats: msg.stats });
+      if (msg.type === 'welcome') {
+        // Sunucu kimliği doğruladıktan sonra kuyruğa gir (web ile aynı sıra).
+        this.welcomed = true;
+        this.set({ stats: msg.stats });
+        if (this.pendingJoin) {
+          this.raw({ type: 'queue_join', ...this.pendingJoin });
+          this.pendingJoin = null;
+        }
+      } else if (msg.type === 'stats') this.set({ stats: msg.stats });
       else if (msg.type === 'queue_status') this.set({ queuedGame: msg.gameId, waiting: msg.waiting });
-      else if (msg.type === 'match_found') this.set({ queuedGame: null, match: { code: msg.code, gameId: msg.gameId } });
+      else if (msg.type === 'match_found')
+        this.set({ queuedGame: null, match: { code: msg.code, gameId: msg.gameId } });
       else if (msg.type === 'error') this.set({ error: msg.message });
     };
     ws.onclose = () => {
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
       this.ws = null;
+      this.welcomed = false;
       this.set({
         status: 'closed',
         ...(this.state.queuedGame && !this.closedByUs
@@ -432,7 +437,7 @@ export class TeneffusLobbyConnection {
 
   joinQueue(gameId: TeneffusGameId, gradeBand: GradeBand): void {
     this.set({ error: null, match: null, queuedGame: gameId, waiting: 0 });
-    if (this.ws?.readyState === WebSocket.OPEN) this.raw({ type: 'queue_join', gameId, gradeBand });
+    if (this.welcomed && this.ws?.readyState === WebSocket.OPEN) this.raw({ type: 'queue_join', gameId, gradeBand });
     else this.pendingJoin = { gameId, gradeBand };
   }
 

@@ -260,3 +260,242 @@ export type DrawGuessAction =
   | { kind: 'stroke'; stroke: DrawStroke }
   | { kind: 'clear_canvas' }
   | { kind: 'guess'; text: string };
+
+// 12. Mangala
+export interface MangalaView {
+  /** 0..5 = P0 kuyuları, 6 = P0 hazinesi, 7..12 = P1 kuyuları, 13 = P1 hazinesi */
+  pits: number[];
+  players: [string, string];
+  turnIdx: 0 | 1;
+  lastPit: number | null;
+  turnDeadline: number | null;
+}
+export type MangalaAction = { kind: 'sow'; pit: number };
+
+// 13. Noktalar ve Kutular (Dots & Boxes)
+export interface DotsBoxesView {
+  size: 4 | 5; // kutu sayısı (4x4 kutu = 5x5 nokta)
+  hEdges: (0 | 1 | null)[]; // (size + 1) * size
+  vEdges: (0 | 1 | null)[]; // size * (size + 1)
+  boxes: (0 | 1 | null)[];  // size * size
+  players: [string, string];
+  turnIdx: 0 | 1;
+  scores: [number, number];
+  turnDeadline: number | null;
+}
+export type DotsBoxesAction = { kind: 'edge'; orient: 'h' | 'v'; index: number };
+
+// 14. Sayı Tahmin (Mastermind — 4 Basamaklı)
+export interface MastermindGuess {
+  guess: string;
+  plus: number;  // yeri doğru
+  minus: number; // rakam var, yeri yanlış
+}
+export interface MastermindView {
+  players: [string, string];
+  turnIdx: 0 | 1;
+  /** Yalnızca kendi gizli sayısı (veya oyun bittiğinde her ikisi) */
+  mySecret: string | null;
+  revealedSecrets: [string | null, string | null];
+  guesses: [MastermindGuess[], MastermindGuess[]];
+  maxTries: number;
+  turnDeadline: number | null;
+}
+export type MastermindAction = { kind: 'guess'; code: string };
+
+// 15. Reversi (Othello)
+export interface ReversiView {
+  board: (0 | 1 | null)[]; // 8*8 = 64
+  players: [string, string];
+  turnIdx: 0 | 1;
+  validMoves: number[];
+  counts: [number, number];
+  lastCell: number | null;
+  turnDeadline: number | null;
+}
+export type ReversiAction = { kind: 'place'; cell: number };
+
+// 16. Wordle Düellosu
+export type WordleTile = 'G' | 'Y' | 'X';
+export interface WordleProgress {
+  uid: string;
+  name: string;
+  rows: WordleTile[][];
+  solved: boolean;
+  attempts: number;
+  score: number;
+}
+export interface WordleVsView {
+  round: number;
+  maxRounds: number;
+  myGuesses: { word: string; tiles: WordleTile[] }[];
+  progress: WordleProgress[];
+  revealedWord: string | null;
+  deadline: number | null;
+}
+export type WordleVsAction = { kind: 'guess'; word: string };
+
+// 17. Kelime Izgarası (4x4 Boggle)
+export interface BoggleView {
+  grid: string[]; // 16 Türkçe harf
+  myWords: { word: string; points: number }[];
+  counts: Record<string, number>;
+  scores: Record<string, number>;
+  phase: 'playing' | 'done';
+  allWords: Record<string, string[]>; // sadece done fazında
+  deadline: number | null;
+}
+export type BoggleAction = { kind: 'word'; text: string };
+
+// 18. Harf Çorbası (Anagram)
+export interface AnagramView {
+  letters: string[]; // 8 harf
+  myWords: { word: string; points: number }[];
+  counts: Record<string, number>;
+  scores: Record<string, number>;
+  phase: 'playing' | 'done';
+  allWords: Record<string, string[]>;
+  deadline: number | null;
+}
+export type AnagramAction = { kind: 'word'; text: string };
+
+// 19. Kod Adları (Codenames Lite)
+export type CodenamesColor = 'A' | 'B' | 'N' | 'X'; // A=Mavi, B=Kırmızı, N=Nötr, X=Mayın
+export interface CodenamesCardView {
+  word: string;
+  revealed: boolean;
+  /** Sadece kaptanlara (spymaster) veya açılmış kartlarda görünür */
+  color: CodenamesColor | null;
+}
+export interface CodenamesView {
+  cards: CodenamesCardView[]; // 25 kart
+  activeTeam: 'A' | 'B';
+  spymasters: { A: string; B: string };
+  myRole: 'spymaster' | 'operative' | 'board';
+  myTeam: 'A' | 'B' | null;
+  clue: { word: string; count: number } | null;
+  guessesLeft: number;
+  remaining: { A: number; B: number };
+  phase: 'clue' | 'guess' | 'done';
+  deadline: number | null;
+}
+export type CodenamesAction =
+  | { kind: 'clue'; word: string; count: number }
+  | { kind: 'pick'; index: number }
+  | { kind: 'end_turn' };
+
+// 20. Casus Kim? (Spyfall Lite)
+export interface SpyfallView {
+  phase: 'discuss' | 'vote' | 'done';
+  /** Casus için null, diğerleri için gerçek mekân */
+  myLocation: string | null;
+  isSpy: boolean;
+  locations: string[];
+  promptQuestion: string;
+  votes: Record<string, string>; // voterUid -> suspectUid
+  revealedSpyUid: string | null;
+  revealedLocation: string | null;
+  deadline: number | null;
+}
+export type SpyfallAction =
+  | { kind: 'next_prompt' }
+  | { kind: 'start_vote' }
+  | { kind: 'vote'; suspectUid: string }
+  | { kind: 'spy_guess'; location: string };
+
+// 21. Türkiye Haritası Tahmini
+export interface TurkeyMapPin {
+  uid: string;
+  name: string;
+  x: number;
+  y: number;
+  km: number;
+  points: number;
+}
+export interface TurkeyMapView {
+  phase: 'guessing' | 'reveal' | 'done';
+  round: number;
+  maxRounds: number;
+  cityName: string;
+  hint: string;
+  myPin: { x: number; y: number } | null;
+  submittedCount: number;
+  /** Sadece reveal / done fazında */
+  target: { x: number; y: number } | null;
+  pins: TurkeyMapPin[];
+  scores: Record<string, number>;
+  deadline: number | null;
+}
+export type TurkeyMapAction = { kind: 'pin'; x: number; y: number };
+
+// 22. Doğru mu Uydurma mı?
+export interface TriviaTfView {
+  phase: 'question' | 'reveal' | 'done';
+  round: number;
+  maxRounds: number;
+  statement: string;
+  myChoice: boolean | null;
+  answeredCount: number;
+  /** Sadece reveal fazında */
+  correct: boolean | null;
+  fact: string | null;
+  scores: Record<string, number>;
+  deadline: number | null;
+}
+export type TriviaTfAction = { kind: 'answer'; value: boolean };
+
+// 23. Reaksiyon Düellosu
+export interface ReactionView {
+  players: [string, string];
+  round: number;
+  maxRounds: number;
+  phase: 'wait' | 'go' | 'reveal' | 'done';
+  scores: [number, number];
+  lastSummary: string | null;
+  lastMs: [number | null, number | null];
+  deadline: number | null;
+}
+export type ReactionAction = { kind: 'tap' };
+
+// 24. Renk Tuzağı (Stroop)
+export interface StroopOption {
+  id: string;
+  label: string;
+  hex: string;
+}
+export interface StroopView {
+  phase: 'question' | 'reveal' | 'done';
+  round: number;
+  maxRounds: number;
+  wordText: string;
+  inkHex: string;
+  options: StroopOption[];
+  myAnswer: string | null;
+  correctId: string | null;
+  scores: Record<string, number>;
+  deadline: number | null;
+}
+export type StroopAction = { kind: 'pick'; colorId: string };
+
+// 25. Hedef Sayı (Bir İşlem)
+export interface TargetNumSubmission {
+  uid: string;
+  name: string;
+  expr: string;
+  value: number;
+  diff: number;
+  points: number;
+}
+export interface TargetNumView {
+  phase: 'solving' | 'reveal' | 'done';
+  round: number;
+  maxRounds: number;
+  numbers: number[];
+  target: number;
+  myBest: { expr: string; value: number; diff: number } | null;
+  submittedCount: number;
+  submissions: TargetNumSubmission[];
+  scores: Record<string, number>;
+  deadline: number | null;
+}
+export type TargetNumAction = { kind: 'submit'; expr: string };

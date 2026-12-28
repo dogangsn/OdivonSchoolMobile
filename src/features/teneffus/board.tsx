@@ -5,6 +5,9 @@ import type { TeneffusPlayerView } from '@/shared/models/teneffus/protocol';
 import { DrawGuessBoard } from './draw-guess';
 import { BattleshipBoard, Connect4Board, MemoryVsBoard, RpsBoard, SosBoard, XoxBoard } from './grid-boards';
 import type { BoardProps } from './kit';
+import { AnagramBoard, BoggleBoard, CodenamesBoard, SpyfallBoard, WordleVsBoard } from './party-boards';
+import { ReactionBoard, StroopBoard, TargetNumBoard, TriviaTfBoard, TurkeyMapBoard } from './quick-boards';
+import { DotsBoxesBoard, MangalaBoard, MastermindBoard, ReversiBoard } from './strategy-boards';
 import { HangmanBoard, IsimSehirBoard, TabuBoard, WordChainBoard } from './word-boards';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,6 +23,20 @@ const BOARDS: Record<TeneffusGameId, (p: BoardProps<any>) => React.ReactElement>
   rps: RpsBoard,
   memory_vs: MemoryVsBoard,
   draw_guess: DrawGuessBoard,
+  mangala: MangalaBoard,
+  dots_boxes: DotsBoxesBoard,
+  mastermind: MastermindBoard,
+  reversi: ReversiBoard,
+  wordle_vs: WordleVsBoard,
+  boggle: BoggleBoard,
+  anagram: AnagramBoard,
+  codenames: CodenamesBoard,
+  spyfall: SpyfallBoard,
+  turkey_map: TurkeyMapBoard,
+  trivia_tf: TriviaTfBoard,
+  reaction: ReactionBoard,
+  stroop: StroopBoard,
+  target_num: TargetNumBoard,
 };
 
 export function TeneffusBoard({
